@@ -17,3 +17,7 @@ Na karte **Deliverability** je formulár **Pravidlá kontaktovania**. Zadajte je
 Testy overujú zákaz vo všetkých troch cestách, oprávnenia správcu, odmietnutie zoznamu adries a pokračovanie druhým krokom. Gmail API nahradil testovací klient bez sieťového spojenia. V Edge sa použila dočasná databáza so syntetickou adresou. Skutočná správa nebola odoslaná.
 
 Zatiaľ ide o ručnú evidenciu. Synchronizácia odpovedí, automatické rozpoznávanie odmietnutí, SMTP/IMAP a živá autorizácia Gmail ostávajú na ďalšiu časť Sprintu 7. Kontrola prebieha pred odoslaním, neuzamyká odosielanie medzi procesmi počas súbežného zápisu zákazu.
+
+## Mobilné ovládanie
+
+Po zväčšení dotykových prvkov na minimálne 44 px prešla kontrola šírky a veľkosti tlačidiel, polí a rozbaľovacích prvkov v Edge na 15 rozlíšeniach (45 stavov). Pred úpravou hlásil 100x v Chromium 423 upozornení na malé prvky. Opakovanie celej matice v Chromium sa zaseklo. Samostatná kontrola 4 rozlíšení po oprave prešla bez chýb a upozornení.
