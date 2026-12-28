@@ -5,8 +5,13 @@ to match the Slovak B2B context.
 """
 
 # Lead scoring — exact spec text (§8).
-LEAD_SCORING_TEMPLATE = """Vstupné dáta: {company_profile}, {contact_profile}, {recent_activity}.
-Úloha: ohodnoť lead od 0 do 100 podľa pravdepodobnosti konverzie v slovenskom B2B prostredí. Zohľadni: veľkosť firmy, odvetvie, finančné ukazovatele (FinStat), aktivitu na webe, job change signály. Vysvetli skóre v 3 bodoch."""
+LEAD_SCORING_TEMPLATE = """Ohodnoť obchodný záujem zákazníka. Vráť iba celé číslo od 0 do 100.
+Odmietnutie = 0 až 20. Neznámy záujem = 40 až 50. Žiadosť o cenovú ponuku = 70 až 90.
+Firma: {company_profile}
+Kontakt: {contact_profile}
+Aktivita: {recent_activity}
+Skóre:"""
+
 
 PRE_MEETING_INSIGHTS_TEMPLATE = """Na základe profilu firmy {company_profile} a nedávnej aktivity {recent_activity}
 priprav 5 stručných postrehov pred obchodným hovorom v slovenskom B2B kontexte. Zameraj sa na:
@@ -21,8 +26,5 @@ Cieľ: {email_goal}
 Tón: {tone}
 Požiadavka: vygeneruj predmet (Subject) a telo emailu (max 120 slov)."""
 
-CALL_SUMMARIZATION_TEMPLATE = """Zhrň nasledujúci prepis obchodného hovoru na slovenčine do štruktúry:
-- Hlavný záujem zákazníka
-- Nasledujúci krok (action item)
-- Odhad pravdepodobnosti konverzie (0-100)
-Prepis: {transcript}"""
+CALL_SUMMARIZATION_TEMPLATE = """Prepis hovoru: {transcript}
+Čo chce klient a čo mu bolo prisľúbené? Odpovedz po slovensky dvoma krátkymi vetami iba podľa prepisu. Nevymýšľaj fakty ani percentá."""

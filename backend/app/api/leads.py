@@ -84,7 +84,10 @@ def score_lead(lead_id: int, db: Session = Depends(get_db)):
     lead: Lead | None = leads_svc.get_lead(db, lead_id)
     if not lead:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Lead nenájdený")
-    s = leads_svc.score_lead(lead)
-    lead.score = s
+    try:
+        result = leads_svc.evaluate_lead(lead)
+    except ValueError:
+        raise HTTPException(422, "Model nevrátil platné skóre")
+    lead.score = result["score"]
     db.commit()
-    return {"lead_id": lead_id, "score": s}
+    return {"lead_id": lead_id, **result}

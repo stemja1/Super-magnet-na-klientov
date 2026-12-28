@@ -34,9 +34,10 @@ if [[ ! -f "$ROOT/backend/.env" ]]; then
   cp "$ROOT/infrastructure/dev.env.example" "$ROOT/backend/.env"
 fi
 # ---- Voliteľné stiahnutie modelu ------------------------------------------
-read -r -p "Stiahnuť lokálny LLM model teraz? (y/N): " DL || DL=n
+read -r -p "Stiahnuť testovací model Qwen3 0.6B (639 MB) a CPU runtime? (y/N): " DL || DL=n
 if [[ $DL == [yY] ]]; then
-  bash "$ROOT/models/download_and_quantize.sh" download --preset 7b || \
+  "$ROOT/backend/.venv/bin/python" -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.38 &&
+    "$ROOT/backend/.venv/bin/python" "$ROOT/models/download_test_model.py" || \
     echo "Sťahovanie zlyhalo — model môžeš pridať neskôr (models/README.md)."
 fi
 

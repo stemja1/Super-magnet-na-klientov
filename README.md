@@ -36,6 +36,20 @@ Alternatívou pre backend je `docker compose -f infrastructure/docker-compose.ym
 - Pred aktualizáciou spusti z backendu `python -m app.db.backup /bezpecna/cesta/kopia.db` s novým názvom v existujúcom adresári. Pri obnove zastav backend, odlož pôvodnú databázu aj súbory WAL a SHM a skopíruj overenú zálohu na miesto app.db. Záloha nezahŕňa modely, vektory ani kľúče.
 - Diagnostika na prehľade a GET /api/diagnostics kontrolujú lokálny stav po prihlásení. Stav nastavené neznamená úspešné vzdialené volanie. Aktuálnu schému poskytuje [OpenAPI](http://localhost:8000/docs).
 
+## Lokálna AI
+
+Z koreňa projektu s aktívnym virtuálnym prostredím backendu spusti nasledujúce príkazy. Sťahujú CPU runtime a [Qwen3 0.6B Q8](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF) s kontrolou SHA-256. Model má približne 639 MB a slúži na technickú skúšku. Na disku zostane v models/gguf a do Gitu sa nepridá.
+
+```bash
+python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.38
+python models/download_test_model.py
+(cd backend && LLM_GPU_LAYERS=0 python verify_model.py)
+```
+
+Po reštarte backendu skontroluj GET /api/llm/status. Bez dostupného modelu bude odpoveď simulovaná. LLM_DISABLED=1 vypne načítanie. Pre iný GGUF nastav LLM_MODEL_PATH na jeho presnú cestu. Ak zadáš adresár, načíta sa prvý GGUF podľa názvu. Prepínač preferencie vo webovom rozhraní nenačítava inú váhu. CPU balík neposkytuje Vulkan.
+
+Pri zapnutom RAG sa k otázke pridajú najviac tri úryvky z dokumentov uložených cez /api/embeddings/upsert. Texty sú uložené v backend/embeddings_store.npz. Starý pickle sa z bezpečnostných dôvodov nenačítava. Uchovaj ho oddelene a znova vlož dokumenty z pôvodného zdroja. Pri zmene embeddingového modelu použi nový EMBEDDINGS_PATH a nanovo vytvor index. Voliteľný model EMBEDDING_MODEL sa číta len z lokálneho disku alebo cache.
+
 ## Testovanie
 
 ```bash

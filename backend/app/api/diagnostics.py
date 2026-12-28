@@ -41,7 +41,7 @@ def diagnostics():
         "API / JWT": "ok",
         engine.dialect.name: database,
         "LLM / hodnotenie / analýza": orchestrator.backend,
-        "Embeddings": "hash" if embedder._st in (True, False) else "local",
+        "Embeddings": "hash" if embedder._st is False else "local",
         "Index": "FAISS" if store._index is not None else "NumPy",
         "Gmail": oauth_mode(gmail.get_client),
         "Google Sheets": google,

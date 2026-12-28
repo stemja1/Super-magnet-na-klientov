@@ -130,7 +130,7 @@ export async function createLead(data: Partial<Lead>, token: string): Promise<Le
   return res.json();
 }
 
-export async function scoreLead(id: number, token: string): Promise<{ lead_id: number; score: number }> {
+export async function scoreLead(id: number, token: string): Promise<{ lead_id: number; score: number; mode: string; reason: string }> {
   const res = await fetch(`${API_BASE}/api/leads/${id}/score`, {
     method: "POST",
     headers: authHeader(token),

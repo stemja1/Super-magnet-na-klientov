@@ -6,7 +6,7 @@ import tempfile
 # Configure environment BEFORE importing the app (engine is built at import).
 _PID = os.getpid()
 _DB = pathlib.Path(tempfile.gettempdir()) / f"smk_test_{_PID}.db"
-_EMB = pathlib.Path(tempfile.gettempdir()) / f"smk_emb_{_PID}.pkl"
+_EMB = pathlib.Path(tempfile.gettempdir()) / f"smk_emb_{_PID}.npz"
 for f in (_DB, _EMB):
     if f.exists():
         f.unlink()
@@ -21,6 +21,8 @@ for name in ("GMAIL", "GOOGLE"):
     os.environ[name + "_CLIENT_ID"] = ""
 os.environ["WHISPER_MODEL"] = ""
 os.environ["LLM_MODEL_PATH"] = ""
+os.environ["LLM_DISABLED"] = "1"
+os.environ["EMBEDDINGS_DISABLED"] = "1"
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))

@@ -18,6 +18,7 @@ export default function LeadsPage({ token }: { token: string }) {
     sector: "",
   });
   const [error, setError] = useState<string | null>(null);
+  const [evaluation, setEvaluation] = useState("");
 
   async function load() {
     try {
@@ -50,6 +51,8 @@ export default function LeadsPage({ token }: { token: string }) {
   async function score(id: number) {
     try {
       const r = await scoreLead(id, token);
+      const label = r.mode === "llama_cpp" ? "Lokálna AI" : "Pravidlá bez AI";
+      setEvaluation(`${leads.find(l => l.id === id)?.company_name} · ${label} · ${r.score}/100 — ${r.reason}`);
       setLeads((ls) => ls.map((l) => (l.id === id ? { ...l, score: r.score } : l)));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Chyba skórovania");
@@ -136,6 +139,7 @@ export default function LeadsPage({ token }: { token: string }) {
             Export XLSX
           </button>
         </div>
+        {evaluation && <p role="status" className="bg-slate-50 p-3 text-sm">{evaluation}</p>}
         {error && <div className="text-red-600 text-sm">{error}</div>}
       </form>
 

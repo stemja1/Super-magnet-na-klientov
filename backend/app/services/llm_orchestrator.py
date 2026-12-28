@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from threading import Lock
 import os
 import time
 from dataclasses import dataclass
@@ -36,9 +37,12 @@ def register_rag_documents(docs: List[Dict[str, str]]) -> None:
 
 
 def _retrieve(query: str, top_k: int = 3) -> List[str]:
-    """Keyword-overlap retrieval over the in-memory corpus (placeholder)."""
-    if not _RAG_CORPUS:
-        return []
+    """Use the persisted index or a legacy in-memory corpus."""
+    from app.services.embeddings import store, embedder
+    if store.ids:
+        vector = embedder.embed([query])[0]
+        hits = store.search(vector, top_k)
+        return [store.texts[hit["id"]][:900] for hit in hits if hit["score"] > 0]
     q_tokens = set(query.lower().split())
     scored = []
     for doc in _RAG_CORPUS:
@@ -74,6 +78,7 @@ class GenerationResult:
 
 class LLMOrchestrator:
     def __init__(self) -> None:
+        self._lock = Lock()
         self.model = None
         self.backend = "mock"
         self.model_path = ""
@@ -82,14 +87,20 @@ class LLMOrchestrator:
 
     # ---- model loading / fallback -------------------------------------
     def _resolve_model_path(self) -> str:
-        path = settings.LLM_MODEL_PATH
-        if path and os.path.exists(path):
-            return path
-        # Auto-discover a .gguf file inside the project (e.g. models/gguf).
-        candidates = sorted(Path(BASE_DIR).glob("**/*.gguf"))
-        if candidates:
-            return str(candidates[0])
-        return path or ""
+        if os.getenv("LLM_DISABLED") == "1":
+            return ""
+        if settings.LLM_MODEL_PATH:
+            location = Path(settings.LLM_MODEL_PATH).expanduser()
+            if location.is_file():
+                return str(location)
+            folders = [location]
+        else:
+            folders = [BASE_DIR.parent / "models" / "gguf", BASE_DIR]
+        for folder in folders:
+            for candidate in sorted(folder.glob("*.gguf")):
+                if candidate.is_file():
+                    return str(candidate)
+        return ""
 
     def _load_model(self) -> None:
         path = self._resolve_model_path()
@@ -101,6 +112,7 @@ class LLMOrchestrator:
                     model_path=path,
                     n_gpu_layers=settings.LLM_GPU_LAYERS,
                     n_ctx=4096,
+                    n_threads=min(4, os.cpu_count() or 1),
                     verbose=False,
                 )
                 self.backend = "llama_cpp"
@@ -148,7 +160,12 @@ class LLMOrchestrator:
         )
 
     # ---- public API ---------------------------------------------------
-    def generate(
+    def generate(self, prompt, **options):
+        # llama.cpp contexts and the response cache are shared within a process.
+        with self._lock:
+            return self._generate(prompt, **options)
+
+    def _generate(
         self,
         prompt: str,
         *,
@@ -157,6 +174,7 @@ class LLMOrchestrator:
         max_tokens: int = 256,
         temperature: float = 0.7,
         use_rag: bool = False,
+        score_output: bool = False,
     ) -> Dict[str, Any]:
         model_hint = model_hint if model_hint in VALID_HINTS else settings.LLM_DEFAULT_HINT
 
@@ -170,7 +188,7 @@ class LLMOrchestrator:
             model_hint=model_hint,
             top_k=top_k,
             max_tokens=max_tokens,
-            temperature=temperature,
+            temperature=temperature, score_output=score_output,
         )
         if cache_key in self._cache:
             logger.debug("LLM cache hit")
@@ -179,12 +197,32 @@ class LLMOrchestrator:
 
         if self.backend == "llama_cpp" and self.model is not None:
             start = time.time()
-            out = self.model(
-                prompt, max_tokens=max_tokens, top_k=top_k, temperature=temperature
-            )
+            options = dict(max_tokens=max_tokens, top_k=top_k, temperature=temperature)
+            metadata = getattr(self.model, "metadata", {})
+            if score_output:
+                from llama_cpp import LlamaGrammar
+                prefix = ""
+                if metadata.get("tokenizer.chat_template") and metadata.get("general.architecture") == "qwen3":
+                    prefix = r'"<think>\n\n</think>\n\n" '
+                options["grammar"] = LlamaGrammar.from_string(
+                    'root ::= ' + prefix + '("100" | [1-9] [0-9]? | "0")', verbose=False
+                )
+            if metadata.get("tokenizer.chat_template"):
+                if metadata.get("general.architecture") == "qwen3":
+                    prompt += " /no_think"
+                out = self.model.create_chat_completion(
+                    messages=[{"role": "user", "content": prompt}], **options
+                )
+                content = out["choices"][0]["message"]["content"] or ""
+                if content.lstrip().startswith("<think>") and "</think>" not in content:
+                    raise ValueError("Insufficient token budget")
+                answer = content.split("</think>")[-1].strip()
+            else:
+                out = self.model(prompt, **options)
+                answer = out["choices"][0]["text"]
             elapsed = time.time() - start
             result = GenerationResult(
-                text=out["choices"][0]["text"],
+                text=answer,
                 backend=self.backend,
                 model=os.path.basename(self.model_path),
                 model_hint=model_hint,
@@ -195,6 +233,8 @@ class LLMOrchestrator:
         else:
             result = self._mock_generate(prompt, model_hint)
 
+        if len(self._cache) >= 128:
+            self._cache.pop(next(iter(self._cache)))
         self._cache[cache_key] = result
         return result.to_dict()
 

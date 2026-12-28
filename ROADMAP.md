@@ -3,7 +3,7 @@
 | Sprint | Cieľ | Kritérium prijatia |
 |---|---|---|
 | 4 | Stabilita | Testy prístupov, obnova dát, diagnostika a CI. Pred verejným nasadením treba obmedziť pokusy o prihlásenie a oddeliť tímy. |
-| 5 | Lokálna AI | Reálna inferencia, index dokumentov a meranie slovenčiny, pamäte a latencie na RX 7700 XT. |
+| 5 | Lokálna AI, CPU overené | Reálna inferencia, index dokumentov a meranie slovenčiny, pamäte a latencie na RX 7700 XT. |
 | 6 | Firmy | Overené zdroje, licencia, deduplikácia, história pôvodu údajov. |
 | 7 | Komunikácia | OAuth s reálnym účtom, dobrovoľné schválenie testovacej správy, odhlásenie a spracovanie odpovedí. |
 | 8 | Automatizácia | Trvalý plánovač, bezpečné obnovenie po výpadku, deduplikácia odosielania. |

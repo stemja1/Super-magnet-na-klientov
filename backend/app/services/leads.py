@@ -134,6 +134,10 @@ def _contact_profile(lead: Lead) -> str:
 
 
 def score_lead(lead: Lead) -> float:
+    return evaluate_lead(lead)["score"]
+
+
+def evaluate_lead(lead: Lead) -> dict:
     """Score a lead 0-100 via the local LLM; deterministic heuristic in mock mode."""
     prompt = LEAD_SCORING_TEMPLATE.format(
         company_profile=_company_profile(lead),
@@ -150,11 +154,19 @@ def score_lead(lead: Lead) -> float:
             base += 5
         if lead.company_size and any(c.isdigit() for c in str(lead.company_size)):
             base += 5
-        return float(min(100, base))
+        return {"score": float(min(100, base)), "mode": "heuristic",
+                "reason": "Bodovanie podľa vyplnených údajov o firme bez AI."}
 
-    res = orchestrator.generate(prompt, model_hint="7b", max_tokens=200, temperature=0.3)
-    text = res.get("text", "")
-    m = re.search(r"(\d{1,3})\s*/\s*100", text) or re.search(r"\b(\d{1,3})\b", text)
-    if m:
-        return float(min(100, max(0, int(m.group(1)))))
-    return 0.0
+    result = orchestrator.generate(prompt, max_tokens=20, temperature=0, score_output=True)
+    value = result["text"].strip()
+    if not re.fullmatch(r"100|[1-9]?[0-9]", value):
+        raise ValueError("Invalid lead score")
+    fields = ["firma"]
+    if lead.sector:
+        fields.append("odvetvie")
+    if lead.company_size:
+        fields.append("veľkosť")
+    if lead.notes:
+        fields.append("poznámky")
+    return {"score": float(value), "mode": "llama_cpp",
+            "reason": "Neoverený odhad modelu. Použité polia — " + ", ".join(fields) + ". Overte ručne."}

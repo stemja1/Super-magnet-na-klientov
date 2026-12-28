@@ -1,6 +1,7 @@
 """LLM API router — local prompt execution with mock fallback."""
 from __future__ import annotations
 
+from pathlib import Path
 from fastapi import APIRouter, HTTPException, Depends
 from app.api.auth import get_current_user
 
@@ -31,7 +32,9 @@ def prompt(req: LLMPromptRequest, _=Depends(get_current_user)):
             use_rag=req.use_rag,
         )
         return LLMPromptResponse(**result)
-    except Exception as exc:  # pragma: no cover - defensive
+    except ValueError:
+        raise HTTPException(422, "Skontrolujte veľkosť kontextu a limit tokenov")
+    except Exception:  # pragma: no cover - defensive
         raise HTTPException(status_code=500, detail="LLM generation failed")
 
 
@@ -39,6 +42,6 @@ def prompt(req: LLMPromptRequest, _=Depends(get_current_user)):
 def status():
     return {
         "backend": orchestrator.backend,
-        "model": getattr(orchestrator, "model_path", "") or "mock",
+        "model": Path(orchestrator.model_path).name or "mock",
         "model_loaded": orchestrator.backend != "mock",
     }

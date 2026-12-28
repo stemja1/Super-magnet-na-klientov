@@ -9,7 +9,11 @@ from __future__ import annotations
 
 import hashlib
 import os
-import pickle
+import json
+import io
+from pathlib import Path
+from threading import RLock
+from app.private import write_private
 import re
 from typing import Any, Dict, List, Optional
 
@@ -21,7 +25,8 @@ EMBED_DIM = 256
 class LocalEmbedder:
     def __init__(self) -> None:
         self.dim = EMBED_DIM
-        self._st = True  # None = not tried, False = unavailable, else model
+        self._st = True if os.getenv("EMBEDDINGS_DISABLED") != "1" else False
+        self._maybe_load()
 
     def _maybe_load(self) -> None:
         if self._st is not True:
@@ -29,7 +34,10 @@ class LocalEmbedder:
         try:
             from sentence_transformers import SentenceTransformer
 
-            self._st = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
+            self._st = SentenceTransformer(
+                os.getenv("EMBEDDING_MODEL", "paraphrase-multilingual-MiniLM-L12-v2"),
+                local_files_only=True,
+            )
             self.dim = self._st.get_sentence_embedding_dimension()
         except Exception:
             self._st = False
@@ -56,7 +64,11 @@ class LocalEmbedder:
 
 class VectorStore:
     def __init__(self, path: Optional[str] = None) -> None:
-        self.path = path or os.getenv("EMBEDDINGS_PATH", "embeddings_store.pkl")
+        self.path = Path(path or os.getenv("EMBEDDINGS_PATH", "embeddings_store.npz"))
+        if self.path.suffix == ".pkl":
+            self.path = self.path.with_suffix(".npz")
+        self.lock = RLock()
+        self.texts = {}
         self.dim = EMBED_DIM
         self.ids: List[str] = []
         self.meta: List[Dict[str, Any]] = []
@@ -69,32 +81,42 @@ class VectorStore:
         try:
             import faiss
 
-            self._index = faiss.IndexFlatL2(dim)
+            self._index = faiss.IndexFlatIP(dim)
             if self._np.shape[0]:
                 self._index.add(self._np)
         except Exception:
             self._index = None
 
-    # ---- write ----
-    def add(self, vectors: np.ndarray, ids: List[str], metas: List[Dict[str, Any]]) -> None:
-        vectors = np.asarray(vectors, dtype=np.float32)
-        if vectors.shape[1] != self.dim:
-            self.dim = vectors.shape[1]
-        if self._index is None:
+    def upsert(self, vector, doc_id, text, metadata):
+        with self.lock:
+            if self.ids and self.dim != len(vector):
+                raise ValueError("Reindex documents for the new embedding model")
+            ids = self.ids.copy()
+            meta = self.meta.copy()
+            texts = {**self.texts, doc_id: text}
+            if doc_id in ids:
+                idx = ids.index(doc_id)
+                vectors = self._np.copy()
+                vectors[idx] = vector
+                meta[idx] = metadata
+            else:
+                ids.append(doc_id)
+                meta.append(metadata)
+                vectors = np.vstack([self._np, vector]) if self.ids else vector.reshape(1, -1)
+            buf = io.BytesIO()
+            np.savez(buf, vectors=vectors, docs=json.dumps([ids, meta, texts]))
+            write_private(self.path, buf.getvalue())
+            self.ids, self.meta, self.texts = ids, meta, texts
+            self.dim, self._np = len(vector), vectors
             self._ensure_index(self.dim)
-        self.ids.extend(ids)
-        self.meta.extend(metas)
-        self._np = (
-            np.concatenate([self._np, vectors], axis=0)
-            if self._np.shape[0]
-            else vectors
-        )
-        if self._index is not None:
-            self._index.add(vectors)
-        self._save()
 
-    # ---- read ----
-    def search(self, q: np.ndarray, top_k: int = 5) -> List[Dict[str, Any]]:
+    def search(self, q, top_k=5):
+        with self.lock:
+            if self.ids and self.dim != q.shape[-1]:
+                raise ValueError("Reindex documents for the new embedding model")
+            return self._search(q, top_k)
+
+    def _search(self, q, top_k):
         q = np.asarray(q, dtype=np.float32)
         if q.ndim == 1:
             q = q.reshape(1, -1)
@@ -108,7 +130,7 @@ class VectorStore:
                 if idx < 0:
                     continue
                 out.append(
-                    {"id": self.ids[idx], "metadata": self.meta[idx], "score": float(1.0 / (1.0 + dist))}
+                    {"id": self.ids[idx], "metadata": self.meta[idx], "score": float(dist)}
                 )
             return out
         sims = self._np @ q[0]
@@ -119,26 +141,13 @@ class VectorStore:
             for i in top
         ]
 
-    # ---- persistence ----
-    def _save(self) -> None:
-        try:
-            with open(self.path, "wb") as f:
-                pickle.dump(
-                    {"dim": self.dim, "ids": self.ids, "meta": self.meta, "np": self._np}, f
-                )
-        except Exception:
-            pass
-
-    def _load(self) -> None:
-        try:
-            with open(self.path, "rb") as f:
-                d = pickle.load(f)
-            self.dim = d["dim"]
-            self.ids = d["ids"]
-            self.meta = d["meta"]
-            self._np = d["np"]
-        except Exception:
-            pass
+    def _load(self):
+        if self.path.exists():
+            with np.load(self.path, allow_pickle=False) as archive:
+                self.ids, self.meta, self.texts = json.loads(archive["docs"].item())
+                self._np = archive["vectors"]
+                self.dim = self._np.shape[1]
+                self._ensure_index(self.dim)
 
 
 embedder = LocalEmbedder()

@@ -19,6 +19,13 @@ Hodnotenie vychádza z kontroly zdrojov backendu, webu, inštalácie, modelovýc
 | Nasadenie | Čiastočne overené | Testy, lint, zostavenie webu a konfigurácia Compose. PostgreSQL, Redis ako front úloh, celý inštalátor a macOS neotestované. |
 | Tauri a plánovač | Nedokončené | Chýba Rust projekt a trvalé plánovanie. |
 
+## Sprint 5 · reálna skúška na CPU
+
+- **Funkčné** — llama-cpp-python 0.3.38 načítal Qwen3 0.6B Q8. Odpoveď Bratislava trvala 1,66 s. Druhá požiadavka použila cache. Model prečítal kód ZELENA47 z vloženého dokumentu za 2,33 s. Ide o jednotlivé merania po načítaní modelu. Postup opakuje backend/verify_model.py.
+- **Čiastočne funkčné** — skóre malo platný formát, ale žiadosť o ponuku dostala 100 bodov aj napriek pokynu 70 až 90. Model pri zhrnutí vynechal sľúbenú ponuku. Návrh e-mailu v Chromium obsahoval chybnú slovenčinu. Výstupy vyžadujú kontrolu človekom. Nepoužívaj ich na automatické rozhodovanie.
+- **Simulované** — bez načítaného modelu je prompt a zhrnutie ukážkou. Hodnotenie počíta pravidlá podľa vyplnených polí. Diagnostika uvádza aktívny režim. Staršie skóre v databáze nemá uložený pôvod.
+- **Neotestované** — Qwen3 8B, Gemma, Vulkan a konkrétna RX 7700 XT. Voľby profil firmy a odpoveď klienta používajú ručne zadané podklady. Automatické načítanie pošty a overenie obchodnej presnosti sú nedokončené.
+
 ## Zostávajúce riziká
 
 Chráň lokálne súbory a zálohy šifrovaním disku. Token prehliadača je v localStorage. Tím má spoločný prístup k údajom a integráciám. Chýba obmedzenie pokusov o prihlásenie, odvolanie jednotlivých JWT, úplný audit prístupov a verzované migrácie s návratom späť. Automatické testy nedokazujú spoľahlivosť externých služieb.

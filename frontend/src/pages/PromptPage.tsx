@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 import { getHealth, sendPrompt, type LLMResponse } from "../services/api";
 
+const tasks = [
+  ["Vlastná otázka", ""],
+  ["Profil a ponuka", "Zhrň profil firmy. Navrhni vhodnú ponuku a ďalší krok. Oddeľ fakty od odhadov."],
+  ["Návrh e-mailu", "Napíš krátky e-mail po slovensky. Uveď predmet a použi iba dodané fakty."],
+  ["Odpoveď klienta", "Zhrň stanovisko klienta po slovensky. Navrhni ďalší krok, rešpektuj odmietnutie."],
+];
+
 const MODEL_HINTS = ["7b", "3b"];
 
 export default function PromptPage() {
+  const [task, setTask] = useState(0);
   const [prompt, setPrompt] = useState("");
   const [modelHint, setModelHint] = useState("7b");
   const [maxTokens, setMaxTokens] = useState(256);
@@ -25,7 +33,8 @@ export default function PromptPage() {
     setError(null);
     try {
       const res = await sendPrompt({
-        prompt,
+        prompt: [tasks[task][1], prompt].filter(Boolean).join("\n"),
+        temperature: task === 0 ? 0.7 : 0.1,
         model_hint: modelHint,
         max_tokens: maxTokens,
         use_rag: useRag,
@@ -50,7 +59,13 @@ export default function PromptPage() {
 
       <main className="max-w-3xl mx-auto p-6 space-y-6">
         <form onSubmit={handleSubmit} className="space-y-4 bg-white p-5 rounded-xl shadow">
-          <label className="block text-sm font-medium">Prompt</label>
+          <label className="block text-sm font-medium">
+            Úloha
+            <select className="ml-3 border rounded p-2" value={task} onChange={e => setTask(Number(e.target.value))}>
+              {tasks.map(([label], i) => <option key={label} value={i}>{label}</option>)}
+            </select>
+          </label>
+          <p className="text-sm text-slate-600">Malé testovacie modely môžu uvádzať nesprávne údaje. Návrh skontrolujte, aplikácia ho neodošle klientovi.</p>
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -61,7 +76,7 @@ export default function PromptPage() {
           />
           <div className="flex flex-wrap gap-4 items-end">
             <div>
-              <label className="block text-xs font-medium text-slate-500">Model</label>
+              <label className="block text-xs font-medium text-slate-500">Preferencia veľkosti (nemení načítaný model)</label>
               <select
                 value={modelHint}
                 onChange={(e) => setModelHint(e.target.value)}
@@ -98,7 +113,7 @@ export default function PromptPage() {
               disabled={loading}
               className="ml-auto bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium disabled:opacity-50"
             >
-              {loading ? "Generujem..." : "Odoslať"}
+              {loading ? "Generujem..." : "Vygenerovať"}
             </button>
           </div>
         </form>
@@ -113,7 +128,7 @@ export default function PromptPage() {
               <span className="px-2 py-0.5 bg-slate-100 rounded">{response.backend}</span>
               <span>{response.model}</span>
               {response.cached && (
-                <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">cache</span>
+                <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">z vyrovnávacej pamäte</span>
               )}
               {response.tokens_used != null && <span>· {response.tokens_used} tokenov</span>}
             </div>

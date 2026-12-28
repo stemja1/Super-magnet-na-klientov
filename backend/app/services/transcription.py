@@ -42,5 +42,5 @@ class TranscriptionService:
                 "summary": "[SANDBOX] Hlavný záujem: cenová ponuka. Ďalší krok: zaslať ponuku do 2 dní. Odhad konverzie: 70%.",
                 "mode": "mock",
             }
-        res = orchestrator.generate(prompt, model_hint="7b", max_tokens=300, temperature=0.3)
+        res = orchestrator.generate(prompt, model_hint="7b", max_tokens=150, temperature=0)
         return {"summary": res.get("text", ""), "mode": "llm"}

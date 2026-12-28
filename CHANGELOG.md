@@ -1,5 +1,11 @@
 # Zmeny
 
+## 0.6.0 · Sprint 5, lokálny procesor
+
+- Overiteľné stiahnutie testovacieho GGUF, automatické vyhľadanie modelu a chatové šablóny. Serializované generovanie s obmedzenou cache.
+- Vkladanie dokumentov aktualizuje rovnaké ID. RAG používa uložené texty. Zmena formátu indexu na NPZ vyžaduje opätovné vloženie starších dokumentov.
+- Rozlíšenie heuristiky a modelu pri hodnotení, šablóny pre obchodné úlohy a samostatná skúška miestnej AI.
+
 ## 0.5.0 · Sprint 4
 
 - Prvý účet je správca. Ďalšie registrácie a začatie Gmail OAuth vyžadujú správcu. Prompt vyžaduje JWT. Predchádzajúce účty zostávajú v databáze.
