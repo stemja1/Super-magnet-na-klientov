@@ -55,9 +55,19 @@ class OrsrConnector:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             html = resp.read(2_000_000).decode("cp1250", "replace")
+        links = set(re.findall(r'href="(vypis\.asp\?ID=\d+&SID=\d+&P=0)"', unescape(html), re.I))
+        if len(links) != 1:
+            raise ValueError("Ambiguous ORSR results")
+        path = links.pop()
+        request = urllib.request.Request("https://www.orsr.sk/" + path,
+                                         headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(request, timeout=10) as resp:
+            detail = resp.read(2_000_000).decode("cp1250", "replace")
         name = self._parse_name(html)
-        if not name:
-            raise ValueError("Unrecognized ORSR response")
+        text = " ".join(unescape(re.sub("<[^>]+>", " ", detail)).split())
+        match = re.search(r"\bIČO:\s*((?:[0-9]\s*){8})(?![0-9])", text)
+        if not name or not match or match[1].replace(" ", "") != ico or name not in text:
+            raise ValueError("Unverified ORSR identity")
         return CompanyProfile(name=name, ico=ico, status="Načítané z ORSR")
 
     @staticmethod

@@ -56,3 +56,7 @@ Prihlásený používateľ môže overiť osemmiestne IČO cez GET /api/leads/ru
 GET /api/leads podporuje aj filtre ico, company_size a source. POST /api/leads/import?merge_ico=true vyžaduje názov a osemmiestne IČO v každom riadku CSV (UTF-8, čiarka). Pri jednom existujúcom kontakte doplní iba prázdne sector a company_size. Iné polia vrátane nového kontaktu ignoruje. Pri viacerých zhodách vráti chybu riadka. Režim nepoužíva ORSR a hlási created, updated, skipped a errors. Importy spúšťaj postupne. Súbežné zápisy nechráni unikátny index, keďže firma môže mať viac kontaktov. Pôvodný režim bez merge_ico zostáva dostupný.
 
 Zostáva história zmien, práca s viacerými kontaktmi, ŽR, licencované dáta FinStat, rozsiahle synchronizácie a používateľské rozhranie.
+
+## Sprint 6 – katalóg firiem
+
+[Postup a obmedzenia](docs/firmy.md). Overených 86 backend testov, ESLint, build, Edge a lokálne skórovanie. ŽR vyžaduje ručné overenie a FinStat oprávnený CSV export. Verejné kontakty sa zadávajú alebo importujú.

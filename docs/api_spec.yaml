@@ -237,6 +237,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/leads/ruz/{ico}:
+    get:
+      tags:
+      - leads
+      summary: Lookup Company
+      operationId: lookup_company_api_leads_ruz__ico__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ico
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Ico
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/leads/rpo/{ico}:
+    get:
+      tags:
+      - leads
+      summary: Lookup Rpo
+      operationId: lookup_rpo_api_leads_rpo__ico__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ico
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Ico
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/leads/{lead_id}:
     get:
       tags:
@@ -373,6 +427,268 @@ paths:
         schema:
           type: integer
           title: Lead Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/companies:
+    get:
+      tags:
+      - companies
+      summary: Companies
+      operationId: companies_api_companies_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Q
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: City
+      - name: sector
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Sector
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Source
+      - name: company_size
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Company Size
+      - name: min_score
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 100
+            minimum: 0
+          - type: 'null'
+          title: Min Score
+      - name: contact
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Contact
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - companies
+      summary: Manual
+      operationId: manual_api_companies_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source
+        in: query
+        required: false
+        schema:
+          enum:
+          - manual
+          - zrsr
+          type: string
+          default: manual
+          title: Source
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Record'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/companies/import:
+    post:
+      tags:
+      - companies
+      summary: Batch
+      operationId: batch_api_companies_import_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: source
+        in: query
+        required: false
+        schema:
+          enum:
+          - csv
+          - finstat
+          - zrsr
+          type: string
+          default: csv
+          title: Source
+      - name: licensed
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Licensed
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_batch_api_companies_import_post'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/companies/{ico}/refresh:
+    post:
+      tags:
+      - companies
+      summary: Refresh
+      operationId: refresh_api_companies__ico__refresh_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ico
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Ico
+      - name: source
+        in: query
+        required: true
+        schema:
+          enum:
+          - rpo
+          - ruz
+          - orsr
+          type: string
+          title: Source
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/companies/{ico}:
+    get:
+      tags:
+      - companies
+      summary: Detail
+      operationId: detail_api_companies__ico__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ico
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Ico
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/companies/{ico}/score:
+    post:
+      tags:
+      - companies
+      summary: Score
+      operationId: score_api_companies__ico__score_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ico
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Ico
       responses:
         '200':
           description: Successful Response
@@ -978,62 +1294,18 @@ paths:
           content:
             application/json:
               schema: {}
-  /api/leads/ruz/{ico}:
-    get:
-      tags:
-      - leads
-      summary: Lookup Company
-      operationId: lookup_company_api_leads_ruz__ico__get
-      security:
-      - HTTPBearer: []
-      parameters:
-      - name: ico
-        in: path
-        required: true
-        schema:
-          type: string
-          title: Ico
-      responses:
-        '200':
-          description: Successful Response
-          content:
-            application/json:
-              schema: {}
-        '422':
-          description: Validation Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
-  /api/leads/rpo/{ico}:
-    get:
-      tags:
-      - leads
-      summary: Lookup Rpo
-      operationId: lookup_rpo_api_leads_rpo__ico__get
-      security:
-      - HTTPBearer: []
-      parameters:
-      - name: ico
-        in: path
-        required: true
-        schema:
-          type: string
-          title: Ico
-      responses:
-        '200':
-          description: Successful Response
-          content:
-            application/json:
-              schema: {}
-        '422':
-          description: Validation Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
+    Body_batch_api_companies_import_post:
+      properties:
+        file:
+          type: string
+          format: binary
+          title: File
+      type: object
+      required:
+      - file
+      title: Body_batch_api_companies_import_post
     Body_import_leads_api_leads_import_post:
       properties:
         file:
@@ -1392,6 +1664,59 @@ components:
       - username
       - password
       title: LoginRequest
+    Record:
+      properties:
+        ico:
+          type: string
+          title: Ico
+        name:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Name
+        city:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: City
+        sector:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Sector
+        company_size:
+          anyOf:
+          - type: string
+            maxLength: 50
+          - type: 'null'
+          title: Company Size
+        email:
+          anyOf:
+          - type: string
+            maxLength: 254
+            pattern: ^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$
+          - type: 'null'
+          title: Email
+        phone:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Phone
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+          title: Notes
+      additionalProperties: false
+      type: object
+      required:
+      - ico
+      - name
+      title: Record
     RegisterRequest:
       properties:
         username:

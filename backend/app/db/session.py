@@ -23,6 +23,7 @@ Base = declarative_base()
 
 def init_db() -> None:
     """Create tables and apply lightweight migrations for new columns."""
+    import app.models.company  # noqa: F401
     import app.models.lead  # noqa: F401
     import app.models.sequence  # noqa: F401
     import app.models.user  # noqa: F401

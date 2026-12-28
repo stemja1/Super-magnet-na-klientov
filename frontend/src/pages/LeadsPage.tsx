@@ -1,3 +1,4 @@
+import Companies from "../components/Companies";
 import { useEffect, useState } from "react";
 import writeExcelFile from "write-excel-file/browser";
 import {
@@ -91,9 +92,10 @@ export default function LeadsPage({ token }: { token: string }) {
 
   return (
     <main className="max-w-4xl mx-auto p-6 space-y-6">
+      <Companies token={token} />
       <form onSubmit={submit} className="bg-white p-5 rounded-xl shadow space-y-3">
-        <h2 className="font-semibold">Nový lead</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <h2 className="font-semibold">Nový kontakt</h2>
+        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
           <input
             value={form.company_name}
             onChange={(e) => setForm({ ...form, company_name: e.target.value })}
@@ -120,16 +122,16 @@ export default function LeadsPage({ token }: { token: string }) {
             className="border rounded p-2 text-sm"
           />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
             className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
           >
             Pridať
           </button>
-          <label className="text-sm text-slate-600">
+          <label className="text-sm max-w-full text-slate-600">
             Import CSV:{" "}
-            <input type="file" accept=".csv" onChange={onImport} className="text-sm" />
+            <input type="file" accept=".csv" onChange={onImport} className="text-sm max-w-full" />
           </label>
           <button
             type="button"
@@ -143,7 +145,7 @@ export default function LeadsPage({ token }: { token: string }) {
         {error && <div className="text-red-600 text-sm">{error}</div>}
       </form>
 
-      <section className="bg-white rounded-xl shadow overflow-hidden">
+      <section className="bg-white rounded-xl shadow overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-100 text-left">
             <tr>

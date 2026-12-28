@@ -53,10 +53,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      <header className="bg-slate-900 text-white px-6 py-3 flex items-center justify-between">
+      <header className="bg-slate-900 text-white px-6 py-3 flex flex-wrap gap-2 items-center justify-between">
         <div className="flex items-center gap-4 flex-wrap">
           <span className="font-semibold">Super magnet na klientov</span>
-          <nav className="flex gap-3 text-sm">
+          <nav className="flex flex-wrap gap-3 text-sm">
             {NAV.map((v) => (
               <button
                 key={v}

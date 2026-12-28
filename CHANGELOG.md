@@ -27,3 +27,8 @@
 ## 0.4.0
 
 Workflow, A/B varianty, DNS a transkripcia. [Staršie overenie](docs/verification.md) opisuje stav pred Sprintom 4.
+
+## Sprint 6 – katalóg
+
+- Jedinečné IČO, história polí, hromadná aktualizácia, lokálne skórovanie a prepojenie s kontaktmi.
+- Overenie identity vo výpise ORSR a oprava mobilnej navigácie.

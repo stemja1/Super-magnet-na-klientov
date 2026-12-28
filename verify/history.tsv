@@ -8,3 +8,5 @@ ts	id	event	commit	hash	note	result
 2026-12-28T13:43:51Z	companies	run	17acef9	d21dcc23d9f3c638	exit 0, 22 s	holds
 2026-12-28T14:20:18Z	offload	amend	17acef9	dc5310dfef922ce1	was {"property":"Verify requested layers and buffer on same device","covers":"backend/benchmark_ai.py,backend/setup_vulkan.py","command":"python -m pytest backend/tests/test_sprint5b.py","level":"sampled"} evidence: Dispose failed smoke test engine on Windows	unchecked
 2026-12-28T14:20:19Z	offload	run	17acef9	dc5310dfef922ce1	exit 0, 3.8 s	holds
+2026-12-28T14:32:08Z	catalog	add	cd9f2cd	3c6079d2e3247b45	Conflicting company records roll back the entire import, repeated records preserve contacts	unchecked
+2026-12-28T14:32:10Z	catalog	run	cd9f2cd	3c6079d2e3247b45	exit 0, 7.4 s	holds

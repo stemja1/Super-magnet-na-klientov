@@ -218,3 +218,7 @@ curl -X POST http://localhost:8000/api/transcription/insights \
   -H "Content-Type: application/json" -H "Authorization: Bearer $TOK" \
   -d '{"transcript":"Zákazník má záujem o produkt a čaká na cenovú ponuku."}'
 ```
+
+## Firmy
+
+[Import firiem, filtre, registre a história zmien](docs/firmy.md) sú dostupné v časti Leads.
