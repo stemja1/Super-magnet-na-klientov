@@ -1,0 +1,71 @@
+{
+  "model": "Qwen3-0.6B-Q8_0.gguf",
+  "threads": 2,
+  "context": 4096,
+  "requested_layers": 0,
+  "gpu_capable": false,
+  "tasks": {
+    "email": {
+      "seconds": 12.215,
+      "tokens": 82,
+      "tokens_per_second": 6.71,
+      "missing_terms": [
+        "predmet"
+      ],
+      "truncated": false,
+      "text": "Zdržiš mi e-mail, ktorý sa však uvedí v slovensku. Však však uvedím, že firma Lipka požiadala o cenovú ponuku na web. Navrhnu telefonát vo štvrtok. Neuvádzaj cenu ani konkrétny čas."
+    },
+    "summary": {
+      "seconds": 5.662,
+      "tokens": 22,
+      "tokens_per_second": 3.89,
+      "missing_terms": [
+        "zajtra",
+        "ponuk"
+      ],
+      "truncated": false,
+      "text": "Klient chce web, ktorý mu bolo prisľúbené."
+    }
+  },
+  "scores": [
+    {
+      "notes": "Nemáme záujem.",
+      "score": 20.0,
+      "raw_score": 100.0,
+      "range": [
+        0,
+        20
+      ],
+      "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 100. Overte ručne.",
+      "mode": "llama_cpp"
+    },
+    {
+      "notes": "",
+      "score": 50.0,
+      "raw_score": 100.0,
+      "range": [
+        40,
+        50
+      ],
+      "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 100. Overte ručne.",
+      "mode": "llama_cpp"
+    },
+    {
+      "notes": "Zákazník požiadal o cenovú ponuku.",
+      "score": 90.0,
+      "raw_score": 100.0,
+      "range": [
+        70,
+        90
+      ],
+      "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 100. Overte ručne.",
+      "mode": "llama_cpp"
+    }
+  ],
+  "gpu_layers": null,
+  "vulkan_device": null,
+  "vulkan_model_mib": null,
+  "vulkan_verified": false,
+  "baseline_vram_mib": null,
+  "peak_vram_mib": null
+}

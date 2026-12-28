@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Depends
 from app.api.auth import get_current_user
 
+from app.config import settings
 from app.schemas import LLMPromptRequest, LLMPromptResponse
 from app.services.llm_orchestrator import orchestrator
 
@@ -43,5 +44,9 @@ def status():
     return {
         "backend": orchestrator.backend,
         "model": Path(orchestrator.model_path).name or "mock",
+        "gpu_offload_supported": orchestrator.gpu_capable,
+        "requested_gpu_layers": settings.LLM_GPU_LAYERS,
+        "context": settings.LLM_CONTEXT,
+        "threads": settings.LLM_THREADS,
         "model_loaded": orchestrator.backend != "mock",
     }

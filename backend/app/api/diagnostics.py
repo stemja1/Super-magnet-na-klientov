@@ -41,6 +41,8 @@ def diagnostics():
         "API / JWT": "ok",
         engine.dialect.name: database,
         "LLM / hodnotenie / analýza": orchestrator.backend,
+        "Model": Path(orchestrator.model_path).name or "mock",
+        "Podpora GPU v llama.cpp": "configured" if orchestrator.gpu_capable else "unavailable",
         "Embeddings": "hash" if embedder._st is False else "local",
         "Index": "FAISS" if store._index is not None else "NumPy",
         "Gmail": oauth_mode(gmail.get_client),

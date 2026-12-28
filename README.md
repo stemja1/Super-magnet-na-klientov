@@ -38,6 +38,8 @@ Alternatívou pre backend je `docker compose -f infrastructure/docker-compose.ym
 
 ## Lokálna AI
 
+**Sprint 5B** — [Návod pre RX 7700 XT a Vulkan](docs/radeon.md). Pre samotný model spusti `python models/download_qwen8.py`. Stiahne sa približne 5,03 GB. Po inštalácii CPU runtime môžeš vykonať `python backend/benchmark_ai.py --device cpu --model models/gguf/Qwen3-8B-Q4_K_M.gguf`.
+
 Z koreňa projektu s aktívnym virtuálnym prostredím backendu spusti nasledujúce príkazy. Sťahujú CPU runtime a [Qwen3 0.6B Q8](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF) s kontrolou SHA-256. Model má približne 639 MB a slúži na technickú skúšku. Na disku zostane v models/gguf a do Gitu sa nepridá.
 
 ```bash
@@ -46,7 +48,7 @@ python models/download_test_model.py
 (cd backend && LLM_GPU_LAYERS=0 python verify_model.py)
 ```
 
-Po reštarte backendu skontroluj GET /api/llm/status. Bez dostupného modelu bude odpoveď simulovaná. LLM_DISABLED=1 vypne načítanie. Pre iný GGUF nastav LLM_MODEL_PATH na jeho presnú cestu. Ak zadáš adresár, načíta sa prvý GGUF podľa názvu. Prepínač preferencie vo webovom rozhraní nenačítava inú váhu. CPU balík neposkytuje Vulkan.
+Po reštarte backendu skontroluj GET /api/llm/status. Bez dostupného modelu bude odpoveď simulovaná. LLM_DISABLED=1 vypne načítanie. Pre iný GGUF nastav LLM_MODEL_PATH na jeho presnú cestu. Ak zadáš adresár, prednosť má Qwen3-8B-Q4_K_M.gguf a potom prvý GGUF podľa názvu. Prepínač preferencie vo webovom rozhraní nenačítava inú váhu. CPU balík neposkytuje Vulkan.
 
 Pri zapnutom RAG sa k otázke pridajú najviac tri úryvky z dokumentov uložených cez /api/embeddings/upsert. Texty sú uložené v backend/embeddings_store.npz. Starý pickle sa z bezpečnostných dôvodov nenačítava. Uchovaj ho oddelene a znova vlož dokumenty z pôvodného zdroja. Pri zmene embeddingového modelu použi nový EMBEDDINGS_PATH a nanovo vytvor index. Voliteľný model EMBEDDING_MODEL sa číta len z lokálneho disku alebo cache.
 

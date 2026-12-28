@@ -40,6 +40,10 @@ class Settings:
     # LLM runtime.
     LLM_MODEL_PATH: str = os.getenv("LLM_MODEL_PATH", "")
     LLM_GPU_LAYERS: int = int(os.getenv("LLM_GPU_LAYERS", "-1"))  # -1 = auto to GPU
+    LLM_THREADS = int(os.getenv("LLM_THREADS", str(min(4, os.cpu_count() or 1))))
+    LLM_CONTEXT = int(os.getenv("LLM_CONTEXT", "4096"))
+    if not (1 <= LLM_THREADS <= 256 and 1024 <= LLM_CONTEXT <= 32768 and LLM_GPU_LAYERS >= -1):
+        raise ValueError("Invalid LLM_THREADS, LLM_CONTEXT or LLM_GPU_LAYERS")
     LLM_DEFAULT_HINT: str = os.getenv("LLM_DEFAULT_HINT", "7b")
 
     # Auth (Sprint 1) — placeholder so imports are stable.

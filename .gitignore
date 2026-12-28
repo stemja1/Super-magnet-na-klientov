@@ -48,3 +48,6 @@ infrastructure/dev.env
 *.db-*
 *.sqlite
 *.npz
+
+.venv-vulkan/
+vulkan-report.json

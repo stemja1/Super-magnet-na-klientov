@@ -19,7 +19,25 @@ Hodnotenie vychádza z kontroly zdrojov backendu, webu, inštalácie, modelovýc
 | Nasadenie | Čiastočne overené | Testy, lint, zostavenie webu a konfigurácia Compose. PostgreSQL, Redis ako front úloh, celý inštalátor a macOS neotestované. |
 | Tauri a plánovač | Nedokončené | Chýba Rust projekt a trvalé plánovanie. |
 
-## Sprint 5 · reálna skúška na CPU
+## Sprint 5B · porovnanie Qwen3
+
+Jedno meranie na model, procesor s limitom dvoch jadier, dve vlákna, kontext 4096 a llama-cpp-python 0.3.38. Generovanie bez cache s teplotou 0. Meranie začína po načítaní modelu. Rýchlosť zahŕňa spracovanie vstupného textu. Tieto čísla nepredpovedajú výkon počítača s RX 7700 XT.
+
+| Skúška | [0.6B Q8](docs/qwen-06b-cpu.json) | [8B Q4_K_M](docs/qwen-8b-cpu.json) |
+|---|---|---|
+| Návrh e-mailu | 12,22 s, 6,71 tokenu/s | 30,84 s, 2,17 tokenu/s |
+| Zhrnutie | 5,66 s, 3,89 tokenu/s | 28,34 s, 1,02 tokenu/s |
+| Odmietnutie, pôvodné → upravené skóre | 100 → 20 | 0 → 0 |
+| Bez poznámok | 100 → 50 | 20 → 40 |
+| Žiadosť o cenovú ponuku | 100 → 90 | 70 → 70 |
+
+Väčší model napísal zrozumiteľný e-mail s predmetom a navrhnutým dňom telefonátu. V zhrnutí zachoval produkt aj čas zaslania ponuky, ale použil chybný tvar „pošlaná“. Menší model vynechal predmet aj prisľúbenú ponuku v zhrnutí. Texty treba pred použitím skontrolovať.
+
+Skóre obmedzujú pravidlá pre vybrané slovenské formulácie. Tri príklady overujú správanie pravidiel, nie štatistickú presnosť ani pravdepodobnosť predaja. Pôvodný aj upravený výsledok vracia API, do databázy sa ukladá upravená hodnota. Staršie záznamy sa automaticky neprepočítajú.
+
+**Neoverené na fyzickom hardvéri** — zostavenie Vulkanu, prenos vrstiev a meranie VRAM na RX 7700 XT. Dostupná je [lokálna skúška](docs/radeon.md). Stav podpory GPU v diagnostike sám o sebe nepotvrdzuje akceleráciu.
+
+## Sprint 5 · historická skúška verzie 0.6.0 na CPU
 
 - **Funkčné** — llama-cpp-python 0.3.38 načítal Qwen3 0.6B Q8. Odpoveď Bratislava trvala 1,66 s. Druhá požiadavka použila cache. Model prečítal kód ZELENA47 z vloženého dokumentu za 2,33 s. Ide o jednotlivé merania po načítaní modelu. Postup opakuje backend/verify_model.py.
 - **Čiastočne funkčné** — skóre malo platný formát, ale žiadosť o ponuku dostala 100 bodov aj napriek pokynu 70 až 90. Model pri zhrnutí vynechal sľúbenú ponuku. Návrh e-mailu v Chromium obsahoval chybnú slovenčinu. Výstupy vyžadujú kontrolu človekom. Nepoužívaj ich na automatické rozhodovanie.

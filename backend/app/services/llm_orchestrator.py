@@ -79,6 +79,7 @@ class GenerationResult:
 class LLMOrchestrator:
     def __init__(self) -> None:
         self._lock = Lock()
+        self.gpu_capable = False
         self.model = None
         self.backend = "mock"
         self.model_path = ""
@@ -97,6 +98,9 @@ class LLMOrchestrator:
         else:
             folders = [BASE_DIR.parent / "models" / "gguf", BASE_DIR]
         for folder in folders:
+            preferred = folder / "Qwen3-8B-Q4_K_M.gguf"
+            if preferred.is_file():
+                return str(preferred)
             for candidate in sorted(folder.glob("*.gguf")):
                 if candidate.is_file():
                     return str(candidate)
@@ -106,14 +110,16 @@ class LLMOrchestrator:
         path = self._resolve_model_path()
         if path and os.path.exists(path):
             try:
-                from llama_cpp import Llama  # optional dependency
+                from llama_cpp import Llama, llama_supports_gpu_offload
+                self.gpu_capable = bool(llama_supports_gpu_offload())
 
                 self.model = Llama(
                     model_path=path,
                     n_gpu_layers=settings.LLM_GPU_LAYERS,
-                    n_ctx=4096,
-                    n_threads=min(4, os.cpu_count() or 1),
-                    verbose=False,
+                    n_ctx=settings.LLM_CONTEXT,
+                    n_threads=settings.LLM_THREADS,
+                    n_threads_batch=settings.LLM_THREADS,
+                    verbose=os.getenv("LLM_VERBOSE") == "1",
                 )
                 self.backend = "llama_cpp"
                 self.model_path = path

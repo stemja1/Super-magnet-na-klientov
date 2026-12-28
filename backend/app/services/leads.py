@@ -13,6 +13,7 @@ from app.llm_orchestrator.prompts import LEAD_SCORING_TEMPLATE
 from app.models.lead import Lead
 from app.schemas_lead import LeadCreate, LeadUpdate
 from app.services.enrichment.orsr import orsr
+from app.services.calibration import calibrate
 from app.services.llm_orchestrator import orchestrator
 
 logger = logging.getLogger("leads")
@@ -154,19 +155,10 @@ def evaluate_lead(lead: Lead) -> dict:
             base += 5
         if lead.company_size and any(c.isdigit() for c in str(lead.company_size)):
             base += 5
-        return {"score": float(min(100, base)), "mode": "heuristic",
-                "reason": "Bodovanie podľa vyplnených údajov o firme bez AI."}
+        return {**calibrate(base, lead.notes), "mode": "heuristic"}
 
     result = orchestrator.generate(prompt, max_tokens=20, temperature=0, score_output=True)
     value = result["text"].strip()
     if not re.fullmatch(r"100|[1-9]?[0-9]", value):
         raise ValueError("Invalid lead score")
-    fields = ["firma"]
-    if lead.sector:
-        fields.append("odvetvie")
-    if lead.company_size:
-        fields.append("veľkosť")
-    if lead.notes:
-        fields.append("poznámky")
-    return {"score": float(value), "mode": "llama_cpp",
-            "reason": "Neoverený odhad modelu. Použité polia — " + ", ".join(fields) + ". Overte ručne."}
+    return {**calibrate(int(value), lead.notes), "mode": "llama_cpp"}

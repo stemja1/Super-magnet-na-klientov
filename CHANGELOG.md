@@ -1,5 +1,11 @@
 # Zmeny
 
+## 0.6.1 · Sprint 5B
+
+- Voliteľný Qwen3 8B Q4_K_M s kontrolou integrity a obnovou sťahovania. Automatický výber uprednostní tento model.
+- Samostatná inštalácia Vulkanu pre RX 7700 XT a meranie času, výkonu a VRAM.
+- Pravidlá pre odmietnutie, žiadosť o ponuku a chýbajúcu aktivitu. API pri hodnotení vracia pôvodné aj upravené skóre.
+
 ## 0.6.0 · Sprint 5, lokálny procesor
 
 - Overiteľné stiahnutie testovacieho GGUF, automatické vyhľadanie modelu a chatové šablóny. Serializované generovanie s obmedzenou cache.
