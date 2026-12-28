@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Super magnet na klientov — Backend API
-  description: Lokálny, open-source Apollo.io klon optimalizovaný pre slovenský B2B trh (ORSR, FinStat, Živnostenský
-    register). Všetka LLM inference prebieha lokálne.
+  description: Lokálny, open-source Apollo.io klon optimalizovaný pre slovenský B2B trh (ORSR, FinStat,
+    Živnostenský register). Všetka LLM inference prebieha lokálne.
   version: 0.6.1
   license:
     name: MIT
@@ -167,6 +167,30 @@ paths:
           - type: string
           - type: 'null'
           title: Sector
+      - name: ico
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ico
+      - name: source
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source
+      - name: company_size
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Company Size
       - name: min_score
         in: query
         required: false
@@ -306,12 +330,22 @@ paths:
       - leads
       summary: Import Leads
       operationId: import_leads_api_leads_import_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: merge_ico
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Merge Ico
       requestBody:
+        required: true
         content:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/Body_import_leads_api_leads_import_post'
-        required: true
       responses:
         '202':
           description: Successful Response
@@ -324,8 +358,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-      security:
-      - HTTPBearer: []
   /api/leads/{lead_id}/score:
     post:
       tags:
@@ -946,6 +978,60 @@ paths:
           content:
             application/json:
               schema: {}
+  /api/leads/ruz/{ico}:
+    get:
+      tags:
+      - leads
+      summary: Lookup Company
+      operationId: lookup_company_api_leads_ruz__ico__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ico
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Ico
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/leads/rpo/{ico}:
+    get:
+      tags:
+      - leads
+      summary: Lookup Rpo
+      operationId: lookup_rpo_api_leads_rpo__ico__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ico
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Ico
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
     Body_import_leads_api_leads_import_post:

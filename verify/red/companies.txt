@@ -1,0 +1,1 @@
+FAIL FAILED tests/test_company_import.py::test_merge_legacy_spaces - assert 0 == 1

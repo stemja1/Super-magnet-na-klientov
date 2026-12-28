@@ -47,3 +47,12 @@ Skóre obmedzujú pravidlá pre vybrané slovenské formulácie. Tri príklady o
 ## Zostávajúce riziká
 
 Chráň lokálne súbory a zálohy šifrovaním disku. Token prehliadača je v localStorage. Tím má spoločný prístup k údajom a integráciám. Chýba obmedzenie pokusov o prihlásenie, odvolanie jednotlivých JWT, úplný audit prístupov a verzované migrácie s návratom späť. Automatické testy nedokazujú spoľahlivosť externých služieb.
+
+
+## Sprint 6 – prvé funkcie API
+
+Prihlásený používateľ môže overiť osemmiestne IČO cez GET /api/leads/ruz/{ico} alebo GET /api/leads/rpo/{ico}. Dopyt odošle IČO do príslušného registra. Výsledok obsahuje odkaz na zdroj a nemení databázu. Stav 404 znamená prázdny výsledok, 409 viac záznamov, 429 dočasný limit, 502 neplatnú alebo nedostupnú odpoveď. Živé kontroly s IČO 31333532 vrátili ESET. RPO vrátil aj 429 a 503, jeho dostupnosť kolíše. Automatické testy simulujú HTTP odpovede.
+
+GET /api/leads podporuje aj filtre ico, company_size a source. POST /api/leads/import?merge_ico=true vyžaduje názov a osemmiestne IČO v každom riadku CSV (UTF-8, čiarka). Pri jednom existujúcom kontakte doplní iba prázdne sector a company_size. Iné polia vrátane nového kontaktu ignoruje. Pri viacerých zhodách vráti chybu riadka. Režim nepoužíva ORSR a hlási created, updated, skipped a errors. Importy spúšťaj postupne. Súbežné zápisy nechráni unikátny index, keďže firma môže mať viac kontaktov. Pôvodný režim bez merge_ico zostáva dostupný.
+
+Zostáva história zmien, práca s viacerými kontaktmi, ŽR, licencované dáta FinStat, rozsiahle synchronizácie a používateľské rozhranie.

@@ -1,5 +1,10 @@
 # Zmeny
 
+## Nevydané
+
+- Windows x64 môže použiť hotový Vulkan balík. Benchmark kontroluje skutočný počet vrstiev a meria prvý token aj pamäť.
+- Pribudli dopyty RÚZ a RPO, filtre firiem a voliteľné dopĺňanie údajov pri CSV importe podľa IČO.
+
 ## 0.6.1 · Sprint 5B
 
 - Voliteľný Qwen3 8B Q4_K_M s kontrolou integrity a obnovou sťahovania. Automatický výber uprednostní tento model.

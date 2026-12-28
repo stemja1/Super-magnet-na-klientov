@@ -82,3 +82,41 @@ def test_download_resume_and_verify(tmp_path, monkeypatch):
     target.write_bytes(b"broken")
     with pytest.raises(ValueError):
         downloader.download(tmp_path)
+
+
+def test_windows_wheel_needs_runtime_only(monkeypatch):
+    import setup_vulkan as setup
+    monkeypatch.setattr(setup.sys, "platform", "win32")
+    monkeypatch.setattr(setup.shutil, "which", lambda x: x == "vulkaninfo")
+    monkeypatch.setattr(setup.subprocess, "check_output", lambda *a, **k: "deviceName = RX 7700 XT")
+    setup.prerequisites(True)
+    with pytest.raises(SystemExit, match="glslc"):
+        setup.prerequisites(False)
+    monkeypatch.setattr(setup.subprocess, "check_output", lambda *a, **k: "deviceName = Other")
+    with pytest.raises(SystemExit, match="7700"):
+        setup.prerequisites(True)
+
+
+def test_exact_offload():
+    log = ("using device Vulkan0 (AMD Radeon RX 7700 XT)\n"
+           "Vulkan0 model buffer size = 100 MiB\noffloaded 1/37 layers to GPU")
+    assert not benchmark_ai.acceleration(log, -1)["vulkan_verified"]
+    assert not benchmark_ai.acceleration(log, 18)["vulkan_verified"]
+    assert benchmark_ai.acceleration(log, 1)["vulkan_verified"]
+    assert not benchmark_ai.acceleration(log.replace("Vulkan0 model", "Vulkan1 model"), 1)["vulkan_verified"]
+    assert benchmark_ai.acceleration(log.replace("1/37", "37/37"), -1)["vulkan_verified"]
+
+
+def test_model_check_disposes_failed_database(monkeypatch):
+    import verify_model
+    from app.db.session import engine
+    disposed = []
+
+    def fail(app):
+        raise RuntimeError("model unavailable")
+
+    monkeypatch.setattr(verify_model, "_verify_api", fail)
+    monkeypatch.setattr(engine, "dispose", lambda: disposed.append(True))
+    with pytest.raises(RuntimeError, match="model unavailable"):
+        verify_model.verify()
+    assert disposed == [True]

@@ -7,6 +7,7 @@ import logging
 import re
 from typing import Optional
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.llm_orchestrator.prompts import LEAD_SCORING_TEMPLATE
@@ -47,11 +48,21 @@ def create_lead(db: Session, data: LeadCreate, enrich: bool = True) -> Lead:
     return lead
 
 
+def _matching_ico(value):
+    column = Lead.ico
+    for char in " \t\r\n\u00a0\u202f":
+        column = func.replace(column, char, "")
+    return column == "".join(value.split())
+
+
 def list_leads(
     db: Session,
     *,
     company_name: Optional[str] = None,
     sector: Optional[str] = None,
+    ico: Optional[str] = None,
+    source: Optional[str] = None,
+    company_size: Optional[str] = None,
     min_score: Optional[float] = None,
     enriched: Optional[bool] = None,
     skip: int = 0,
@@ -62,6 +73,12 @@ def list_leads(
         q = q.filter(Lead.company_name.ilike(f"%{company_name}%"))
     if sector:
         q = q.filter(Lead.sector == sector)
+    if ico:
+        q = q.filter(_matching_ico(ico))
+    if source:
+        q = q.filter(Lead.source == source)
+    if company_size:
+        q = q.filter(Lead.company_size == company_size)
     if min_score is not None:
         q = q.filter(Lead.score >= min_score)
     if enriched is not None:
@@ -96,16 +113,21 @@ def delete_lead(db: Session, lead_id: int) -> bool:
 
 
 # ---- CSV import -----------------------------------------------------------
-def import_csv(db: Session, content: bytes) -> dict:
-    text = content.decode("utf-8", "ignore")
+def import_csv(db: Session, content: bytes, *, merge_ico: bool = False) -> dict:
+    text = content.decode("utf-8-sig", "replace")
     reader = csv.DictReader(io.StringIO(text))
-    created = 0
+    created = updated = skipped = 0
     errors: list[dict] = []
     for i, row in enumerate(reader, start=1):
         try:
+            ico = row.get("ico") or row.get("ICO") or row.get("IČO")
+            if merge_ico:
+                ico = "".join((ico or "").split())
+                if not re.fullmatch("[0-9]{8}", ico):
+                    raise ValueError("IČO musí mať osem číslic")
             data = LeadCreate(
                 company_name=row.get("company_name") or row.get("nazov") or row.get("name"),
-                ico=row.get("ico") or row.get("ICO"),
+                ico=ico,
                 contact_name=row.get("contact_name") or row.get("kontakt"),
                 email=row.get("email"),
                 phone=row.get("phone") or row.get("telefon"),
@@ -114,12 +136,34 @@ def import_csv(db: Session, content: bytes) -> dict:
                 source="csv_import",
                 notes=row.get("notes") or row.get("poznamka"),
             )
-            create_lead(db, data, enrich=True)
+            if merge_ico:
+                matches = db.query(Lead).filter(_matching_ico(ico)).limit(2).all()
+                if len(matches) > 1:
+                    raise ValueError("Viac kontaktov s týmto IČO, skontrolujte ručne")
+                if matches:
+                    lead = matches[0]
+                    # A company can have multiple contacts. Only fill company fields.
+                    changed = False
+                    for field in ("sector", "company_size"):
+                        value = getattr(data, field)
+                        if value and value.strip() and not getattr(lead, field):
+                            setattr(lead, field, value.strip())
+                            changed = True
+                    if changed:
+                        db.commit()
+                        updated += 1
+                    else:
+                        skipped += 1
+                    continue
+            create_lead(db, data, enrich=not merge_ico)
             created += 1
         except Exception as exc:
             db.rollback()
             errors.append({"row": i, "error": str(exc)})
-    return {"created": created, "errors": errors}
+    result = {"created": created, "errors": errors}
+    if merge_ico:
+        result.update(updated=updated, skipped=skipped)
+    return result
 
 
 # ---- LLM lead scoring (spec §8) ------------------------------------------

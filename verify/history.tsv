@@ -1,0 +1,10 @@
+ts	id	event	commit	hash	note	result
+2026-12-28T13:41:37Z	offload	add	17acef9	99a03d758a5312d9	Verify requested layers and buffer on same device	unchecked
+2026-12-28T13:41:50Z	offload	amend	17acef9	99a03d758a5312d9	was {"property":"Verify requested layers and buffer on same device","covers":"backend/benchmark_ai.py,backend/setup_vulkan.py","command":"py -3.12 -m pytest backend/tests/test_sprint5b.py","level":"sampled"} evidence: Run within active venv	unchecked
+2026-12-28T13:41:52Z	companies	add	17acef9	7005d0edecf3f030	Preserve contacts on CSV replay and reject mismatched register records	unchecked
+2026-12-28T13:41:53Z	offload	run	17acef9	99a03d758a5312d9	exit 0, 3.6 s	holds
+2026-12-28T13:41:58Z	companies	run	17acef9	7005d0edecf3f030	exit 0, 18.3 s	holds
+2026-12-28T13:43:49Z	companies	amend	17acef9	d21dcc23d9f3c638	was {"property":"Preserve contacts on CSV replay and reject mismatched register records","covers":"backend/app/api/leads.py,backend/app/services/leads.py,backend/app/services/enrichment/ruz.py","command":"python -m pytest backend/tests/test_company_import.py","level":"sampled"} evidence: Add RPO identity and error checks	unchecked
+2026-12-28T13:43:51Z	companies	run	17acef9	d21dcc23d9f3c638	exit 0, 22 s	holds
+2026-12-28T14:20:18Z	offload	amend	17acef9	dc5310dfef922ce1	was {"property":"Verify requested layers and buffer on same device","covers":"backend/benchmark_ai.py,backend/setup_vulkan.py","command":"python -m pytest backend/tests/test_sprint5b.py","level":"sampled"} evidence: Dispose failed smoke test engine on Windows	unchecked
+2026-12-28T14:20:19Z	offload	run	17acef9	dc5310dfef922ce1	exit 0, 3.8 s	holds

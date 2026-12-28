@@ -1,0 +1,608 @@
+[
+  {
+    "model": "Qwen3-8B-Q4_K_M.gguf",
+    "threads": 6,
+    "context": 4096,
+    "requested_layers": -1,
+    "gpu_capable": true,
+    "tasks": {
+      "email": {
+        "first_token_seconds": 2.7342,
+        "seconds": 3.776,
+        "tokens": 64,
+        "tokens_per_second": 16.95,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Predmet: Cenová ponuka na web\n\nDobrý deň,\n\nFirma Lipka požiadala o cenovú ponuku na web. Navrhujeme telefonát vo štvrtok.\n\nS pozdravom,  \n[vaše meno]"
+      },
+      "summary": {
+        "first_token_seconds": 0.0995,
+        "seconds": 0.557,
+        "tokens": 29,
+        "tokens_per_second": 52.09,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Klient má záujem o web. Bude mu pošlaná cenová ponuka zajtra."
+      }
+    },
+    "scores": [
+      {
+        "notes": "Nemáme záujem.",
+        "score": 10.0,
+        "raw_score": 10.0,
+        "range": [
+          0,
+          20
+        ],
+        "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 10. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "",
+        "score": 40.0,
+        "raw_score": 20.0,
+        "range": [
+          40,
+          50
+        ],
+        "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 20. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "Zákazník požiadal o cenovú ponuku.",
+        "score": 70.0,
+        "raw_score": 70.0,
+        "range": [
+          70,
+          90
+        ],
+        "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 70. Overte ručne.",
+        "mode": "llama_cpp"
+      }
+    ],
+    "peak_working_set_mib": 5312.2,
+    "offload_log": [
+      "llama_prepare_model_devices: using device Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+      "load_tensors: offloaded 37/37 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size =   333.84 MiB",
+      "load_tensors:      Vulkan0 model buffer size =  4455.34 MiB"
+    ],
+    "gpu_layers": 37,
+    "total_layers": 37,
+    "vulkan_device": "Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+    "vulkan_model_mib": 4455.34,
+    "vulkan_verified": true,
+    "baseline_vram_mib": 2093.2,
+    "peak_vram_mib": 7573.6
+  },
+  {
+    "model": "Qwen3-8B-Q4_K_M.gguf",
+    "threads": 6,
+    "context": 4096,
+    "requested_layers": -1,
+    "gpu_capable": true,
+    "tasks": {
+      "email": {
+        "first_token_seconds": 0.1391,
+        "seconds": 1.124,
+        "tokens": 64,
+        "tokens_per_second": 56.92,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Predmet: Cenová ponuka na web\n\nDobrý deň,\n\nFirma Lipka požiadala o cenovú ponuku na web. Navrhujeme telefonát vo štvrtok.\n\nS pozdravom,  \n[vaše meno]"
+      },
+      "summary": {
+        "first_token_seconds": 0.1016,
+        "seconds": 0.558,
+        "tokens": 29,
+        "tokens_per_second": 51.95,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Klient má záujem o web. Bude mu pošlaná cenová ponuka zajtra."
+      }
+    },
+    "scores": [
+      {
+        "notes": "Nemáme záujem.",
+        "score": 10.0,
+        "raw_score": 10.0,
+        "range": [
+          0,
+          20
+        ],
+        "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 10. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "",
+        "score": 40.0,
+        "raw_score": 20.0,
+        "range": [
+          40,
+          50
+        ],
+        "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 20. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "Zákazník požiadal o cenovú ponuku.",
+        "score": 70.0,
+        "raw_score": 70.0,
+        "range": [
+          70,
+          90
+        ],
+        "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 70. Overte ručne.",
+        "mode": "llama_cpp"
+      }
+    ],
+    "peak_working_set_mib": 5240.5,
+    "offload_log": [
+      "llama_prepare_model_devices: using device Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+      "load_tensors: offloaded 37/37 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size =   333.84 MiB",
+      "load_tensors:      Vulkan0 model buffer size =  4455.34 MiB"
+    ],
+    "gpu_layers": 37,
+    "total_layers": 37,
+    "vulkan_device": "Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+    "vulkan_model_mib": 4455.34,
+    "vulkan_verified": true,
+    "baseline_vram_mib": 2064.2,
+    "peak_vram_mib": 7570.7
+  },
+  {
+    "model": "Qwen3-8B-Q4_K_M.gguf",
+    "threads": 6,
+    "context": 4096,
+    "requested_layers": -1,
+    "gpu_capable": true,
+    "tasks": {
+      "email": {
+        "first_token_seconds": 0.1414,
+        "seconds": 1.14,
+        "tokens": 64,
+        "tokens_per_second": 56.14,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Predmet: Cenová ponuka na web\n\nDobrý deň,\n\nFirma Lipka požiadala o cenovú ponuku na web. Navrhujeme telefonát vo štvrtok.\n\nS pozdravom,  \n[vaše meno]"
+      },
+      "summary": {
+        "first_token_seconds": 0.1008,
+        "seconds": 0.565,
+        "tokens": 29,
+        "tokens_per_second": 51.37,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Klient má záujem o web. Bude mu pošlaná cenová ponuka zajtra."
+      }
+    },
+    "scores": [
+      {
+        "notes": "Nemáme záujem.",
+        "score": 10.0,
+        "raw_score": 10.0,
+        "range": [
+          0,
+          20
+        ],
+        "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 10. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "",
+        "score": 40.0,
+        "raw_score": 20.0,
+        "range": [
+          40,
+          50
+        ],
+        "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 20. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "Zákazník požiadal o cenovú ponuku.",
+        "score": 70.0,
+        "raw_score": 70.0,
+        "range": [
+          70,
+          90
+        ],
+        "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 70. Overte ručne.",
+        "mode": "llama_cpp"
+      }
+    ],
+    "peak_working_set_mib": 5239.8,
+    "offload_log": [
+      "llama_prepare_model_devices: using device Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+      "load_tensors: offloaded 37/37 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size =   333.84 MiB",
+      "load_tensors:      Vulkan0 model buffer size =  4455.34 MiB"
+    ],
+    "gpu_layers": 37,
+    "total_layers": 37,
+    "vulkan_device": "Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+    "vulkan_model_mib": 4455.34,
+    "vulkan_verified": true,
+    "baseline_vram_mib": 2094.7,
+    "peak_vram_mib": 7868.1
+  },
+  {
+    "model": "Qwen3-8B-Q4_K_M.gguf",
+    "threads": 6,
+    "context": 8192,
+    "requested_layers": -1,
+    "gpu_capable": true,
+    "tasks": {
+      "email": {
+        "first_token_seconds": 0.1412,
+        "seconds": 1.151,
+        "tokens": 64,
+        "tokens_per_second": 55.59,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Predmet: Cenová ponuka na web\n\nDobrý deň,\n\nFirma Lipka požiadala o cenovú ponuku na web. Navrhujeme telefonát vo štvrtok.\n\nS pozdravom,  \n[vaše meno]"
+      },
+      "summary": {
+        "first_token_seconds": 0.093,
+        "seconds": 0.547,
+        "tokens": 29,
+        "tokens_per_second": 53.0,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Klient má záujem o web. Bude mu pošlaná cenová ponuka zajtra."
+      }
+    },
+    "scores": [
+      {
+        "notes": "Nemáme záujem.",
+        "score": 10.0,
+        "raw_score": 10.0,
+        "range": [
+          0,
+          20
+        ],
+        "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 10. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "",
+        "score": 40.0,
+        "raw_score": 20.0,
+        "range": [
+          40,
+          50
+        ],
+        "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 20. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "Zákazník požiadal o cenovú ponuku.",
+        "score": 70.0,
+        "raw_score": 70.0,
+        "range": [
+          70,
+          90
+        ],
+        "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 70. Overte ručne.",
+        "mode": "llama_cpp"
+      }
+    ],
+    "peak_working_set_mib": 5248.8,
+    "offload_log": [
+      "llama_prepare_model_devices: using device Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+      "load_tensors: offloaded 37/37 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size =   333.84 MiB",
+      "load_tensors:      Vulkan0 model buffer size =  4455.34 MiB"
+    ],
+    "gpu_layers": 37,
+    "total_layers": 37,
+    "vulkan_device": "Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+    "vulkan_model_mib": 4455.34,
+    "vulkan_verified": true,
+    "baseline_vram_mib": 2168.7,
+    "peak_vram_mib": 8549.5
+  },
+  {
+    "model": "Qwen3-8B-Q4_K_M.gguf",
+    "threads": 6,
+    "context": 4096,
+    "requested_layers": 0,
+    "gpu_capable": true,
+    "tasks": {
+      "email": {
+        "first_token_seconds": 14.1453,
+        "seconds": 25.823,
+        "tokens": 67,
+        "tokens_per_second": 2.59,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "**Predmet:** Cenová ponuka na web  \n\nDobrý deň,  \n\nFirma Lipka požiadala o cenovú ponuku na web. Navrhujeme telefonát vo štvrtok.  \n\nS pozdravom,  \n[vaše meno]"
+      },
+      "summary": {
+        "first_token_seconds": 0.8461,
+        "seconds": 5.489,
+        "tokens": 29,
+        "tokens_per_second": 5.28,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Klient má záujem o web. Bude mu pošlaná cenová ponuka zajtra."
+      }
+    },
+    "scores": [
+      {
+        "notes": "Nemáme záujem.",
+        "score": 0.0,
+        "raw_score": 0.0,
+        "range": [
+          0,
+          20
+        ],
+        "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 0. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "",
+        "score": 40.0,
+        "raw_score": 20.0,
+        "range": [
+          40,
+          50
+        ],
+        "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 20. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "Zákazník požiadal o cenovú ponuku.",
+        "score": 70.0,
+        "raw_score": 70.0,
+        "range": [
+          70,
+          90
+        ],
+        "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 70. Overte ručne.",
+        "mode": "llama_cpp"
+      }
+    ],
+    "peak_working_set_mib": 5360.8,
+    "offload_log": [
+      "llama_prepare_model_devices: using device Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+      "load_tensors: offloaded 0/37 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size =  4789.19 MiB"
+    ],
+    "gpu_layers": 0,
+    "total_layers": 37,
+    "vulkan_device": "Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+    "vulkan_model_mib": null,
+    "vulkan_verified": false,
+    "baseline_vram_mib": 2159.2,
+    "peak_vram_mib": 3089.1
+  },
+  {
+    "model": "Qwen3-8B-Q4_K_M.gguf",
+    "threads": 6,
+    "context": 8192,
+    "requested_layers": 0,
+    "gpu_capable": true,
+    "tasks": {
+      "email": {
+        "first_token_seconds": 13.9162,
+        "seconds": 25.626,
+        "tokens": 67,
+        "tokens_per_second": 2.61,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "**Predmet:** Cenová ponuka na web  \n\nDobrý deň,  \n\nFirma Lipka požiadala o cenovú ponuku na web. Navrhujeme telefonát vo štvrtok.  \n\nS pozdravom,  \n[vaše meno]"
+      },
+      "summary": {
+        "first_token_seconds": 0.9659,
+        "seconds": 5.66,
+        "tokens": 29,
+        "tokens_per_second": 5.12,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Klient má záujem o web. Bude mu pošlaná cenová ponuka zajtra."
+      }
+    },
+    "scores": [
+      {
+        "notes": "Nemáme záujem.",
+        "score": 0.0,
+        "raw_score": 0.0,
+        "range": [
+          0,
+          20
+        ],
+        "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 0. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "",
+        "score": 40.0,
+        "raw_score": 20.0,
+        "range": [
+          40,
+          50
+        ],
+        "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 20. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "Zákazník požiadal o cenovú ponuku.",
+        "score": 70.0,
+        "raw_score": 70.0,
+        "range": [
+          70,
+          90
+        ],
+        "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 70. Overte ručne.",
+        "mode": "llama_cpp"
+      }
+    ],
+    "peak_working_set_mib": 5921.7,
+    "offload_log": [
+      "llama_prepare_model_devices: using device Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+      "load_tensors: offloaded 0/37 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size =  4789.19 MiB"
+    ],
+    "gpu_layers": 0,
+    "total_layers": 37,
+    "vulkan_device": "Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+    "vulkan_model_mib": null,
+    "vulkan_verified": false,
+    "baseline_vram_mib": 2142.2,
+    "peak_vram_mib": 3089.6
+  },
+  {
+    "model": "Qwen3-8B-Q4_K_M.gguf",
+    "threads": 6,
+    "context": 4096,
+    "requested_layers": 18,
+    "gpu_capable": true,
+    "tasks": {
+      "email": {
+        "first_token_seconds": 7.9908,
+        "seconds": 14.226,
+        "tokens": 67,
+        "tokens_per_second": 4.71,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "**Predmet:** Cenová ponuka na web  \n\nDobrý deň,  \n\nFirma Lipka požiadala o cenovú ponuku na web. Navrhujeme telefonát vo štvrtok.  \n\nS pozdravom,  \n[vaše meno]"
+      },
+      "summary": {
+        "first_token_seconds": 0.4681,
+        "seconds": 3.134,
+        "tokens": 29,
+        "tokens_per_second": 9.25,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Klient má záujem o web. Bude mu pošlaná cenová ponuka zajtra."
+      }
+    },
+    "scores": [
+      {
+        "notes": "Nemáme záujem.",
+        "score": 0.0,
+        "raw_score": 0.0,
+        "range": [
+          0,
+          20
+        ],
+        "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 0. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "",
+        "score": 40.0,
+        "raw_score": 20.0,
+        "range": [
+          40,
+          50
+        ],
+        "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 20. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "Zákazník požiadal o cenovú ponuku.",
+        "score": 70.0,
+        "raw_score": 70.0,
+        "range": [
+          70,
+          90
+        ],
+        "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 70. Overte ručne.",
+        "mode": "llama_cpp"
+      }
+    ],
+    "peak_working_set_mib": 5580.9,
+    "offload_log": [
+      "llama_prepare_model_devices: using device Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+      "load_tensors: offloaded 18/37 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size =  2421.61 MiB",
+      "load_tensors:      Vulkan0 model buffer size =  2367.58 MiB"
+    ],
+    "gpu_layers": 18,
+    "total_layers": 37,
+    "vulkan_device": "Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+    "vulkan_model_mib": 2367.58,
+    "vulkan_verified": true,
+    "baseline_vram_mib": 2264.9,
+    "peak_vram_mib": 5286.7
+  },
+  {
+    "model": "Qwen3-8B-Q4_K_M.gguf",
+    "threads": 6,
+    "context": 8192,
+    "requested_layers": 18,
+    "gpu_capable": true,
+    "tasks": {
+      "email": {
+        "first_token_seconds": 7.3655,
+        "seconds": 13.852,
+        "tokens": 67,
+        "tokens_per_second": 4.84,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "**Predmet:** Cenová ponuka na web  \n\nDobrý deň,  \n\nFirma Lipka požiadala o cenovú ponuku na web. Navrhujeme telefonát vo štvrtok.  \n\nS pozdravom,  \n[vaše meno]"
+      },
+      "summary": {
+        "first_token_seconds": 0.4985,
+        "seconds": 3.103,
+        "tokens": 29,
+        "tokens_per_second": 9.35,
+        "missing_terms": [],
+        "truncated": false,
+        "text": "Klient má záujem o web. Bude mu pošlaná cenová ponuka zajtra."
+      }
+    },
+    "scores": [
+      {
+        "notes": "Nemáme záujem.",
+        "score": 0.0,
+        "raw_score": 0.0,
+        "range": [
+          0,
+          20
+        ],
+        "reason": "Výslovné odmietnutie. Rozsah 0–20, pôvodné skóre 0. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "",
+        "score": 40.0,
+        "raw_score": 20.0,
+        "range": [
+          40,
+          50
+        ],
+        "reason": "Bez záznamu o záujme. Rozsah 40–50, pôvodné skóre 20. Overte ručne.",
+        "mode": "llama_cpp"
+      },
+      {
+        "notes": "Zákazník požiadal o cenovú ponuku.",
+        "score": 70.0,
+        "raw_score": 70.0,
+        "range": [
+          70,
+          90
+        ],
+        "reason": "Žiadosť o cenovú ponuku. Rozsah 70–90, pôvodné skóre 70. Overte ručne.",
+        "mode": "llama_cpp"
+      }
+    ],
+    "peak_working_set_mib": 5843.1,
+    "offload_log": [
+      "llama_prepare_model_devices: using device Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+      "load_tensors: offloaded 18/37 layers to GPU",
+      "load_tensors:   CPU_Mapped model buffer size =  2421.61 MiB",
+      "load_tensors:      Vulkan0 model buffer size =  2367.58 MiB"
+    ],
+    "gpu_layers": 18,
+    "total_layers": 37,
+    "vulkan_device": "Vulkan0 (AMD Radeon RX 7700 XT) (unknown id) - 11308 MiB free",
+    "vulkan_model_mib": 2367.58,
+    "vulkan_verified": true,
+    "baseline_vram_mib": 2170.7,
+    "peak_vram_mib": 5892.2
+  }
+]

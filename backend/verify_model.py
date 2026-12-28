@@ -11,6 +11,13 @@ def verify():
     from app.main import app
     from app.db.session import engine
 
+    try:
+        _verify_api(app)
+    finally:
+        engine.dispose()
+
+
+def _verify_api(app):
     with TestClient(app) as client:
         user = {"username": "demo", "password": "local-test-password"}
         client.post("/api/auth/register", json=user).raise_for_status()
@@ -40,7 +47,6 @@ def verify():
         summary = post("transcription/insights", {
             "transcript": "Klient má záujem o web. Zajtra mu pošleme cenovú ponuku."})
         assert summary["mode"] == "llm" and summary["summary"]
-    engine.dispose()
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, status, UploadFile
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,7 @@ from app.models.lead import Lead
 from app.models.user import User
 from app.schemas_lead import LeadCreate, LeadOut, LeadUpdate
 from app.services import leads as leads_svc
+from app.services.enrichment import rpo, ruz
 
 router = APIRouter(
     prefix="/api/leads",
@@ -30,6 +32,9 @@ def list_leads(
     db: Session = Depends(get_db),
     company_name: Optional[str] = None,
     sector: Optional[str] = None,
+    ico: Optional[str] = None,
+    source: Optional[str] = None,
+    company_size: Optional[str] = None,
     min_score: Optional[float] = None,
     enriched: Optional[bool] = None,
     skip: int = 0,
@@ -39,11 +44,39 @@ def list_leads(
         db,
         company_name=company_name,
         sector=sector,
+        ico=ico, source=source, company_size=company_size,
         min_score=min_score,
         enriched=enriched,
         skip=skip,
         limit=limit,
     )
+
+
+@router.get("/ruz/{ico}")
+def lookup_company(ico: str):
+    return _lookup(ruz, ico)
+
+
+@router.get("/rpo/{ico}")
+def lookup_rpo(ico: str):
+    return _lookup(rpo, ico)
+
+
+def _lookup(registry, ico):
+    if len(ico) != 8 or not ico.isascii() or not ico.isdigit():
+        raise HTTPException(422, "IČO musí mať osem číslic")
+    try:
+        return registry.lookup(ico)
+    except KeyError:
+        raise HTTPException(404, "IČO sa v registri nenašlo")
+    except LookupError as exc:
+        raise HTTPException(409, str(exc))
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 429:
+            raise HTTPException(429, "Register obmedzil počet požiadaviek. Skúste neskôr.")
+        raise HTTPException(502, "Register neodpovedal úspešne")
+    except (httpx.HTTPError, ValueError):
+        raise HTTPException(502, "Register nevrátil platný záznam")
 
 
 @router.get("/{lead_id}", response_model=LeadOut)
@@ -72,11 +105,11 @@ def delete_lead(lead_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/import", status_code=status.HTTP_202_ACCEPTED)
-async def import_leads(file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def import_leads(merge_ico: bool = False, file: UploadFile = File(...), db: Session = Depends(get_db)):
     content = await file.read(5 * 1024**2 + 1)
     if len(content) > 5 * 1024**2:
         raise HTTPException(413, "CSV presahuje 5 MiB")
-    return leads_svc.import_csv(db, content)
+    return leads_svc.import_csv(db, content, merge_ico=merge_ico)
 
 
 @router.post("/{lead_id}/score")
