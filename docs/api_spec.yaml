@@ -1,771 +1,1498 @@
 openapi: 3.1.0
 info:
   title: Super magnet na klientov — Backend API
-  description: |
-    Lokálny, open-source Apollo.io klon pre slovenský B2B trh.
-    LLM inference prebieha výhradne lokálne (llama.cpp / GGUF).
-
-    Externé integrácie (Gmail, Google Sheets/Docs) bežia v **sandbox** režime,
-    pokým nie sú nakonfigurované OAuth poverenia — endpointy sú vždy volateľné.
-  version: 0.4.0
+  description: Lokálny, open-source Apollo.io klon optimalizovaný pre slovenský B2B trh (ORSR, FinStat, Živnostenský
+    register). Všetka LLM inference prebieha lokálne.
+  version: 0.6.0
   license:
     name: MIT
-servers:
-  - url: http://localhost:8000
-    description: Lokálny dev backend
-
-tags:
-  - name: system
-  - name: llm
-  - name: auth
-  - name: leads
-  - name: embeddings
-  - name: email
-  - name: sequences
-  - name: export
-  - name: workflows
-  - name: transcription
-
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-  schemas:
-    LLMPromptRequest:
-      type: object
-      required: [prompt]
-      properties:
-        prompt: { type: string, minLength: 1, maxLength: 16000 }
-        model_hint: { type: string, enum: [7b, 3b], default: "7b" }
-        top_k: { type: integer, minimum: 0, maximum: 100, default: 40 }
-        max_tokens: { type: integer, minimum: 1, maximum: 4096, default: 256 }
-        temperature: { type: number, minimum: 0, maximum: 2, default: 0.7 }
-        use_rag: { type: boolean, default: false }
-    LLMPromptResponse:
-      type: object
-      required: [text, backend, model]
-      properties:
-        text: { type: string }
-        backend: { type: string, enum: [llama_cpp, mock] }
-        model: { type: string }
-        model_hint: { type: string, nullable: true }
-        tokens_used: { type: integer, nullable: true }
-        finish_reason: { type: string, nullable: true }
-        cached: { type: boolean, default: false }
-    RegisterRequest:
-      type: object
-      required: [username, password]
-      properties:
-        username: { type: string, minLength: 3, maxLength: 64 }
-        password: { type: string, minLength: 8, maxLength: 128 }
-        role: { type: string, default: "user" }
-    LoginRequest:
-      type: object
-      required: [username, password]
-      properties:
-        username: { type: string }
-        password: { type: string }
-    TokenResponse:
-      type: object
-      required: [access_token]
-      properties:
-        access_token: { type: string }
-        token_type: { type: string, default: "bearer" }
-        role: { type: string, nullable: true }
-    UserOut:
-      type: object
-      properties:
-        id: { type: integer }
-        username: { type: string }
-        role: { type: string }
-    LeadCreate:
-      type: object
-      required: [company_name]
-      properties:
-        company_name: { type: string }
-        ico: { type: string, nullable: true }
-        contact_name: { type: string, nullable: true }
-        email: { type: string, nullable: true }
-        phone: { type: string, nullable: true }
-        sector: { type: string, nullable: true }
-        company_size: { type: string, nullable: true }
-        source: { type: string, default: "manual" }
-        notes: { type: string, nullable: true }
-    LeadOut:
-      type: object
-      properties:
-        id: { type: integer }
-        company_name: { type: string }
-        ico: { type: string, nullable: true }
-        contact_name: { type: string, nullable: true }
-        email: { type: string, nullable: true }
-        phone: { type: string, nullable: true }
-        sector: { type: string, nullable: true }
-        company_size: { type: string, nullable: true }
-        source: { type: string }
-        score: { type: number, nullable: true }
-        enriched: { type: integer }
-        notes: { type: string, nullable: true }
-    SendEmailRequest:
-      type: object
-      required: [to, subject, body]
-      properties:
-        to: { type: string }
-        subject: { type: string }
-        body: { type: string }
-        lead_id: { type: integer, nullable: true }
-    SequenceStep:
-      type: object
-      properties:
-        delay_hours: { type: integer, default: 24 }
-        subject: { type: string }
-        body: { type: string }
-    SequenceCreate:
-      type: object
-      required: [name]
-      properties:
-        name: { type: string }
-        steps: { type: array, items: { $ref: "#/components/schemas/SequenceStep" } }
-    SequenceOut:
-      type: object
-      properties:
-        id: { type: integer }
-        name: { type: string }
-        steps: { type: array, items: { $ref: "#/components/schemas/SequenceStep" } }
-    WorkflowCreate:
-      type: object
-      required: [name, definition]
-      properties:
-        name: { type: string }
-        definition: { type: object, properties: { steps: { type: array, items: { type: object } } } }
-    WorkflowOut:
-      type: object
-      properties:
-        id: { type: integer }
-        name: { type: string }
-        definition: { type: object }
-    ExecuteRequest:
-      type: object
-      required: [workflow_id, lead_id]
-      properties:
-        workflow_id: { type: integer }
-        lead_id: { type: integer }
-    DeliverabilityRequest:
-      type: object
-      required: [domain]
-      properties:
-        domain: { type: string }
-    InsightsRequest:
-      type: object
-      required: [transcript]
-      properties:
-        transcript: { type: string }
-    EnrollRequest:
-      type: object
-      required: [lead_ids]
-      properties:
-        lead_ids: { type: array, items: { type: integer } }
-    SheetsExportRequest:
-      type: object
-      required: [spreadsheet_id]
-      properties:
-        spreadsheet_id: { type: string }
-        rows: { type: array, items: { type: array, items: { type: string } } }
-        range: { type: string, default: "Sheet1" }
-    DocsExportRequest:
-      type: object
-      required: [title]
-      properties:
-        title: { type: string }
-        content: { type: string, nullable: true }
-    EmbedUpsert:
-      type: object
-      required: [doc_id, text]
-      properties:
-        doc_id: { type: string }
-        text: { type: string }
-        metadata: { type: object, additionalProperties: true }
-    EmbedSearchResult:
-      type: object
-      properties:
-        id: { type: string }
-        metadata: { type: object }
-        score: { type: number }
-    ValidationError:
-      type: object
-      properties:
-        detail: { type: string }
-  responses:
-    ValidationError:
-      description: Chyba validácie
-      content:
-        application/json:
-          schema: { $ref: "#/components/schemas/ValidationError" }
-    Unauthorized:
-      description: Neautorizované
-    NotFound:
-      description: Nenájdené
-    Conflict:
-      description: Konflikt (napr. existujúci používateľ)
-
 paths:
-  /health:
-    get:
-      tags: [system]
-      summary: Zdravotný stav služby
-      responses:
-        "200":
-          description: Služba beží
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status: { type: string, example: ok }
-                  llm_backend: { type: string, example: mock }
-                  version: { type: string, example: "0.4.0" }
-
   /api/llm/prompt:
     post:
-      tags: [llm]
-      summary: Spusti lokálny LLM prompt (mock fallback ak model chýba)
+      tags:
+      - llm
+      summary: Spusti lokálny LLM prompt
+      description: 'Odošle prompt do LLM Orchestratora.
+
+
+        Použije reálny llama.cpp model, ak je dostupný; inak deterministický
+
+        mock režim, takže API je vždy volateľné (CI, vývoj).'
+      operationId: prompt_api_llm_prompt_post
       requestBody:
-        required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/LLMPromptRequest" }
+            schema:
+              $ref: '#/components/schemas/LLMPromptRequest'
+        required: true
       responses:
-        "200":
-          description: Vygenerovaná odpoveď
+        '200':
+          description: Successful Response
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/LLMPromptResponse" }
-        "422": { $ref: "#/components/responses/ValidationError" }
-
+              schema:
+                $ref: '#/components/schemas/LLMPromptResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/llm/status:
     get:
-      tags: [llm]
+      tags:
+      - llm
       summary: Stav LLM Orchestratora
+      operationId: status_api_llm_status_get
       responses:
-        "200":
-          description: Backend a načítaný model
+        '200':
+          description: Successful Response
           content:
             application/json:
-              schema:
-                type: object
-                properties:
-                  backend: { type: string, example: llama_cpp }
-                  model: { type: string }
-                  model_loaded: { type: boolean }
-
+              schema: {}
   /api/auth/register:
     post:
-      tags: [auth]
-      summary: Registrácia lokálneho účtu
+      tags:
+      - auth
+      summary: Register
+      operationId: register_api_auth_register_post
       requestBody:
-        required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/RegisterRequest" }
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
       responses:
-        "201":
-          description: Účet vytvorený
+        '201':
+          description: Successful Response
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/UserOut" }
-        "409": { $ref: "#/components/responses/Conflict" }
-
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/auth/login:
     post:
-      tags: [auth]
-      summary: Login, vráti JWT
+      tags:
+      - auth
+      summary: Login
+      operationId: login_api_auth_login_post
       requestBody:
-        required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/LoginRequest" }
-      responses:
-        "200":
-          description: JWT token
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/TokenResponse" }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/leads:
-    get:
-      tags: [leads]
-      summary: Zoznam leadov s filtrami a pagination
-      security: [{ bearerAuth: [] }]
-      parameters:
-        - { name: company_name, in: query, schema: { type: string } }
-        - { name: sector, in: query, schema: { type: string } }
-        - { name: min_score, in: query, schema: { type: number } }
-        - { name: enriched, in: query, schema: { type: boolean } }
-        - { name: skip, in: query, schema: { type: integer, default: 0 } }
-        - { name: limit, in: query, schema: { type: integer, default: 50 } }
-      responses:
-        "200":
-          description: Zoznam leadov
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: "#/components/schemas/LeadOut" } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-    post:
-      tags: [leads]
-      summary: Manuálne vytvorenie leadu (voliteľná ORSR enrichment)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/LeadCreate" }
-      responses:
-        "201":
-          description: Lead vytvorený
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/LeadOut" }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/leads/import:
-    post:
-      tags: [leads]
-      summary: Upload CSV, validácia, enrichment job
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
             schema:
-              type: object
-              properties:
-                file: { type: string, format: binary }
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
       responses:
-        "202":
-          description: Import zaradený
+        '200':
+          description: Successful Response
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  created: { type: integer }
-                  errors: { type: array, items: { type: object } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/diagnostics:
+    get:
+      summary: Diagnostics
+      operationId: diagnostics_api_diagnostics_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+  /api/leads:
+    post:
+      tags:
+      - leads
+      summary: Create Lead
+      operationId: create_lead_api_leads_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - leads
+      summary: List Leads
+      operationId: list_leads_api_leads_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: company_name
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Company Name
+      - name: sector
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sector
+      - name: min_score
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Min Score
+      - name: enriched
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Enriched
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: Skip
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeadOut'
+                title: Response List Leads Api Leads Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/leads/{lead_id}:
     get:
-      tags: [leads]
-      summary: Detail leadu
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: lead_id, in: path, required: true, schema: { type: integer } }]
+      tags:
+      - leads
+      summary: Get Lead
+      operationId: get_lead_api_leads__lead_id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: lead_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Lead Id
       responses:
-        "200":
-          description: Lead
+        '200':
+          description: Successful Response
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/LeadOut" }
-        "404": { $ref: "#/components/responses/NotFound" }
+              schema:
+                $ref: '#/components/schemas/LeadOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
-      tags: [leads]
-      summary: Úprava leadu
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: lead_id, in: path, required: true, schema: { type: integer } }]
+      tags:
+      - leads
+      summary: Update Lead
+      operationId: update_lead_api_leads__lead_id__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: lead_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Lead Id
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/LeadCreate" }
+            schema:
+              $ref: '#/components/schemas/LeadUpdate'
       responses:
-        "200":
-          description: Lead
+        '200':
+          description: Successful Response
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/LeadOut" }
-        "404": { $ref: "#/components/responses/NotFound" }
+              schema:
+                $ref: '#/components/schemas/LeadOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
     delete:
-      tags: [leads]
-      summary: Zmazanie leadu
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: lead_id, in: path, required: true, schema: { type: integer } }]
-      responses:
-        "200": { description: Zmazané }
-        "404": { $ref: "#/components/responses/NotFound" }
-
-  /api/leads/{lead_id}/score:
-    post:
-      tags: [leads]
-      summary: LLM lead scoring (0-100)
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: lead_id, in: path, required: true, schema: { type: integer } }]
-      responses:
-        "200":
-          description: Skóre
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  lead_id: { type: integer }
-                  score: { type: number }
-        "404": { $ref: "#/components/responses/NotFound" }
-
-  /api/embeddings/upsert:
-    post:
-      tags: [embeddings]
-      summary: Upsert dokumentu do vektorového indexu
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/EmbedUpsert" }
-      responses:
-        "200":
-          description: Uložené
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status: { type: string }
-                  doc_id: { type: string }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/embeddings/search:
-    get:
-      tags: [embeddings]
-      summary: Sémantické vyhľadávanie (top_k)
-      security: [{ bearerAuth: [] }]
+      tags:
+      - leads
+      summary: Delete Lead
+      operationId: delete_lead_api_leads__lead_id__delete
+      security:
+      - HTTPBearer: []
       parameters:
-        - { name: q, in: query, required: true, schema: { type: string } }
-        - { name: top_k, in: query, schema: { type: integer, default: 5 } }
+      - name: lead_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Lead Id
       responses:
-        "200":
-          description: Výsledky
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  query: { type: string }
-                  results: { type: array, items: { $ref: "#/components/schemas/EmbedSearchResult" } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/email/status:
-    get:
-      tags: [email]
-      summary: Stav Gmail/OAuth integrácie
-      responses:
-        "200":
-          description: configured + mode (sandbox|live)
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  configured: { type: boolean }
-                  mode: { type: string, example: sandbox }
-
-  /api/email/auth-url:
-    get:
-      tags: [email]
-      summary: URL na OAuth súhlas (Google)
-      responses:
-        "200":
-          description: Consent URL
-          content:
-            application/json:
-              schema: { type: object, properties: { url: { type: string } } }
-        "400": { $ref: "#/components/responses/ValidationError" }
-
-  /api/email/callback:
-    get:
-      tags: [email]
-      summary: OAuth callback (vymena kodu za tokeny)
-      parameters:
-        - { name: code, in: query, required: true, schema: { type: string } }
-        - { name: state, in: query, required: true, schema: { type: string } }
-      responses:
-        "200": { description: OK, tokeny uložené }
-
-  /api/email/send:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/leads/import:
     post:
-      tags: [email]
-      summary: Odoslanie emailu cez Gmail connector
-      security: [{ bearerAuth: [] }]
+      tags:
+      - leads
+      summary: Import Leads
+      operationId: import_leads_api_leads_import_post
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/SendEmailRequest" }
-      responses:
-        "200":
-          description: Odoslané (v sandboxu simulované)
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message_id: { type: string }
-                  mode: { type: string }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/sequences:
-    get:
-      tags: [sequences]
-      summary: Zoznam sekvencií
-      security: [{ bearerAuth: [] }]
-      responses:
-        "200":
-          description: Sekvencie
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: "#/components/schemas/SequenceOut" } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-    post:
-      tags: [sequences]
-      summary: Vytvorenie sekvencie (kroky)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/SequenceCreate" }
-      responses:
-        "201":
-          description: Sekvencia
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/SequenceOut" }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/sequences/{sid}:
-    get:
-      tags: [sequences]
-      summary: Detail sekvencie
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: sid, in: path, required: true, schema: { type: integer } }]
-      responses:
-        "200":
-          description: Sekvencia
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/SequenceOut" }
-        "404": { $ref: "#/components/responses/NotFound" }
-
-  /api/sequences/{sid}/enroll:
-    post:
-      tags: [sequences]
-      summary: Zapísanie leadov do sekvencie
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: sid, in: path, required: true, schema: { type: integer } }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/EnrollRequest" }
-      responses:
-        "200":
-          description: Počet zapísaných
-          content:
-            application/json:
-              schema: { type: object, properties: { enrolled: { type: integer } } }
-        "404": { $ref: "#/components/responses/NotFound" }
-
-  /api/sequences/{sid}/run:
-    post:
-      tags: [sequences]
-      summary: Spustenie splatných krokov (odoslanie emailov)
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: sid, in: path, required: true, schema: { type: integer } }]
-      responses:
-        "200":
-          description: Spracované / odoslané
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  processed: { type: integer }
-                  sent: { type: integer }
-        "404": { $ref: "#/components/responses/NotFound" }
-
-  /api/export/leads.csv:
-    get:
-      tags: [export]
-      summary: Export leadov do CSV
-      security: [{ bearerAuth: [] }]
-      responses:
-        "200":
-          description: CSV súbor
-          content:
-            text/csv: { schema: { type: string } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/export/google-sheets:
-    post:
-      tags: [export]
-      summary: Export do Google Sheets (OAuth, sandbox fallback)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/SheetsExportRequest" }
-      responses:
-        "200":
-          description: Výsledok (v sandboxu simulované)
-          content:
-            application/json:
-              schema: { type: object, properties: { status: { type: string }, appended: { type: integer }, mode: { type: string } } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/export/google-docs:
-    post:
-      tags: [export]
-      summary: Export do Google Docs (OAuth, sandbox fallback)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/DocsExportRequest" }
-      responses:
-        "200":
-          description: Výsledok (v sandboxe simulované)
-          content:
-            application/json:
-              schema: { type: object, properties: { status: { type: string }, documentId: { type: string }, mode: { type: string } } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/workflows:
-    get:
-      tags: [workflows]
-      summary: Zoznam workflowov
-      security: [{ bearerAuth: [] }]
-      responses:
-        "200":
-          description: Workflowy
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: "#/components/schemas/WorkflowOut" } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-    post:
-      tags: [workflows]
-      summary: Vytvorenie workflow (JSON definícia krokov)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/WorkflowCreate" }
-      responses:
-        "201":
-          description: Workflow
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/WorkflowOut" }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/workflows/{wid}:
-    get:
-      tags: [workflows]
-      summary: Detail workflowu
-      security: [{ bearerAuth: [] }]
-      parameters: [{ name: wid, in: path, required: true, schema: { type: integer } }]
-      responses:
-        "200":
-          description: Workflow
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/WorkflowOut" }
-        "404": { $ref: "#/components/responses/NotFound" }
-
-  /api/workflows/execute:
-    post:
-      tags: [workflows]
-      summary: Spustenie workflow pre lead (score/send_email/enrich/condition)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/ExecuteRequest" }
-      responses:
-        "200":
-          description: Výsledky krokov
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  steps: { type: array, items: { type: object } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/email/deliverability:
-    post:
-      tags: [email]
-      summary: Kontrola SPF/DKIM/DMARC pre doménu
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/DeliverabilityRequest" }
-      responses:
-        "200":
-          description: Výsledok kontroly
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  spf: { type: boolean }
-                  dmarc: { type: boolean }
-                  dkim_found: { type: boolean }
-                  score: { type: integer }
-                  issues: { type: array, items: { type: string } }
-                  mode: { type: string }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/transcription/transcribe:
-    post:
-      tags: [transcription]
-      summary: Transkripcia audia (whisper.cpp, sandbox fallback)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
         content:
           multipart/form-data:
             schema:
-              type: object
-              properties:
-                file: { type: string, format: binary }
+              $ref: '#/components/schemas/Body_import_leads_api_leads_import_post'
+        required: true
       responses:
-        "200":
-          description: Prepis
+        '202':
+          description: Successful Response
           content:
             application/json:
-              schema: { type: object, properties: { text: { type: string }, mode: { type: string } } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-
-  /api/transcription/insights:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/leads/{lead_id}/score:
     post:
-      tags: [transcription]
-      summary: Zhrnutie hovoru cez LLM (call insights)
-      security: [{ bearerAuth: [] }]
+      tags:
+      - leads
+      summary: Score Lead
+      operationId: score_lead_api_leads__lead_id__score_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: lead_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Lead Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/embeddings/upsert:
+    post:
+      tags:
+      - embeddings
+      summary: Upsert
+      operationId: upsert_api_embeddings_upsert_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmbedUpsert'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/embeddings/search:
+    get:
+      tags:
+      - embeddings
+      summary: Search
+      operationId: search_api_embeddings_search_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          title: Q
+      - name: top_k
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 5
+          title: Top K
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/email/deliverability:
+    post:
+      tags:
+      - email
+      summary: Deliverability
+      operationId: deliverability_api_email_deliverability_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliverabilityRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/email/status:
+    get:
+      tags:
+      - email
+      summary: Status
+      operationId: status_api_email_status_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/email/auth-url:
+    get:
+      tags:
+      - email
+      summary: Auth Url
+      operationId: auth_url_api_email_auth_url_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+  /api/email/callback:
+    get:
+      tags:
+      - email
+      summary: Callback
+      operationId: callback_api_email_callback_get
+      parameters:
+      - name: code
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Code
+      - name: state
+        in: query
+        required: true
+        schema:
+          type: string
+          title: State
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/email/send:
+    post:
+      tags:
+      - email
+      summary: Send Email
+      operationId: send_email_api_email_send_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendEmailRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/sequences:
+    get:
+      tags:
+      - sequences
+      summary: List Sequences
+      operationId: list_sequences_api_sequences_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - sequences
+      summary: Create Sequence
+      operationId: create_sequence_api_sequences_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SequenceCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/sequences/{sid}:
+    get:
+      tags:
+      - sequences
+      summary: Get Sequence
+      operationId: get_sequence_api_sequences__sid__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: sid
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Sid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/sequences/{sid}/enroll:
+    post:
+      tags:
+      - sequences
+      summary: Enroll
+      operationId: enroll_api_sequences__sid__enroll_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: sid
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Sid
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/InsightsRequest" }
+            schema:
+              $ref: '#/components/schemas/EnrollRequest'
       responses:
-        "200":
-          description: Zhrnutie
+        '200':
+          description: Successful Response
           content:
             application/json:
-              schema: { type: object, properties: { summary: { type: string }, mode: { type: string } } }
-        "401": { $ref: "#/components/responses/Unauthorized" }
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/sequences/{sid}/ab-report:
+    get:
+      tags:
+      - sequences
+      summary: Ab Report
+      operationId: ab_report_api_sequences__sid__ab_report_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: sid
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Sid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/sequences/{sid}/run:
+    post:
+      tags:
+      - sequences
+      summary: Run
+      operationId: run_api_sequences__sid__run_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: sid
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Sid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/export/leads.csv:
+    get:
+      tags:
+      - export
+      summary: Export Leads Csv
+      operationId: export_leads_csv_api_export_leads_csv_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+  /api/export/google-sheets:
+    post:
+      tags:
+      - export
+      summary: To Sheets
+      operationId: to_sheets_api_export_google_sheets_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SheetsExportRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/export/google-docs:
+    post:
+      tags:
+      - export
+      summary: To Docs
+      operationId: to_docs_api_export_google_docs_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocsExportRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/workflows:
+    get:
+      tags:
+      - workflows
+      summary: List Workflows
+      operationId: list_workflows_api_workflows_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - workflows
+      summary: Create Workflow
+      operationId: create_workflow_api_workflows_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/workflows/{wid}:
+    get:
+      tags:
+      - workflows
+      summary: Get Workflow
+      operationId: get_workflow_api_workflows__wid__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: wid
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Wid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/workflows/execute:
+    post:
+      tags:
+      - workflows
+      summary: Execute
+      operationId: execute_api_workflows_execute_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecuteRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/workflows/{wid}/execute:
+    post:
+      tags:
+      - workflows
+      summary: Execute Id
+      operationId: execute_id_api_workflows__wid__execute_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: wid
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Wid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/transcription/transcribe:
+    post:
+      tags:
+      - transcription
+      summary: Transcribe
+      operationId: transcribe_api_transcription_transcribe_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_transcribe_api_transcription_transcribe_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/transcription/insights:
+    post:
+      tags:
+      - transcription
+      summary: Insights
+      operationId: insights_api_transcription_insights_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InsightsRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /health:
+    get:
+      tags:
+      - system
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /:
+    get:
+      tags:
+      - system
+      summary: Root
+      operationId: root__get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+components:
+  schemas:
+    Body_import_leads_api_leads_import_post:
+      properties:
+        file:
+          type: string
+          format: binary
+          title: File
+      type: object
+      required:
+      - file
+      title: Body_import_leads_api_leads_import_post
+    Body_transcribe_api_transcription_transcribe_post:
+      properties:
+        file:
+          type: string
+          format: binary
+          title: File
+      type: object
+      required:
+      - file
+      title: Body_transcribe_api_transcription_transcribe_post
+    DeliverabilityRequest:
+      properties:
+        domain:
+          type: string
+          maxLength: 253
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]$
+          title: Domain
+      type: object
+      required:
+      - domain
+      title: DeliverabilityRequest
+    DocsExportRequest:
+      properties:
+        title:
+          type: string
+          title: Title
+        content:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Content
+      type: object
+      required:
+      - title
+      title: DocsExportRequest
+    EmbedUpsert:
+      properties:
+        doc_id:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Doc Id
+        text:
+          type: string
+          maxLength: 32000
+          minLength: 1
+          title: Text
+        metadata:
+          type: object
+          title: Metadata
+          default: {}
+      type: object
+      required:
+      - doc_id
+      - text
+      title: EmbedUpsert
+    EnrollRequest:
+      properties:
+        lead_ids:
+          items:
+            type: integer
+          type: array
+          title: Lead Ids
+      type: object
+      required:
+      - lead_ids
+      title: EnrollRequest
+    ExecuteRequest:
+      properties:
+        workflow_id:
+          type: integer
+          title: Workflow Id
+        lead_id:
+          type: integer
+          title: Lead Id
+      type: object
+      required:
+      - workflow_id
+      - lead_id
+      title: ExecuteRequest
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    InsightsRequest:
+      properties:
+        transcript:
+          type: string
+          title: Transcript
+      type: object
+      required:
+      - transcript
+      title: InsightsRequest
+    LLMPromptRequest:
+      properties:
+        prompt:
+          type: string
+          maxLength: 16000
+          minLength: 1
+          title: Prompt
+          description: Text prompt odoslaný lokálnemu modelu.
+        model_hint:
+          type: string
+          title: Model Hint
+          description: 'Preferovaná trieda veľkosti modelu: ''7b'' alebo ''3b''.'
+          default: 7b
+        top_k:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Top K
+          description: Počet najlepších tokenov pre vzorkovanie.
+          default: 40
+        max_tokens:
+          type: integer
+          maximum: 4096.0
+          minimum: 1.0
+          title: Max Tokens
+          description: Maximálny počet vygenerovaných tokenov.
+          default: 256
+        temperature:
+          type: number
+          maximum: 2.0
+          minimum: 0.0
+          title: Temperature
+          description: Kreativita generovania.
+          default: 0.7
+        use_rag:
+          type: boolean
+          title: Use Rag
+          description: Použiť RAG (retrieval) pred generovaním.
+          default: false
+      type: object
+      required:
+      - prompt
+      title: LLMPromptRequest
+    LLMPromptResponse:
+      properties:
+        text:
+          type: string
+          title: Text
+        backend:
+          type: string
+          title: Backend
+          description: '''llama_cpp'' alebo ''mock''.'
+        model:
+          type: string
+          title: Model
+        model_hint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model Hint
+        tokens_used:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Tokens Used
+        finish_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Finish Reason
+        cached:
+          type: boolean
+          title: Cached
+          default: false
+      type: object
+      required:
+      - text
+      - backend
+      - model
+      title: LLMPromptResponse
+    LeadCreate:
+      properties:
+        company_name:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Company Name
+        ico:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ico
+        contact_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Name
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        sector:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sector
+        company_size:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Company Size
+        source:
+          type: string
+          title: Source
+          default: manual
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+      type: object
+      required:
+      - company_name
+      title: LeadCreate
+    LeadOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        company_name:
+          type: string
+          title: Company Name
+        ico:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ico
+        contact_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Name
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        sector:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sector
+        company_size:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Company Size
+        source:
+          type: string
+          title: Source
+        score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Score
+        enriched:
+          type: integer
+          title: Enriched
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+      type: object
+      required:
+      - id
+      - company_name
+      - source
+      - enriched
+      title: LeadOut
+    LeadUpdate:
+      properties:
+        company_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Company Name
+        ico:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ico
+        contact_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Name
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        sector:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sector
+        company_size:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Company Size
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+      type: object
+      title: LeadUpdate
+    LoginRequest:
+      properties:
+        username:
+          type: string
+          maxLength: 64
+          title: Username
+        password:
+          type: string
+          maxLength: 128
+          title: Password
+      type: object
+      required:
+      - username
+      - password
+      title: LoginRequest
+    RegisterRequest:
+      properties:
+        username:
+          type: string
+          maxLength: 64
+          minLength: 3
+          title: Username
+        password:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Password
+        role:
+          type: string
+          enum:
+          - user
+          - admin
+          title: Role
+          default: user
+      type: object
+      required:
+      - username
+      - password
+      title: RegisterRequest
+    SendEmailRequest:
+      properties:
+        to:
+          type: string
+          title: To
+        subject:
+          type: string
+          title: Subject
+        body:
+          type: string
+          title: Body
+        lead_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Lead Id
+      type: object
+      required:
+      - to
+      - subject
+      - body
+      title: SendEmailRequest
+    SequenceCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Name
+        steps:
+          items:
+            $ref: '#/components/schemas/Step'
+          type: array
+          title: Steps
+          default: []
+        ab_enabled:
+          type: boolean
+          title: Ab Enabled
+          default: false
+        variants:
+          anyOf:
+          - additionalProperties:
+              items:
+                $ref: '#/components/schemas/Step'
+              type: array
+            type: object
+          - type: 'null'
+          title: Variants
+      type: object
+      required:
+      - name
+      title: SequenceCreate
+    SheetsExportRequest:
+      properties:
+        spreadsheet_id:
+          type: string
+          title: Spreadsheet Id
+        rows:
+          anyOf:
+          - items:
+              items:
+                type: string
+              type: array
+            type: array
+          - type: 'null'
+          title: Rows
+        range:
+          type: string
+          title: Range
+          default: Sheet1
+      type: object
+      required:
+      - spreadsheet_id
+      title: SheetsExportRequest
+    Step:
+      properties:
+        delay_hours:
+          type: integer
+          title: Delay Hours
+          default: 24
+        subject:
+          type: string
+          title: Subject
+          default: ''
+        body:
+          type: string
+          title: Body
+          default: ''
+      type: object
+      title: Step
+    TokenResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Role
+      type: object
+      required:
+      - access_token
+      title: TokenResponse
+    UserOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        username:
+          type: string
+          title: Username
+        role:
+          type: string
+          title: Role
+      type: object
+      required:
+      - id
+      - username
+      - role
+      title: UserOut
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    WorkflowCreate:
+      properties:
+        name:
+          type: string
+          title: Name
+        definition:
+          type: object
+          title: Definition
+          default:
+            steps: []
+      type: object
+      required:
+      - name
+      title: WorkflowCreate
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer
+servers:
+- url: http://localhost:8000

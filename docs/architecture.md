@@ -1,7 +1,7 @@
 # Architektúra — Super magnet na klientov
 
 Lokálny, modulárny Apollo.io klon pre slovenský B2B trh. Všetka LLM inference
-prebieha **lokálne** (llama.cpp / GGUF), externé API (HubSpot, Google, Gmail)
+prebieha **lokálne** (llama.cpp / GGUF), externé API (Google, Gmail)
 len cez OAuth pre oficiálne integrácie.
 
 ## Hardvérový cieľ
@@ -12,7 +12,9 @@ len cez OAuth pre oficiálne integrácie.
 | RAM | 16 GB |
 | GPU | AMD RX 7700 XT (12 GB VRAM) — llama.cpp GPU vrstvy |
 
-Odporúčané modely: 7B Q4_K_M (GPU), fallback 3B (CPU/RAM).
+Odporúčané modely: 7B Q4_K_M (GPU), voliteľne 3B (CPU/RAM).
+
+> Nasledujúca schéma znázorňuje aj plánované komponenty. Aktuálnu implementáciu opisuje časť pod schémou.
 
 ## Vysokoúrovňový diagram
 
@@ -38,51 +40,17 @@ flowchart LR
   WF --> REDIS[(Redis / Celery)]
 ```
 
-## Komunikačné rozhranie
+## Aktuálna implementácia
 
-- **REST + WebSocket** (streaming LLM odpovedí) medzi UI a backendom.
-- **Interné RPC** medzi backend modulmi cez HTTP alebo Redis queue (Celery).
-- **Bezpečnosť**: JWT auth (Sprint 1), AES-256 šifrovanie DB súborov a nahrávok,
-  kľúč uložený lokálne v chránenom konfiguračnom súbore.
+React volá FastAPI cez HTTP. Jeden proces obsluhuje lokálny tím, načítaný GGUF model, stav Gmail OAuth a vektorový index. SQLAlchemy ukladá údaje do SQLite. Pri štarte vytvorí chýbajúce tabuľky a doplní staršie stĺpce sekvencií. Šifrovanie na úrovni aplikácie sa týka OAuth tokenov. Disk musí byť chránený samostatne.
 
-## Moduly a priority
+Používateľ ručne spúšťa sekvencie a workflow. Redis v Compose ešte neznamená aktívny plánovač. WebSocket streaming, synchronizácia HubSpot a samostatný Tauri klient sú plánované.
 
-| Fáza | Moduly |
-|------|--------|
-| **MVP (P1)** | Auth, Lead management, Prospecting/Enrichment (ORSR), LLM Orchestrator, Email (Gmail), Export (XLSX/Sheets), Frontend, SQLite, Embeddings+FAISS |
+## Lokálna AI
 
-> **Stav (2026-08-25):** Sprint 0, Sprint 1 aj Sprint 2 sú implementované a
-> pokryté testami (32 testov). Hotové moduly: **Auth (JWT, role)**, **Lead
-> management** (CRUD + CSV import + ORSR enrichment + LLM scoring), **ORSR
-> connector**, **LLM Orchestrator** (mock fallback + RAG hook), **Embeddings +
-> FAISS** (numpy fallback), **Gmail/OAuth integrácia** (sandbox fallback),
-> **E-mail sekvencie** (enroll/run), **Export** (CSV backend, XLSX cez SheetJS
-> front-end, Google Sheets/Docs cez OAuth s sandbox fallbackom), a **Dashboard**
-> + **Sequences** stránky vo frontere. E-mail (Gmail) a Export (XLSX/Sheets) sú naplánované
-> v Sprinte 2.
-| **Phase 2 (P2)** | Workflow builder, A/B testy, Deliverability checker, Transkripcia (whisper.cpp) |
-| **Phase 3 (P3)** | HubSpot/Pipedrive sync, Advanced dashboards, SSO, parallel dialer |
+- Backend načíta jeden GGUF model pri štarte. Prepnutie vyžaduje zmenu konfigurácie a reštart. Pri nedostupnom modeli aktivuje simuláciu.
+- Dokumenty pre RAG sú uložené v NPZ s textom, metadátami a vektormi. Index využíva FAISS alebo NumPy. Pri absencii lokálneho modelu embeddings sa použije hash slov.
+- Zámok serializuje inferenciu. Cache uchová najviac 128 odpovedí v pamäti procesu. Vstup do modelu môže obsahovať najviac tri úryvky z dokumentov.
+- Výstup skórovania má vynútený číselný formát. Jeho obchodnú správnosť treba vyhodnotiť samostatne.
 
-## LLM Orchestrator (pravidlá, §8)
-
-1. **Model selection**: preferuj 7B kvantizovaný; pri nedostatku pamäte 3B;
-   pri chýbajúcom GPU spusti llama.cpp na CPU.
-2. **RAG**: pri `use_rag` najprv vyhľadaj top-k z FAISS, zostav prompt s
-   kontextom (max 2–3 dokumenty), potom generuj.
-3. **Prompt templates**: lead scoring, pre-meeting insights, email generation,
-   call summarization (parametrizované sloty).
-4. **Token management**: sliding window pre dlhé konverzácie; cache výsledkov
-   pre identický prompt+context.
-
-## Repozitár
-
-```
-backend/        FastAPI + služby + testy
-frontend/       React + TypeScript + Tauri
-infrastructure/ docker-compose, dev.env
-models/         download & quantize skripty
-docs/           architektúra, OpenAPI, deployment
-```
-
-Podrobnosti o endpointoch: [api_spec.yaml](./api_spec.yaml).
-Nasadenie: [deployment.md](./deployment.md).
+[Stav jednotlivých funkcií](../PROJECT_STATUS.md) · [Plán](../ROADMAP.md)

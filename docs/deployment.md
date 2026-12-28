@@ -14,7 +14,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 ### Frontend (Vite dev)
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev                # http://localhost:1420
 ```
 
@@ -47,20 +47,20 @@ Pri 7B Q4_K_M (~4.5 GB) zostáva dostatok VRAM. Ak nestačí, zvoľ 3B model ale
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run tauri dev     # vývoj v desktopovom okne
 npm run tauri build   # inštalátor (Windows/Linux)
 ```
 Poznámka: `tauri.conf.json` je pripravený; `src-tauri/` rustový projekt sa pridá
-v Sprinte 4 (packaging).
+v Sprinte 10. Uvedené príkazy zatiaľ nie sú funkčné.
 
 ## 5. Jednoklikový inštalátor
 
 ```bash
 bash install.sh       # Linux/macOS (WSL na Windows)
 ```
-Skript vytvorí Python venv, nainštaluje backend závislosti, spustí `npm install`
-vo frontere, pripraví `.env` config a spustí backend. Sťahovanie modelov je
+Skript vytvorí Python venv, nainštaluje backend závislosti, spustí `npm ci`
+vo frontende, pripraví `.env` config a spustí backend. Sťahovanie modelov je
 voliteľné (interaktívne).
 
 ## 6. Testovanie
@@ -70,12 +70,11 @@ voliteľné (interaktívne).
 cd backend && pytest
 
 # Frontend (build + lint)
-cd frontend && npm run build && npm run lint
+cd ../frontend && npm run build && npm run lint
 ```
 
-## 7. Bezpečnosť (§10)
+## 7. Bezpečnosť
 
-- DB súbory a nahrávky šifrované AES-256; kľúč v chránenom súbore.
-- Citlivé dáta len lokálne; žiadny cloud pre LLM.
-- Externé API (HubSpot, Google, Gmail) výhradne cez OAuth.
-- Možnosť vymazať všetky osobné údaje používateľa.
+Prvý lokálny účet je správca. Pred ďalším sprístupnením skontroluj roly. OAuth tokeny sú šifrované pomocou Fernet. SQLite, vektorový index a exportované súbory nie sú šifrované aplikáciou. Použi šifrovanie disku a chráň aj zálohy. Pri pripojených službách Google môžu zvolené údaje opustiť počítač. Spracovanie jazykovým modelom zostáva lokálne.
+
+[Konfigurácia, limity a obnova](../README.md) · [Rozsah overenia](../PROJECT_STATUS.md)

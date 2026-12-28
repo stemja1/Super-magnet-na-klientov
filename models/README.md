@@ -1,5 +1,8 @@
 # Modely pre lokálnu LLM inference
 
+Technický test CPU je opísaný v [návode na lokálnu AI](../README.md#lokálna-ai). Predvoľby staršieho skriptu nižšie neboli overené. Model vyberá cesta LLM_MODEL_PATH pri štarte.
+
+
 Tento systém beží **výhradne na lokálnych, open-source modeloch** v kvantizovanom
 formáte **GGUF** cez [`llama.cpp`](https://github.com/ggerganov/llama.cpp).
 Žiadna časť inference nejde do cloudu.
