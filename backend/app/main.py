@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, companies, diagnostics, email, embeddings, export, leads, llm, sequences, transcription, workflows
+from app.api import auth, schedules, companies, diagnostics, email, embeddings, export, leads, llm, sequences, transcription, workflows
 from app.config import settings
 from app.db.session import init_db
 
@@ -48,6 +48,7 @@ app.include_router(companies.router)
 app.include_router(embeddings.router)
 app.include_router(email.router)
 app.include_router(sequences.router)
+app.include_router(schedules.router)
 app.include_router(export.router)
 app.include_router(workflows.router)
 app.include_router(transcription.router)

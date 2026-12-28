@@ -68,3 +68,7 @@ Zostáva história zmien, práca s viacerými kontaktmi, ŽR, licencované dáta
 ## Sprint 7 – pošta a kampane
 
 103 testov, ESLint, build, Edge a Chromium prešli. Verejné DNS overené. Gmail, SMTP a IMAP bez živej schránky, testované simuláciou. Párovanie odpovedí podľa adresy, nie presného vlákna. [Podrobnosti](docs/komunikacia.md)
+
+## Sprint 8 – plánovač
+
+[Lokálne spustenie a obmedzenia](docs/planovac.md). 115 testov prešlo, ESLint, build, Edge a 16 stavov Chromium bez chýb. Worker nie je nainštalovaný ako služba. Schránky nad 100 strán vyžadujú ďalší vývoj. Žiadne živé odosielanie neprebehlo.

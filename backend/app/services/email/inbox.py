@@ -121,3 +121,15 @@ def sync(db, source, cursor):
     for data in raw:
         counts[ingest(db, data, source)] += 1
     return {**counts, "next_cursor": next_cursor}
+
+def recommendation(body):
+    """Local, conservative suggestions. Never grant permission from a message."""
+    text = body.split("\n>")[0].strip().casefold()
+    if any(signal in text for signal in ("nekontaktujte", "odhlásiť", "odhláste", "nemáme záujem",
+                                          "nemám záujem", "unsubscribe", "stop sending")):
+        return "Skontrolujte odmietnutie a zaevidujte zákaz kontaktovania."
+    if any(signal in text for signal in ("cenov", "ponuku", "rozpočet")):
+        return "Pripravte cenovú ponuku a skontrolujte požiadavky."
+    if any(signal in text for signal in ("stretnutie", "termín", "telefonát")):
+        return "Overte termín a dohodnite ďalší rozhovor."
+    return "Prečítajte odpoveď a rozhodnite o ďalšom kroku."

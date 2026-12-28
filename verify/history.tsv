@@ -17,3 +17,11 @@ ts	id	event	commit	hash	note	result
 2026-12-28T16:55:14Z	mailbox	run	2917b75	857ab510f7eb5d17	exit 0, 8 s	holds
 2026-12-28T16:55:23Z	mail-stop	run	2917b75	4cf1df22cae323d0	exit 0, 10.9 s	holds
 2026-12-28T16:55:34Z	mail-stop	sync	2917b75	4cf1df22cae323d0	Gmail or SMTP selection, sending guard and persisted delivery state. Both transport tests passed.	holds
+2026-12-28T17:03:28Z	schedule	add	1698879	cb8e494633198a0b	Worker scans all mailbox pages before dispatch and transactions preserve workflow progress across restarts	unchecked
+2026-12-28T17:03:29Z	schedule	run	1698879	cb8e494633198a0b	exit 0, 16.6 s	holds
+2026-12-28T17:03:47Z	catalog	run	1698879	0b8552e3ba0016db	exit 0, 7.5 s	holds
+2026-12-28T17:03:55Z	catalog	sync	1698879	0b8552e3ba0016db	Reviewed schedule router registration, model imports and read-only reply suggestions. Regression checks run in local venv.	holds
+2026-12-28T17:03:56Z	mail-stop	run	1698879	b6076111b3518c77	exit 0, 10.4 s	holds
+2026-12-28T17:04:08Z	mail-stop	sync	1698879	b6076111b3518c77	Reviewed schedule router registration, model imports and read-only reply suggestions. Regression checks run in local venv.	holds
+2026-12-28T17:04:09Z	mailbox	run	1698879	a219611c95f3eba5	exit 0, 7.8 s	holds
+2026-12-28T17:04:18Z	mailbox	sync	1698879	a219611c95f3eba5	Reviewed schedule router registration, model imports and read-only reply suggestions. Regression checks run in local venv.	holds

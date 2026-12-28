@@ -6,6 +6,11 @@ import {
   type Workflow,
 } from "../services/api";
 
+type Job = {key:string; workflow_id:number; lead_id:number; due:string; state:string; next?:string};
+const jobsUrl = (import.meta.env.VITE_API_BASE ?? "http://localhost:8000") + "/api/schedules";
+const states:Record<string,string> = {queued:"Čaká", cancelled:"Zrušené", done:"Hotovo", sending:"Overte odoslanie",
+  blocked:"Zablokované", failed:"Chyba", uncertain:"Neisté odoslanie", replied:"Odpoveď", recipient_changed:"Zmenený príjemca", missing_lead:"Kontakt chýba"};
+
 interface WFStep {
   type: string;
   subject?: string;
@@ -20,6 +25,8 @@ interface WFStep {
 const STEP_TYPES = ["score", "send_email", "enrich", "log", "wait", "condition"];
 
 export default function WorkflowsPage({ token }: { token: string }) {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [due, setDue] = useState("");
   const [name, setName] = useState("");
   const [steps, setSteps] = useState<WFStep[]>([{ type: "score" }]);
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
@@ -61,7 +68,27 @@ export default function WorkflowsPage({ token }: { token: string }) {
     }
   }
 
+  async function schedule(workflow?:number, cancel?:string) {
+    try {
+      const headers = {Authorization:"Bearer "+token, "Content-Type":"application/json"};
+      if (workflow || cancel) {
+        if(workflow && (!due || !Number(leadId))) throw Error("Vyplňte ID kontaktu a dátum.");
+        if(workflow && !window.confirm("Naplánovať workflow? Pri zapnutom odosielaní môže odoslať poštu.")) return;
+        const response = await fetch(jobsUrl+(cancel?"/"+cancel+"/cancel":""), {
+          method:"POST", headers, body:cancel?undefined:JSON.stringify({
+            workflow_id:workflow, lead_id:Number(leadId), due:new Date(due).toISOString()
+          })});
+        if(!response.ok) throw Error((await response.json()).detail || "Zmena zlyhala.");
+      }
+      const result = await fetch(jobsUrl,{headers});
+      if(!result.ok) throw Error("Plánovač je dostupný správcovi.");
+      setJobs(await result.json());
+      setMsg(workflow ? "Naplánované." : cancel ? "Zrušené." : null);
+    } catch (e) {setMsg(String(e));}
+  }
+
   async function run(wfId: number) {
+    if (!window.confirm("Spustiť okamžite bez čakania? Workflow môže odoslať skutočnú poštu.")) return;
     const id = parseInt(leadId.trim(), 10);
     if (!id) {
       setMsg("Zadaj lead id pre spustenie");
@@ -191,11 +218,16 @@ export default function WorkflowsPage({ token }: { token: string }) {
             className="border rounded p-1 text-sm w-40"
           />
         </div>
+        <label className="block text-sm">Termín v miestnom čase
+          <input type="datetime-local" value={due} onChange={e=>setDue(e.target.value)}
+            className="block border p-2 rounded max-w-full"/>
+        </label>
         {workflows.map((w) => (
-          <div key={w.id} className="border-t pt-2 text-sm flex justify-between">
+          <div key={w.id} className="border-t pt-2 text-sm flex flex-wrap gap-2 justify-between">
             <div>
               <b>{w.name}</b> · {w.definition.steps.length} krokov
             </div>
+            <button className="text-blue-700" onClick={()=>schedule(w.id)}>Naplánovať</button>
             <button
               onClick={() => run(w.id)}
               className="text-emerald-600 hover:underline text-xs"
@@ -207,6 +239,15 @@ export default function WorkflowsPage({ token }: { token: string }) {
         {workflows.length === 0 && (
           <div className="text-slate-400">Zatiaľ žiadne workflowy.</div>
         )}
+      </section>
+      <section className="rounded-xl shadow bg-white p-4 text-sm space-y-3">
+        <h3 className="font-medium">Plánovač · posledných 50 úloh</h3>
+        <p>Na vykonanie musí bežať lokálny proces worker.py. Pošta je predvolene vypnutá.</p>
+        <button className="text-blue-700" onClick={()=>schedule()}>Obnoviť plán</button>
+        {jobs.map(j=><div key={j.key} className="border-t py-2">
+          Workflow {j.workflow_id} · kontakt {j.lead_id} · {new Date(j.due).toLocaleString("sk-SK")} · {states[j.state] || j.state} {j.next}
+          {j.state==="queued" && <button className="ml-3 text-red-700" onClick={()=>schedule(undefined,j.key)}>Zrušiť</button>}
+        </div>)}
       </section>
     </main>
   );

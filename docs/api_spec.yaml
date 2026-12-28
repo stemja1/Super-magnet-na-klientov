@@ -1133,6 +1133,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/schedules:
+    post:
+      tags:
+      - schedules
+      summary: Create
+      operationId: create_api_schedules_post
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - schedules
+      summary: Jobs
+      operationId: jobs_api_schedules_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/schedules/{key}/cancel:
+    post:
+      tags:
+      - schedules
+      summary: Cancel
+      operationId: cancel_api_schedules__key__cancel_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/export/leads.csv:
     get:
       tags:
@@ -1886,6 +1967,24 @@ components:
       - username
       - password
       title: RegisterRequest
+    Request:
+      properties:
+        workflow_id:
+          type: integer
+          title: Workflow Id
+        lead_id:
+          type: integer
+          title: Lead Id
+        due:
+          type: string
+          format: date-time
+          title: Due
+      type: object
+      required:
+      - workflow_id
+      - lead_id
+      - due
+      title: Request
     SendEmailRequest:
       properties:
         to:

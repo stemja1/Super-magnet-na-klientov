@@ -226,3 +226,7 @@ curl -X POST http://localhost:8000/api/transcription/insights \
 ## E-mailové preferencie
 
 [Odhlásenia, odmietnutia a evidencia právneho základu](docs/komunikacia.md) sú na karte Deliverability.
+
+## Kampane a automatizácia
+
+Pozrite [poštové schránky](docs/komunikacia.md) a [lokálny plánovač](docs/planovac.md). Worker má odosielanie predvolene vypnuté.

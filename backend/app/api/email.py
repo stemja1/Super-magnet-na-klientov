@@ -134,7 +134,10 @@ def lookup(req: Recipient, _: User = Depends(require_admin), db: Session = Depen
 
 @router.get("/replies")
 def replies(offset: int = Query(0, ge=0), _: User = Depends(require_admin), db: Session = Depends(get_db)):
-    return db.query(inbox.Reply).order_by(inbox.Reply.imported_at.desc(), inbox.Reply.key).offset(offset).limit(25).all()
+    rows = db.query(inbox.Reply).order_by(inbox.Reply.imported_at.desc(), inbox.Reply.key).offset(offset).limit(25)
+    return [{"key": row.key, "sender": row.sender, "subject": row.subject, "body": row.body,
+             "imported_at": row.imported_at, "source": row.source,
+             "suggestion": inbox.recommendation(row.body)} for row in rows]
 
 
 class SyncRequest(BaseModel):

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-type Reply = {key:string; sender:string; subject:string; body:string; source:string; imported_at:string};
+type Reply = {suggestion:string; key:string; sender:string; subject:string; body:string; source:string; imported_at:string};
 const base = (import.meta.env.VITE_API_BASE ?? "http://localhost:8000") + "/api/email/";
 
 export default function Inbox({token}:{token:string}) {
@@ -55,6 +55,7 @@ export default function Inbox({token}:{token:string}) {
     {rows.map(r=><details key={r.key} className="break-words border-t">
       <summary className="cursor-pointer">{r.sender} · {r.subject || "Bez predmetu"}</summary>
       <p className="text-slate-500">{r.source} · import {new Date(r.imported_at+"Z").toLocaleString("sk-SK")}</p>
+      <p className="font-medium">Návrh podľa pravidiel · {r.suggestion}</p>
       <p className="whitespace-pre-wrap">{r.body || "Správa nemá textovú časť."}</p>
     </details>)}
     {offset>0 && <button disabled={busy} onClick={()=>run(()=>list(offset-25))}>Predchádzajúce</button>}
