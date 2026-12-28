@@ -1,10 +1,9 @@
 # Lokálne dev prostredie pre Super magnet na klientov.
 # Spustenie: docker compose -f infrastructure/docker-compose.yml up --build
-version: "3.9"
 
 services:
   backend:
-    build: ./backend
+    build: ../backend
     ports:
       - "8000:8000"
     environment:
@@ -16,7 +15,7 @@ services:
       - LLM_GPU_LAYERS=-1                     # -1 = automaticky na GPU (RX 7700 XT)
       - CORS_ORIGINS=*
     volumes:
-      - ./backend:/app
+      - ../backend:/app
       - model-cache:/models
     depends_on:
       - redis
