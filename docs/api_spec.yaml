@@ -873,6 +873,58 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
       security:
       - HTTPBearer: []
+  /api/email/preferences:
+    post:
+      tags:
+      - email
+      summary: Save Preference
+      operationId: save_preference_api_email_preferences_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preference'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/email/preferences/lookup:
+    post:
+      tags:
+      - email
+      summary: Lookup
+      operationId: lookup_api_email_preferences_lookup_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Recipient'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/sequences:
     get:
       tags:
@@ -1664,6 +1716,39 @@ components:
       - username
       - password
       title: LoginRequest
+    Preference:
+      properties:
+        email:
+          type: string
+          maxLength: 260
+          title: Email
+        action:
+          type: string
+          enum:
+          - unsubscribe
+          - refusal
+          - basis
+          title: Action
+        evidence:
+          type: string
+          maxLength: 500
+          title: Evidence
+          default: ''
+      type: object
+      required:
+      - email
+      - action
+      title: Preference
+    Recipient:
+      properties:
+        email:
+          type: string
+          maxLength: 260
+          title: Email
+      type: object
+      required:
+      - email
+      title: Recipient
     Record:
       properties:
         ico:

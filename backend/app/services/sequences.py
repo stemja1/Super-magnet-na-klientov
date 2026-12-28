@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.models.lead import Lead
 from app.models.sequence import Sequence, SequenceEnrollment
 from app.services.email.gmail import GmailConnector
+from app.services.email.preferences import DeliveryDenied, check
 
 
 def create_sequence(
@@ -47,7 +48,21 @@ def enroll(db: Session, sid: int, lead_ids: List[int]) -> dict:
     for lid in dict.fromkeys(lead_ids):
         if db.query(SequenceEnrollment.id).filter_by(sequence_id=sid, lead_id=lid, status="active").first():
             continue
-        if db.get(Lead, lid) is None:
+        lead = db.get(Lead, lid)
+        if lead is None:
+            continue
+        waiting = db.query(SequenceEnrollment).filter_by(
+            sequence_id=sid, lead_id=lid, status="waiting_basis").first()
+        if waiting and not lead.email:
+            continue
+        if lead.email:
+            try:
+                check(db, lead.email, live=waiting is not None)
+            except DeliveryDenied:
+                continue
+        if waiting:
+            waiting.status = "active"
+            count += 1
             continue
         variant = (
             random.choice(["A", "B"]) if seq.ab_enabled else "A"
@@ -110,7 +125,14 @@ def run_due(
         subject = _render(step.get("subject", ""), lead)
         body = _render(step.get("body", ""), lead)
         if lead.email:
-            connector.send_email(to=lead.email, subject=subject, body=body)
+            try:
+                if isinstance(connector, GmailConnector):
+                    connector.send_email(to=lead.email, subject=subject, body=body, db=db)
+                else:
+                    connector.send_email(to=check(db, lead.email, live=True), subject=subject, body=body)
+            except DeliveryDenied as exc:
+                enr.status = "waiting_basis" if str(exc) == "missing_basis" else "stopped"
+                continue
             sent += 1
         enr.step_index += 1
         if enr.step_index >= len(steps):

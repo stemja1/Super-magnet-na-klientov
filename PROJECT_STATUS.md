@@ -60,3 +60,7 @@ Zostáva história zmien, práca s viacerými kontaktmi, ŽR, licencované dáta
 ## Sprint 6 – katalóg firiem
 
 [Postup a obmedzenia](docs/firmy.md). Overených 86 backend testov, ESLint, build, Edge a lokálne skórovanie. ŽR vyžaduje ručné overenie a FinStat oprávnený CSV export. Verejné kontakty sa zadávajú alebo importujú.
+
+## Sprint 7 – prvá časť
+
+[Pravidlá kontaktovania](docs/komunikacia.md) platia pre priame správy, sekvencie a workflow. 95 testov prešlo, ESLint a build prešli. Edge overil odhlásenie a históriu. Odosielanie sa testovalo iba simuláciou. Zostáva SMTP/IMAP, synchronizácia odpovedí, kampane, plánovanie a živé overenie Gmailu a DNS.

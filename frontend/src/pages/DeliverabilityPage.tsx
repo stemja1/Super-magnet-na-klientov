@@ -1,3 +1,4 @@
+import MailPreferences from "../components/MailPreferences";
 import { useState } from "react";
 import { checkDeliverability } from "../services/api";
 
@@ -18,6 +19,7 @@ export default function DeliverabilityPage({ token }: { token: string }) {
 
   return (
     <main className="max-w-2xl mx-auto p-6 space-y-6">
+      <MailPreferences token={token} />
       <form onSubmit={check} className="bg-white p-5 rounded-xl shadow space-y-3">
         <h2 className="font-semibold">Email deliverability (SPF / DKIM / DMARC)</h2>
         <input

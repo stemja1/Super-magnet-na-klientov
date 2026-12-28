@@ -1,7 +1,8 @@
 """Email API: Gmail OAuth + send (auth required for send)."""
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
+from app.services.email import preferences as prefs
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as http_status
@@ -80,5 +81,42 @@ def send_email(
     _: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    result = GmailConnector().send_email(to=req.to, subject=req.subject, body=req.body)
-    return result
+    try:
+        return GmailConnector().send_email(to=req.to, subject=req.subject, body=req.body, db=db)
+    except prefs.DeliveryDenied as exc:
+        if str(exc) == "invalid":
+            raise HTTPException(422, "Zadajte jednu platnú e-mailovú adresu")
+        raise HTTPException(403, "Kontaktovanie je zablokované alebo chýba právny základ")
+
+
+class Recipient(BaseModel):
+    email: str = Field(max_length=260)
+
+    def key(self):
+        try:
+            return prefs.address(self.email)
+        except prefs.DeliveryDenied:
+            raise HTTPException(422, "Zadajte jednu platnú e-mailovú adresu")
+
+
+class Preference(Recipient):
+    action: Literal["unsubscribe", "refusal", "basis"]
+    evidence: str = Field(default="", max_length=500)
+
+
+@router.post("/preferences")
+def save_preference(req: Preference, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if req.action == "basis":
+        require_admin(user)
+        if not req.evidence.strip():
+            raise HTTPException(422, "Uveďte právny základ a odkaz na dôkaz")
+    try:
+        return prefs.record(db, req.key(), req.action, req.evidence.strip(), user.username)
+    except prefs.DeliveryDenied:
+        raise HTTPException(409, "Právny základ nemôže zrušiť zákaz kontaktovania")
+
+
+@router.post("/preferences/lookup")
+def lookup(req: Recipient, _: User = Depends(require_admin), db: Session = Depends(get_db)):
+    events = db.query(prefs.MailEvent).filter_by(email=req.key()).order_by(prefs.MailEvent.id.desc()).all()
+    return {"blocked": any(e.action != "basis" for e in events), "events": events}

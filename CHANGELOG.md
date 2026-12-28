@@ -32,3 +32,7 @@ Workflow, A/B varianty, DNS a transkripcia. [Staršie overenie](docs/verificatio
 
 - Jedinečné IČO, história polí, hromadná aktualizácia, lokálne skórovanie a prepojenie s kontaktmi.
 - Overenie identity vo výpise ORSR a oprava mobilnej navigácie.
+
+## Sprint 7 – evidencia rozhodnutí
+
+- Odhlásenie a odmietnutie zastavujú správy na adresu. Správca môže evidovať právny základ a čítať históriu. Pri chýbajúcom základe sekvencia počká na opätovné zaradenie.

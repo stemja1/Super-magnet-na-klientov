@@ -222,3 +222,7 @@ curl -X POST http://localhost:8000/api/transcription/insights \
 ## Firmy
 
 [Import firiem, filtre, registre a história zmien](docs/firmy.md) sú dostupné v časti Leads.
+
+## E-mailové preferencie
+
+[Odhlásenia, odmietnutia a evidencia právneho základu](docs/komunikacia.md) sú na karte Deliverability.

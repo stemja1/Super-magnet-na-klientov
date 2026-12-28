@@ -7,7 +7,9 @@ simulated message id, so the endpoint is fully testable offline.
 from __future__ import annotations
 
 import base64
-import email
+from email.message import EmailMessage
+from app.services.email.preferences import check
+from app.db.session import SessionLocal
 import os
 import uuid
 from typing import Optional
@@ -46,11 +48,16 @@ class GmailConnector:
     def __init__(self, client: Optional[GoogleOAuthClient] = None) -> None:
         self.client = client or get_client()
 
-    def send_email(self, to: str, subject: str, body: str, from_email: str = "me") -> dict:
-        if self.client.mode() == "sandbox":
+    def send_email(self, to: str, subject: str, body: str, from_email: str = "me", *, db=None) -> dict:
+        if db is None:
+            with SessionLocal() as session:
+                return self.send_email(to, subject, body, from_email, db=session)
+        sandbox = self.client.mode() == "sandbox"
+        to = check(db, to, live=not sandbox)
+        if sandbox:
             return {"message_id": f"sandbox-{uuid.uuid4().hex[:12]}", "mode": "sandbox"}
 
-        msg = email.message.EmailMessage()
+        msg = EmailMessage()
         msg["To"] = to
         msg["From"] = from_email
         msg["Subject"] = subject

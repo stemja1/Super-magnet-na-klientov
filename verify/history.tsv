@@ -10,3 +10,5 @@ ts	id	event	commit	hash	note	result
 2026-12-28T14:20:19Z	offload	run	17acef9	dc5310dfef922ce1	exit 0, 3.8 s	holds
 2026-12-28T14:32:08Z	catalog	add	cd9f2cd	3c6079d2e3247b45	Conflicting company records roll back the entire import, repeated records preserve contacts	unchecked
 2026-12-28T14:32:10Z	catalog	run	cd9f2cd	3c6079d2e3247b45	exit 0, 7.4 s	holds
+2026-12-28T16:32:44Z	mail-stop	add	96bcc7c	2533d1a514d7de57	Refusal prevents direct, sequence and workflow deliveries including after recording a basis	unchecked
+2026-12-28T16:32:45Z	mail-stop	run	96bcc7c	2533d1a514d7de57	exit 0, 9.4 s	holds

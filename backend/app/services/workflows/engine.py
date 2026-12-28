@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.models.lead import Lead
 from app.services.email.gmail import GmailConnector
+from app.services.email.preferences import DeliveryDenied, check
 from app.services.leads import _enrich, score_lead
 
 
@@ -67,7 +68,13 @@ def _run_steps(
         elif t == "send_email":
             to = lead.email or step.get("to")
             if to:
-                r = connector.send_email(to, step.get("subject", ""), step.get("body", ""))
+                try:
+                    kwargs = {"db": db} if isinstance(connector, GmailConnector) else {}
+                    r = connector.send_email(check(db, to, live=not kwargs), step.get("subject", ""),
+                                             step.get("body", ""), **kwargs)
+                except DeliveryDenied as exc:
+                    results.append({"type": "send_email", "skipped": str(exc)})
+                    continue
                 results.append(
                     {"type": "send_email", "message_id": r.get("message_id"), "mode": r.get("mode")}
                 )
