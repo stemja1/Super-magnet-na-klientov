@@ -81,7 +81,7 @@ class GoogleOAuthClient:
             tok = json.loads(r.read())
         self.tokens = GoogleTokens(
             access_token=tok.get("access_token", ""),
-            refresh_token=tok.get("refresh_token", "") or self.tokens.refresh_token,
+            refresh_token=tok.get("refresh_token", ""),
             expires_at=time.time() + tok.get("expires_in", 3600),
             scopes=self.scopes,
         )
@@ -135,16 +135,25 @@ class GoogleOAuthClient:
             return json.loads(r.read() or b"{}")
 
     # ---- token persistence (local file) ----
+    def _cipher(self):
+        from cryptography.fernet import Fernet
+        from app.config import settings
+        from app.private import key
+        return Fernet(key(settings.ENCRYPTION_KEY_FILE, Fernet.generate_key))
+
     def _load(self) -> GoogleTokens:
-        try:
-            with open(self.token_path, "r", encoding="utf-8") as f:
-                return GoogleTokens(**json.load(f))
-        except Exception:
+        from pathlib import Path
+        path = Path(self.token_path)
+        if not path.exists():
             return GoogleTokens()
+        data = path.read_bytes()
+        if data.lstrip().startswith(b"{"):
+            self.tokens = GoogleTokens(**json.loads(data))
+            self._save()
+            return self.tokens
+        return GoogleTokens(**json.loads(self._cipher().decrypt(data)))
 
     def _save(self) -> None:
-        try:
-            with open(self.token_path, "w", encoding="utf-8") as f:
-                json.dump(self.tokens.__dict__, f)
-        except Exception:
-            pass
+        from app.private import write_private
+        data = json.dumps(self.tokens.__dict__).encode()
+        write_private(self.token_path, self._cipher().encrypt(data))

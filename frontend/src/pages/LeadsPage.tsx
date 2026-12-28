@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import * as XLSX from "xlsx";
+import writeExcelFile from "write-excel-file/browser";
 import {
   createLead,
   deleteLead,
@@ -73,7 +73,7 @@ export default function LeadsPage({ token }: { token: string }) {
     e.target.value = "";
   }
 
-  function exportXlsx() {
+  async function exportXlsx() {
     const rows = leads.map((l) => ({
       id: l.id,
       company: l.company_name,
@@ -82,10 +82,8 @@ export default function LeadsPage({ token }: { token: string }) {
       sector: l.sector ?? "",
       score: l.score ?? "",
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Leads");
-    XLSX.writeFile(wb, "leads.xlsx");
+    const data = [["id", "company", "ico", "email", "sector", "score"], ...rows.map(Object.values)];
+    await writeExcelFile(data.map(row => row.map(value => ({ value }))), { sheet: "Leads" }).toFile("leads.xlsx");
   }
 
   return (

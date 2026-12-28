@@ -13,7 +13,7 @@ import jwt
 
 from app.config import settings
 
-PBKDF2_ITERS = 100_000
+PBKDF2_ITERS = 600_000
 
 
 def hash_password(password: str) -> str:
@@ -45,4 +45,4 @@ def create_access_token(sub: str, role: str, expires_min: int | None = None) -> 
 
 
 def decode_token(token: str) -> dict:
-    return jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+    return jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM], options={"require": ["exp", "sub"]})

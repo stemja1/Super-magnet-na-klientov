@@ -2,7 +2,7 @@ import { useState } from "react";
 import { login, register, type AuthResponse } from "../services/api";
 
 export default function AuthForm({ onAuth }: { onAuth: (t: string) => void }) {
-  const [mode, setMode] = useState<"login" | "register">("register");
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export default function AuthForm({ onAuth }: { onAuth: (t: string) => void }) {
           onClick={() => setMode("register")}
           className={mode === "register" ? "text-blue-600 font-medium" : "text-slate-500"}
         >
-          Registrovať
+          Prvý účet
         </button>
       </div>
       <input

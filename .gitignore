@@ -44,3 +44,7 @@ frontend/src-tauri/target/
 # OAuth token stores (local only)
 .gmail_tokens.json
 .google_tokens.json
+infrastructure/dev.env
+*.db-*
+*.sqlite
+*.npz

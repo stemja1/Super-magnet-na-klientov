@@ -1,105 +1,76 @@
 # Super magnet na klientov
 
-**Lokálny, modulárny, open-source Apollo.io klon optimalizovaný pre slovenský B2B trh**
-(ORSR, FinStat, Živnostenský register). Všetka LLM inference prebieha **lokálne**
-cez [llama.cpp](https://github.com/ggerganov/llama.cpp) — žiadny cloud pre modely.
+Lokálne CRM pre slovenské B2B tímy. FastAPI a SQLite ukladajú údaje na počítači používateľa. React poskytuje webové rozhranie. AI beží lokálne. ORSR odosiela IČO na verejný register, DNS kontrola používa doménu a pripojené služby Google môžu preniesť obsah mimo počítača.
 
-> 🎯 **Cieľový hardvér:** AMD Ryzen 5 5600 · 16 GB RAM · RX 7700 XT (12 GB VRAM).
-> 📦 **Licencia:** MIT (pozri [`LICENSE`](./LICENSE)); použité open-source modely
-> podliehajú vlastným licenciám (viď [`models/README.md`](./models/README.md)).
+[Stav funkcií](PROJECT_STATUS.md) · [Plán](ROADMAP.md) · [Zmeny](CHANGELOG.md) · [Licencia MIT](LICENSE)
 
----
+## Spustenie
 
-## ✨ Čo tento repozitár obsahuje (Sprint 0 / prvý artefakt)
+Použi Python 3.11 alebo 3.12 a Node 22.12+. Na Linuxe alebo WSL môžeš spustiť `bash install.sh`. Ručný postup z koreňa repozitára v prvom termináli je
 
-Toto je **prvý bežný artefakt** podľa špecifikácie. Obsahuje:
-
-- ✅ `README.md` s prehľadom a inštalačnými krokmi
-- ✅ `infrastructure/docker-compose.yml` (backend, redis, db)
-- ✅ **Minimálny FastAPI backend** s `POST /api/llm/prompt` → volá llama.cpp
-  (mock fallback, ak model chýba)
-- ✅ **Minimálny React + Tauri frontend** s jednou stránkou na odoslanie promptu
-- ✅ `models/download_and_quantize.sh` (inštrukcie, nestahuje bez súhlasu)
-- ✅ **Testy** pre backend endpoint (pytest, 7 testov)
-- ✅ **OpenAPI spec** pre implementované endpointy (`docs/api_spec.yaml`)
-
-Ďalšie moduly (auth, leady, enrichment, email, export, workflow, transkripcia)
-sú rozvrhnuté v roadmape nižšie a v [`docs/architecture.md`](./docs/architecture.md).
-
----
-
-## 🧱 Technolický stack
-
-| Vrstva | Technológia |
-|--------|-------------|
-| Frontend | React + TypeScript + Tailwind CSS + Tauri (desktop) |
-| Backend | FastAPI (Python) + Uvicorn; Celery + Redis (background) |
-| LLM runtime | llama.cpp / GGUF (kvantizované 4/8-bit) |
-| Embeddings / Vector DB | sentence-transformers + FAISS |
-| ASR | whisper.cpp (transkripcia) |
-| DB | SQLite (MVP) / PostgreSQL (produkcia) |
-| Export | SheetJS (XLSX), Google Sheets/Docs API |
-| Integrácie | HubSpot, Gmail, Microsoft Graph (OAuth) |
-| CI | GitHub Actions (lint, testy, build) |
-
----
-
-## 🚀 Rýchly štart
-
-### A) Docker Compose (odporúčané)
 ```bash
-docker compose -f infrastructure/docker-compose.yml up --build
-# Backend API:        http://localhost:8000  (docs: /docs)
-# Redis:              localhost:6379
-# PostgreSQL (vol.):  localhost:5432
-```
-
-### B) Lokálne (bez Docker)
-```bash
-# Backend
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-# Frontend
+V druhom termináli spusti
+
+```bash
 cd frontend
-npm install && npm run dev   # http://localhost:1420
+npm ci
+npm run dev
 ```
 
-### C) Jednoklikový inštalátor (Linux/WSL/macOS)
+Otvor [aplikáciu](http://localhost:1420) a zvoľ **Prvý účet**. Prvý účet sa stane správcom. Ďalšie účty vytvára správca cez POST /api/auth/register s Bearer tokenom. Tím zdieľa kontakty, dáta a integrácie. Pre existujúce databázy skontroluj roly pred sprístupnením. Ak v starej databáze nie je správca, vlastník musí po zálohe prideliť rolu admin vybranému účtu v tabuľke users.
+
+Alternatívou pre backend je `docker compose -f infrastructure/docker-compose.yml up --build`. Používa SQLite v backend/app.db. Nespúšťaj oba backendy súčasne. Voliteľný profil postgres vyžaduje POSTGRES_PASSWORD a sám neprepína databázu aplikácie. Docker obraz obsahuje základné závislosti bez llama.cpp.
+
+## Konfigurácia a obnova
+
+- Vzorom pre backend/.env je infrastructure/dev.env.example. Premenné procesu majú prednosť. VITE_API_BASE patrí do frontend/.env. Pre prácu bez požiadaviek na register nastav ORSR_MOCK=1.
+- Odstráň starý vzorový JWT_SECRET. Bez neho sa v pracovnom adresári backendu vytvorí .jwt.key. Vlastný náhodný kľúč musí mať aspoň 32 bajtov. Zmena kľúča odhlási používateľov. CORS_ORIGINS povoľuje iba explicitné adresy.
+- OAuth tokeny sa pri načítaní prešifrujú do formátu Fernet. Súbor .enc_key uchovaj oddelene od zálohy. Pri jeho strate bude treba opakovať autorizáciu. SQLite a exporty vyžadujú ochranu disku. Backend prevádzkuj lokálne s jedným procesom.
+- Pred aktualizáciou spusti z backendu `python -m app.db.backup /bezpecna/cesta/kopia.db` s novým názvom v existujúcom adresári. Pri obnove zastav backend, odlož pôvodnú databázu aj súbory WAL a SHM a skopíruj overenú zálohu na miesto app.db. Záloha nezahŕňa modely, vektory ani kľúče.
+- Diagnostika na prehľade a GET /api/diagnostics kontrolujú lokálny stav po prihlásení. Stav nastavené neznamená úspešné vzdialené volanie. Aktuálnu schému poskytuje [OpenAPI](http://localhost:8000/docs).
+
+## Testovanie
+
 ```bash
-bash install.sh
+(cd backend && .venv/bin/python -m pytest)
+(cd frontend && npm run lint && npm run build)
+docker compose -f infrastructure/docker-compose.yml config -q
 ```
 
-> 💡 Bez GGUF modelu backend beží v **mock** režime — endpoint je plne volateľný
-> a testy prechádzajú. Pre reálnu inference stiahni model (krok nižšie).
+GitHub Actions vykonáva testy aj zostavenie pri push a pull requestoch. Testy používajú oddelenú SQLite databázu. Modely a reálne účty sa pre CI nevyžadujú.
 
----
+## Príklady API
 
-## 🤖 Nastavenie lokálneho modelu
-
-```bash
-cd models
-bash download_and_quantize.sh --list                 # dostupné predvoľby
-bash download_and_quantize.sh download --preset 7b   # Mistral-7B Q4_K_M
-export LLM_MODEL_PATH="$PWD/gguf/mistral-7b-instruct-v0.3.Q4_K_M.gguf"
-export LLM_GPU_LAYERS=-1                             # RX 7700 XT
-```
-Podrobnosti: [`models/README.md`](./models/README.md).
-
----
-
-## 🔌 Príklady volania API (curl)
+Spúšťaj v izolovanej testovacej inštancii bez Google poverení. Príklady predpokladajú prázdnu databázu, simulované odosielanie a pracovný adresár v koreni repozitára. Použi vlastné heslo.
 
 **Zdravotný stav**
 ```bash
 curl http://localhost:8000/health
 ```
 
+### Sprint 1 — Auth, Leads, Embeddings
+
+**Registrácia + login (JWT)**
+```bash
+curl -X POST http://localhost:8000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"password123","role":"admin"}'
+
+TOK=$(curl -s -X POST http://localhost:8000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"password123"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+```
+
 **Spustenie promptu (mock režim)**
 ```bash
-curl -X POST http://localhost:8000/api/llm/prompt \
+curl -X POST http://localhost:8000/api/llm/prompt -H "Authorization: Bearer $TOK" \
   -H "Content-Type: application/json" \
   -d '{
     "prompt": "Ohodnoť lead: IT firma, 50 zamestnancov, rast tržieb.",
@@ -114,19 +85,6 @@ curl -X POST http://localhost:8000/api/llm/prompt \
 **Stav LLM Orchestratora**
 ```bash
 curl http://localhost:8000/api/llm/status
-```
-
-### Sprint 1 — Auth, Leads, Embeddings
-
-**Registrácia + login (JWT)**
-```bash
-curl -X POST http://localhost:8000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"password123","role":"admin"}'
-
-TOK=$(curl -s -X POST http://localhost:8000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"password123"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
 ```
 
 **Vytvorenie leadu (ORSR enrichment, ak je IČO)**
@@ -145,7 +103,7 @@ curl -X POST http://localhost:8000/api/leads/1/score -H "Authorization: Bearer $
 ```bash
 curl -X POST http://localhost:8000/api/leads/import \
   -H "Authorization: Bearer $TOK" \
-  -F "file=@leads.csv;type=text/csv"
+  -F "file=@examples/sample_leads.csv;type=text/csv"
 ```
 
 **Embeddings: upsert + search**
@@ -244,58 +202,3 @@ curl -X POST http://localhost:8000/api/transcription/insights \
   -H "Content-Type: application/json" -H "Authorization: Bearer $TOK" \
   -d '{"transcript":"Zákazník má záujem o produkt a čaká na cenovú ponuku."}'
 ```
-
-
----
-
-## 🧪 Testovanie
-
-```bash
-cd backend && pytest          # 42 testov (mock backend, žiadne sťahovanie)
-cd frontend && npm run build  # TypeScript + Vite build
-```
-
----
-
-## 🗺️ Roadmapa (sprinty)
-
-| Sprint | Výstup | Stav |
-|--------|--------|------|
-| **0 — Setup** | Repo scaffold, Docker Compose, FastAPI, React, README | ✅ commit `eca9d3d` |
-| **1 — MVP core** | Auth (JWT), lead CRUD, CSV import, ORSR connector, LLM Orchestrator (7B), FAISS embeddings | ✅ implementované (tento commit) |
-| **2** | Gmail/OAuth integrácia, sekvencie, dashboard, export XLSX (SheetJS) / Google Sheets / Docs | ✅ implementované (tento commit) |
-| **3** | Workflow builder, A/B testy sekvencií, deliverability checker, transkripcia (whisper.cpp) + call insights | ✅ implementované (tento commit) |
-| **3** | Workflow builder, A/B testy, deliverability, transkripcia | 📋 plánované |
-| **4** | HubSpot sync, reports, Tauri packaging, inštalátory | 📋 plánované |
-
-Každý modul bude mať: kód, unit + integračné testy, dokumentáciu, curl príklady
-a E2E demo scenár (import CSV → enrichment → scoring → email → export XLSX).
-
----
-
-## 🔐 Bezpečnosť a súkromie (§10)
-
-- DB súbory a nahrávky šifrované **AES-256**; kľúč lokálne v chránenom súbore.
-- LLM inference **výhradne lokálne**; žiadne cloud závislosti pre modely.
-- Externé API (HubSpot, Google, Gmail) len cez **OAuth**.
-- Možnosť vymazať všetky osobné údaje; audit logy admin akcií.
-
----
-
-## 📂 Štruktúra repozitára
-
-```
-backend/        FastAPI app, služby, testy
-frontend/       React + Tailwind + Tauri
-infrastructure/ docker-compose, dev.env
-models/         download & quantize skripty
-docs/           architecture, OpenAPI spec, deployment
-install.sh      jednoklikový inštalátor
-```
-
----
-
-## 📜 Licencia
-
-Kód: **MIT** (pozri [`LICENSE`](./LICENSE)). Open-source modely (Mistral, Qwen,
-atď.) podliehajú ich vlastným licenciám — over ich pred komerčným použitím.

@@ -25,39 +25,27 @@ deactivate
 echo "==> Frontend: npm install"
 cd "$ROOT/frontend"
 if command -v npm >/dev/null 2>&1; then
-  npm install -q
+  npm ci -q
 else
   echo "UPOZORNENIE: npm nie je dostupné — frontend nebol nainštalovaný." >&2
 fi
 
-# ---- Konfigurácia ----------------------------------------------------------
-echo "==> Konfigurácia (.env)"
-if [[ ! -f "$ROOT/infrastructure/dev.env" ]]; then
-  cat > "$ROOT/infrastructure/dev.env" <<'EOF'
-APP_ENV=development
-LOG_LEVEL=INFO
-DATABASE_URL=sqlite:///./app.db
-REDIS_URL=redis://localhost:6379/0
-LLM_MODEL_PATH=
-LLM_GPU_LAYERS=-1
-JWT_SECRET=change-me-in-production
-VITE_API_BASE=http://localhost:8000
-EOF
+if [[ ! -f "$ROOT/backend/.env" ]]; then
+  cp "$ROOT/infrastructure/dev.env.example" "$ROOT/backend/.env"
 fi
-
 # ---- Voliteľné stiahnutie modelu ------------------------------------------
-read -r -p "Stiahnuť lokálny LLM model teraz? (y/N): " DL
-if [[ "${DL,,}" == "y" ]]; then
+read -r -p "Stiahnuť lokálny LLM model teraz? (y/N): " DL || DL=n
+if [[ $DL == [yY] ]]; then
   bash "$ROOT/models/download_and_quantize.sh" download --preset 7b || \
     echo "Sťahovanie zlyhalo — model môžeš pridať neskôr (models/README.md)."
 fi
 
 # ---- Spustenie -------------------------------------------------------------
-read -r -p "Spustiť backend teraz? (y/N): " RUN
-if [[ "${RUN,,}" == "y" ]]; then
+read -r -p "Spustiť backend teraz? (y/N): " RUN || RUN=n
+if [[ $RUN == [yY] ]]; then
   cd "$ROOT/backend"
   source .venv/bin/activate
-  uvicorn app.main:app --host 0.0.0.0 --port 8000
+  uvicorn app.main:app --host 127.0.0.1 --port 8000
 fi
 
 echo "==> Inštalácia dokončená. Frontend: cd frontend && npm run dev"

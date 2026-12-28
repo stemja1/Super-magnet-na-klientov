@@ -63,7 +63,7 @@ function fail(res: Response, body: any): Error {
 export async function sendPrompt(req: LLMRequest): Promise<LLMResponse> {
   const res = await fetch(`${API_BASE}/api/llm/prompt`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { ...authHeader(localStorage.getItem("smk_token") ?? ""), "Content-Type": "application/json" },
     body: JSON.stringify(req),
   });
   if (!res.ok) {
@@ -94,7 +94,7 @@ export async function register(
     const err = await res.json().catch(() => ({}));
     throw fail(res, err);
   }
-  return res.json();
+  return login(username, password);
 }
 
 export async function login(username: string, password: string): Promise<AuthResponse> {
@@ -337,5 +337,11 @@ export async function transcribeFile(file: File, token: string): Promise<any> {
     body: form,
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function diagnostics(token: string): Promise<Record<string, string>> {
+  const res = await fetch(`${API_BASE}/api/diagnostics`, { headers: authHeader(token) });
+  if (!res.ok) throw new Error(res.status === 401 ? "Prihláste sa znova." : "Diagnostika je nedostupná.");
   return res.json();
 }

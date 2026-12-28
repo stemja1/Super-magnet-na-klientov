@@ -1,7 +1,7 @@
 """Auth request/response schemas."""
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -12,13 +12,13 @@ class RegisterRequest(BaseModel):
     model_config = _CFG
     username: str = Field(min_length=3, max_length=64)
     password: str = Field(min_length=8, max_length=128)
-    role: str = "user"  # user | admin
+    role: Literal["user", "admin"] = "user"  # user | admin
 
 
 class LoginRequest(BaseModel):
     model_config = _CFG
-    username: str
-    password: str
+    username: str = Field(max_length=64)
+    password: str = Field(max_length=128)
 
 
 class TokenResponse(BaseModel):

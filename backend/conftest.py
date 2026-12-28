@@ -12,9 +12,15 @@ for f in (_DB, _EMB):
         f.unlink()
 os.environ["DATABASE_URL"] = f"sqlite:///{_DB}"
 os.environ["ORSR_MOCK"] = "1"
-os.environ["JWT_SECRET"] = "test-secret"
+os.environ["JWT_SECRET"] = "test-secret-" * 4
 os.environ["EMBEDDINGS_PATH"] = str(_EMB)
 
+os.environ["ENCRYPTION_KEY_FILE"] = str(_DB) + ".key"
+for name in ("GMAIL", "GOOGLE"):
+    os.environ[name + "_TOKEN_PATH"] = str(_DB) + name
+    os.environ[name + "_CLIENT_ID"] = ""
+os.environ["WHISPER_MODEL"] = ""
+os.environ["LLM_MODEL_PATH"] = ""
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -48,6 +54,10 @@ import pytest  # noqa: E402
 
 @pytest.fixture
 def client():
+    from app.models.user import User
+    with SessionLocal() as session:
+        session.query(User).delete()
+        session.commit()
     with TestClient(app) as c:
         yield c
 

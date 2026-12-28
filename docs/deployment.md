@@ -7,7 +7,7 @@
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 # Dokumentácia API: http://localhost:8000/docs
 ```
 
@@ -30,7 +30,7 @@ docker compose -f infrastructure/docker-compose.yml up --build
 # postgres: localhost:5432 (voliteľné, MVP používa SQLite)
 ```
 
-Premenné prostredia sú v `infrastructure/dev.env`. GGUF modely sa montujú do
+Premenné prostredia sú v `infrastructure/dev.env.example`. GGUF modely sa montujú do
 zväzku `model-cache` a `LLM_MODEL_PATH` ukazuje na `/models`.
 
 ## 3. Model / GPU nastavenie (RX 7700 XT)
@@ -43,12 +43,12 @@ export LLM_GPU_LAYERS=-1     # všetky vrstvy na GPU
 Pri 7B Q4_K_M (~4.5 GB) zostáva dostatok VRAM. Ak nestačí, zvoľ 3B model alebo
 `LLM_GPU_LAYERS=0` (CPU).
 
-## 4. Tauri desktop (Sprint 4)
+## 4. Tauri desktop (plán Sprintu 10)
 
 ```bash
 cd frontend
 npm install
-npm run tauri dev     # vývoj v桌面 okne
+npm run tauri dev     # vývoj v desktopovom okne
 npm run tauri build   # inštalátor (Windows/Linux)
 ```
 Poznámka: `tauri.conf.json` je pripravený; `src-tauri/` rustový projekt sa pridá

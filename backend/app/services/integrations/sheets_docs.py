@@ -44,7 +44,7 @@ class SheetsDocsConnector:
             return {"status": "simulated", "appended": len(rows), "mode": "sandbox"}
         url = (
             f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}"
-            f"/values/{range}:append?valueInputOption=USER_ENTERED"
+            f"/values/{range}:append?valueInputOption=RAW"
         )
         self.client.api_call("POST", url, {"values": rows})
         return {"status": "ok", "appended": len(rows), "mode": "live"}

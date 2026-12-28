@@ -7,9 +7,24 @@ via Tauri without code changes.
 from __future__ import annotations
 
 import os
+import secrets
+from dotenv import load_dotenv
+from app.private import key
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+load_dotenv(BASE_DIR / ".env")
+
+
+def jwt_secret():
+    value = os.getenv("JWT_SECRET")
+    if value is None:
+        return key(os.getenv("JWT_KEY_FILE", ".jwt.key"), lambda: secrets.token_urlsafe(48).encode()).decode()
+    if len(value.encode()) < 32:
+        raise ValueError("JWT_SECRET needs at least 32 bytes. Unset it for automatic generation.")
+    return value
 
 
 class Settings:
@@ -28,15 +43,23 @@ class Settings:
     LLM_DEFAULT_HINT: str = os.getenv("LLM_DEFAULT_HINT", "7b")
 
     # Auth (Sprint 1) — placeholder so imports are stable.
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "change-me-in-production")
+    JWT_SECRET: str = jwt_secret()
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
 
     # CORS.
-    CORS_ORIGINS: list[str] = os.getenv("CORS_ORIGINS", "*").split(",")
+    CORS_ORIGINS: list[str] = [v.strip() for v in os.getenv(
+        "CORS_ORIGINS", "http://localhost:1420,http://127.0.0.1:1420,tauri://localhost,https://tauri.localhost"
+    ).split(",")]
+    if "*" in CORS_ORIGINS:
+        raise ValueError("Specify trusted CORS origins")
 
     # Local encrypted-at-rest store (Sprint 1).
     ENCRYPTION_KEY_FILE: str = os.getenv("ENCRYPTION_KEY_FILE", "./.enc_key")
+
+
+    if not 1 <= ACCESS_TOKEN_EXPIRE_MINUTES <= 10080:
+        raise ValueError("Invalid token lifetime")
 
 
 settings = Settings()

@@ -43,6 +43,8 @@ def test_enroll_and_run_sequence(client, auth_headers):
     )
     assert enr.status_code == 200
     assert enr.json()["enrolled"] == 1
+    duplicate = client.post(f"/api/sequences/{seq['id']}/enroll", json={"lead_ids": [lead["id"]]}, headers=auth_headers)
+    assert duplicate.json()["enrolled"] == 0
 
     run = client.post(f"/api/sequences/{seq['id']}/run", headers=auth_headers)
     assert run.status_code == 200

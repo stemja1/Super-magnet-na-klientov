@@ -44,7 +44,9 @@ def enroll(db: Session, sid: int, lead_ids: List[int]) -> dict:
     if not seq:
         return {"enrolled": 0}
     count = 0
-    for lid in lead_ids:
+    for lid in dict.fromkeys(lead_ids):
+        if db.query(SequenceEnrollment.id).filter_by(sequence_id=sid, lead_id=lid, status="active").first():
+            continue
         if db.get(Lead, lid) is None:
             continue
         variant = (

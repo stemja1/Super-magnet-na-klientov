@@ -33,7 +33,7 @@ def upsert(req: EmbedUpsert):
 @router.get("/search")
 def search(q: str = Query(..., min_length=1), top_k: int = Query(5, ge=1, le=50)):
     if not q.strip():
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Chýba parameter q")
+        raise HTTPException(400, "Chýba parameter q")
     vec = embedder.embed([q])[0]
     results: List[Dict[str, Any]] = store.search(vec, top_k)
     return {"query": q, "results": results}

@@ -25,6 +25,12 @@ router = APIRouter(
 _FIELDS = ["id", "company_name", "ico", "contact_name", "email", "phone", "sector", "company_size", "score", "enriched", "source"]
 
 
+def _csv_value(value):
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
 @router.get("/leads.csv")
 def export_leads_csv(db: Session = Depends(get_db)):
     leads = db.query(Lead).order_by(Lead.id).all()
@@ -32,7 +38,7 @@ def export_leads_csv(db: Session = Depends(get_db)):
     w = csv.writer(buf)
     w.writerow(_FIELDS)
     for l in leads:
-        w.writerow([getattr(l, f) for f in _FIELDS])
+        w.writerow([_csv_value(getattr(l, f)) for f in _FIELDS])
     return StreamingResponse(
         iter([buf.getvalue()]),
         media_type="text/csv",

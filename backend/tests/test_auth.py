@@ -16,7 +16,8 @@ def test_register_returns_user(client: TestClient):
 def test_register_duplicate_conflicts(client: TestClient):
     payload = {"username": "bob", "password": "password123"}
     assert client.post("/api/auth/register", json=payload).status_code == 201
-    assert client.post("/api/auth/register", json=payload).status_code == 409
+    headers = _login(client, "bob", register=False)
+    assert client.post("/api/auth/register", json=payload, headers=headers).status_code == 409
 
 
 def test_login_wrong_password_401(client: TestClient):
@@ -56,10 +57,9 @@ def test_protected_endpoint_with_token(client: TestClient):
     assert isinstance(r.json(), list)
 
 
-def _login(client: TestClient, username: str) -> dict:
-    client.post(
-        "/api/auth/register", json={"username": username, "password": "password123"}
-    )
+def _login(client: TestClient, username: str, register=True) -> dict:
+    if register:
+        client.post("/api/auth/register", json={"username": username, "password": "password123"})
     tok = client.post(
         "/api/auth/login", json={"username": username, "password": "password123"}
     ).json()["access_token"]

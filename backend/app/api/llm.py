@@ -1,7 +1,8 @@
 """LLM API router — local prompt execution with mock fallback."""
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from app.api.auth import get_current_user
 
 from app.schemas import LLMPromptRequest, LLMPromptResponse
 from app.services.llm_orchestrator import orchestrator
@@ -14,7 +15,7 @@ router = APIRouter(tags=["llm"])
     response_model=LLMPromptResponse,
     summary="Spusti lokálny LLM prompt",
 )
-def prompt(req: LLMPromptRequest):
+def prompt(req: LLMPromptRequest, _=Depends(get_current_user)):
     """Odošle prompt do LLM Orchestratora.
 
     Použije reálny llama.cpp model, ak je dostupný; inak deterministický
@@ -31,7 +32,7 @@ def prompt(req: LLMPromptRequest):
         )
         return LLMPromptResponse(**result)
     except Exception as exc:  # pragma: no cover - defensive
-        raise HTTPException(status_code=500, detail=f"LLM generation failed: {exc}")
+        raise HTTPException(status_code=500, detail="LLM generation failed")
 
 
 @router.get("/llm/status", summary="Stav LLM Orchestratora")

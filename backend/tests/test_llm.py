@@ -24,8 +24,8 @@ def test_root_links():
     assert r.json()["docs"] == "/docs"
 
 
-def test_llm_prompt_returns_text():
-    r = client.post("/api/llm/prompt", json={"prompt": "Ahoj, ako sa máš?"})
+def test_llm_prompt_returns_text(client, auth_headers):
+    r = client.post("/api/llm/prompt", headers=auth_headers, json={"prompt": "Ahoj, ako sa máš?"})
     assert r.status_code == 200
     body = r.json()
     assert body["text"]
@@ -33,19 +33,19 @@ def test_llm_prompt_returns_text():
     assert body["model_hint"] == "7b"
 
 
-def test_llm_prompt_defaults_and_rag_flag():
-    r = client.post("/api/llm/prompt", json={"prompt": "Skóre leadu", "use_rag": True})
+def test_llm_prompt_defaults_and_rag_flag(client, auth_headers):
+    r = client.post("/api/llm/prompt", headers=auth_headers, json={"prompt": "Skóre leadu", "use_rag": True})
     assert r.status_code == 200
     assert "backend" in r.json()
 
 
-def test_llm_prompt_rejects_empty_prompt():
-    r = client.post("/api/llm/prompt", json={"prompt": ""})
+def test_llm_prompt_rejects_empty_prompt(client, auth_headers):
+    r = client.post("/api/llm/prompt", headers=auth_headers, json={"prompt": ""})
     assert r.status_code == 422
 
 
-def test_llm_prompt_rejects_bad_max_tokens():
-    r = client.post("/api/llm/prompt", json={"prompt": "x", "max_tokens": 99999})
+def test_llm_prompt_rejects_bad_max_tokens(client, auth_headers):
+    r = client.post("/api/llm/prompt", headers=auth_headers, json={"prompt": "x", "max_tokens": 99999})
     assert r.status_code == 422
 
 

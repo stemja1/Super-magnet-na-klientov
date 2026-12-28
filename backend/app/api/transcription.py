@@ -30,6 +30,8 @@ class InsightsRequest(BaseModel):
 @router.post("/transcribe")
 async def transcribe(file: UploadFile = File(...), _: User = Depends(get_current_user)):
     suffix = os.path.splitext(file.filename or ".wav")[1] or ".wav"
+    if file.size is not None and file.size > 50 * 1024**2:
+        raise HTTPException(413, "Audio presahuje 50 MiB")
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
         tmp.write(await file.read())
         path = tmp.name

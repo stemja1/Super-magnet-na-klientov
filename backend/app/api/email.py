@@ -5,10 +5,15 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as http_status
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
-from app.api.auth import get_current_user
+from app.api.auth import get_current_user, require_admin
+from time import monotonic
+from threading import Lock
+
+_pending = {}
+_lock = Lock()
 from app.db.session import get_db
 from app.models.user import User
 from app.services.email.gmail import GmailConnector, get_client
@@ -19,7 +24,7 @@ router = APIRouter(prefix="/api/email", tags=["email"])
 
 class DeliverabilityRequest(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
-    domain: str
+    domain: str = Field(max_length=253, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]$")
 
 
 @router.post("/deliverability")
@@ -34,14 +39,17 @@ def status():
 
 
 @router.get("/auth-url")
-def auth_url():
+def auth_url(_=Depends(require_admin)):
     client = get_client()
     if not client.is_configured():
         raise HTTPException(
             http_status.HTTP_400_BAD_REQUEST,
             "Gmail OAuth nie je nakonfigurované (nastav GMAIL_CLIENT_ID/SECRET)",
         )
-    url, _ = client.get_auth_url()
+    url, state = client.get_auth_url()
+    with _lock:
+        _pending.clear()
+        _pending[state] = monotonic() + 600
     return {"url": url}
 
 
@@ -50,6 +58,10 @@ def callback(code: str = Query(...), state: str = Query(...)):
     client = get_client()
     if not client.is_configured():
         raise HTTPException(http_status.HTTP_400_BAD_REQUEST, "Gmail OAuth nie je nakonfigurované")
+    with _lock:
+        expiry = _pending.pop(state, 0)
+    if expiry <= monotonic():
+        raise HTTPException(400, "Neplatný stav OAuth")
     client.exchange_code(code)
     return {"ok": True, "state": state}
 

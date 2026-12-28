@@ -8,3 +8,5 @@ __pycache__/
 .enc_key
 *.key
 .*_tokens.json
+*.npz
+*.sqlite*

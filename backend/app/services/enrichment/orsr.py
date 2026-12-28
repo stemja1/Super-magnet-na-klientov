@@ -8,6 +8,7 @@ urllib (no extra dependency) and falls back on any error.
 """
 from __future__ import annotations
 
+from html import unescape
 import logging
 import os
 import re
@@ -48,22 +49,25 @@ class OrsrConnector:
             return CompanyProfile(name=f"Firma {ico}", ico=ico, status="ORSR nedostupné")
 
     def _fetch(self, ico: str) -> CompanyProfile:
-        url = "https://or.sr/index.jsp?" + urllib.parse.urlencode(
-            {"lan": "sk", "p": "1", "r": "1", "ICO": ico}
-        )
+        if not re.fullmatch(r"[0-9]{8}", ico):
+            raise ValueError("Invalid IČO")
+        url = "https://www.orsr.sk/hladaj_ico.asp?" + urllib.parse.urlencode({"ICO": ico})
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
-            html = resp.read().decode("utf-8", "ignore")
-        name = self._parse_name(html) or f"Firma {ico}"
+            html = resp.read(2_000_000).decode("cp1250", "replace")
+        name = self._parse_name(html)
+        if not name:
+            raise ValueError("Unrecognized ORSR response")
         return CompanyProfile(name=name, ico=ico, status="Načítané z ORSR")
 
     @staticmethod
     def _parse_name(html: str) -> str | None:
-        m = re.search(r"Obchodn[ée]\s*meno[^\n]{0,200}?([A-ZÁ-Ž][\w\s\.\,\-]{3,80}?s\.r\.o\.)", html)
-        if m:
-            return m.group(1).strip()
+        match = re.search(r'<a\s+href="vypis\.asp\?[^"]*P=0"[^>]*>([^<]+)</a>', html, re.I)
+        if match:
+            name = unescape(match.group(1)).strip()
+            if name not in ("Aktuálny", "Úplný"):
+                return name
         return None
 
 
-# Module-level singleton used by the leads service.
 orsr = OrsrConnector()

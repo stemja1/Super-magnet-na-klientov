@@ -3,13 +3,20 @@ from __future__ import annotations
 
 from typing import Iterator
 
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from app.config import settings
 
 connect_args = {"check_same_thread": False} if settings.DATABASE_URL.startswith("sqlite") else {}
 engine = create_engine(settings.DATABASE_URL, connect_args=connect_args, future=True)
+if engine.dialect.name == "sqlite":
+    @event.listens_for(engine, "connect")
+    def sqlite_settings(conn, _):
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA busy_timeout=10000")
+
+
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
 Base = declarative_base()
 
@@ -21,6 +28,11 @@ def init_db() -> None:
     import app.models.user  # noqa: F401
     import app.models.workflow  # noqa: F401
 
+    if engine.dialect.name == "sqlite" and engine.url.database not in (None, "", ":memory:"):
+        import os
+        fd = os.open(engine.url.database, os.O_CREAT | os.O_RDWR, 0o600)
+        os.close(fd)
+        os.chmod(engine.url.database, 0o600)
     Base.metadata.create_all(bind=engine)
     _migrate()
 

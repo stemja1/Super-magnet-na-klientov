@@ -24,6 +24,8 @@ def _enrich(lead: Lead) -> None:
         return
     try:
         prof = orsr.get_by_ico(lead.ico)
+        if prof.status == "ORSR nedostupné":
+            return
         if not lead.company_name:
             lead.company_name = prof.name
         if not lead.sector and prof.legal_form:
@@ -85,6 +87,8 @@ def delete_lead(db: Session, lead_id: int) -> bool:
     lead = db.get(Lead, lead_id)
     if not lead:
         return False
+    from app.models.sequence import SequenceEnrollment
+    db.query(SequenceEnrollment).filter_by(lead_id=lead_id).delete()
     db.delete(lead)
     db.commit()
     return True
@@ -112,6 +116,7 @@ def import_csv(db: Session, content: bytes) -> dict:
             create_lead(db, data, enrich=True)
             created += 1
         except Exception as exc:
+            db.rollback()
             errors.append({"row": i, "error": str(exc)})
     return {"created": created, "errors": errors}
 

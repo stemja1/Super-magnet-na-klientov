@@ -9,9 +9,17 @@ def test_mock_profile_by_ico():
     assert "s.r.o." in prof.name
 
 
-def test_real_connector_falls_back_gracefully():
+def test_real_connector_falls_back_gracefully(monkeypatch):
+    def offline(*args, **kwargs):
+        raise OSError("offline")
+    monkeypatch.setattr("urllib.request.urlopen", offline)
     # With mock disabled but no network, connector must not raise.
     conn = OrsrConnector(mock=False)
     prof = conn.get_by_ico("00000000")
     assert prof.ico == "00000000"
     assert prof.name  # non-empty name (demo or fallback)
+
+
+def test_result_link():
+    link = '<a href="vypis.asp?ID=1&amp;SID=2&amp;P=0" class="link">Žilina &amp; syn</a>'
+    assert OrsrConnector._parse_name(link) == "Žilina & syn"

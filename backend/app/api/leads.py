@@ -56,6 +56,8 @@ def get_lead(lead_id: int, db: Session = Depends(get_db)):
 
 @router.put("/{lead_id}", response_model=LeadOut)
 def update_lead(lead_id: int, data: LeadUpdate, db: Session = Depends(get_db)):
+    if "company_name" in data.model_fields_set and not (data.company_name or "").strip():
+        raise HTTPException(422, "Chýba názov firmy")
     lead = leads_svc.update_lead(db, lead_id, data)
     if not lead:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Lead nenájdený")
@@ -71,7 +73,9 @@ def delete_lead(lead_id: int, db: Session = Depends(get_db)):
 
 @router.post("/import", status_code=status.HTTP_202_ACCEPTED)
 async def import_leads(file: UploadFile = File(...), db: Session = Depends(get_db)):
-    content = await file.read()
+    content = await file.read(5 * 1024**2 + 1)
+    if len(content) > 5 * 1024**2:
+        raise HTTPException(413, "CSV presahuje 5 MiB")
     return leads_svc.import_csv(db, content)
 
 

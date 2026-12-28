@@ -1,3 +1,4 @@
+import Diagnostics from "../components/Diagnostics";
 import { useEffect, useState } from "react";
 import { listLeads, type Lead } from "../services/api";
 
@@ -50,6 +51,7 @@ export default function DashboardPage({ token }: { token: string }) {
           )}
         </ul>
       </section>
+      <Diagnostics token={token} />
     </main>
   );
 }

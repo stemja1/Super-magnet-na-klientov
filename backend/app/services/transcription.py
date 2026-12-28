@@ -9,7 +9,6 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
-import uuid
 
 from app.llm_orchestrator.prompts import CALL_SUMMARIZATION_TEMPLATE
 from app.services.llm_orchestrator import orchestrator
@@ -21,16 +20,13 @@ class TranscriptionService:
         model = os.getenv("WHISPER_MODEL", "")
         if model and os.path.exists(model):
             try:
-                out_dir = tempfile.mkdtemp()
-                subprocess.run(
-                    [cli, "-f", audio_path, "-m", model, "-otxt", "-of", "out", "-o", out_dir],
-                    capture_output=True,
-                    text=True,
-                    timeout=300,
-                )
-                txt = os.path.join(out_dir, "out.txt")
-                if os.path.exists(txt):
-                    with open(txt, encoding="utf-8") as f:
+                with tempfile.TemporaryDirectory() as directory:
+                    prefix = os.path.join(directory, "out")
+                    subprocess.run(
+                        [cli, "-f", audio_path, "-m", model, "-otxt", "-of", prefix],
+                        capture_output=True, check=True, timeout=300,
+                    )
+                    with open(prefix + ".txt", encoding="utf-8") as f:
                         return {"text": f.read().strip(), "mode": "live"}
             except Exception:
                 pass
