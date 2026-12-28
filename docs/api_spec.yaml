@@ -925,6 +925,61 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
       security:
       - HTTPBearer: []
+  /api/email/replies:
+    get:
+      tags:
+      - email
+      summary: Replies
+      operationId: replies_api_email_replies_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/email/sync:
+    post:
+      tags:
+      - email
+      summary: Sync Replies
+      operationId: sync_replies_api_email_sync_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/sequences:
     get:
       tags:
@@ -1380,6 +1435,11 @@ components:
       title: Body_transcribe_api_transcription_transcribe_post
     DeliverabilityRequest:
       properties:
+        selector:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,63}$
+          title: Selector
+          default: default
         domain:
           type: string
           maxLength: 253
@@ -1904,6 +1964,8 @@ components:
       properties:
         delay_hours:
           type: integer
+          maximum: 8760.0
+          minimum: 0.0
           title: Delay Hours
           default: 24
         subject:
@@ -1916,6 +1978,24 @@ components:
           default: ''
       type: object
       title: Step
+    SyncRequest:
+      properties:
+        source:
+          type: string
+          enum:
+          - gmail
+          - imap
+          title: Source
+        cursor:
+          anyOf:
+          - type: string
+            maxLength: 1024
+          - type: 'null'
+          title: Cursor
+      type: object
+      required:
+      - source
+      title: SyncRequest
     TokenResponse:
       properties:
         access_token:

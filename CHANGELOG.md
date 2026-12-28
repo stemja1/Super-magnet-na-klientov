@@ -36,3 +36,7 @@ Workflow, A/B varianty, DNS a transkripcia. [Staršie overenie](docs/verificatio
 ## Sprint 7 – evidencia rozhodnutí
 
 - Odhlásenie a odmietnutie zastavujú správy na adresu. Správca môže evidovať právny základ a čítať históriu. Pri chýbajúcom základe sekvencia počká na opätovné zaradenie.
+
+## Sprint 7 – pošta a kampane
+
+Pribudli SMTP s TLS, čítanie odpovedí z IMAP a Gmailu, následné správy, kontrola DNS podľa selektora a zastavenie sekvencie po odpovedi. [Podrobnosti](docs/komunikacia.md)

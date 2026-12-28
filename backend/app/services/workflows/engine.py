@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.models.lead import Lead
 from app.services.email.gmail import GmailConnector
+from app.services.email.transport import SMTPConnector, outgoing
 from app.services.email.preferences import DeliveryDenied, check
 from app.services.leads import _enrich, score_lead
 
@@ -69,7 +70,7 @@ def _run_steps(
             to = lead.email or step.get("to")
             if to:
                 try:
-                    kwargs = {"db": db} if isinstance(connector, GmailConnector) else {}
+                    kwargs = {"db": db} if isinstance(connector, (GmailConnector, SMTPConnector)) else {}
                     r = connector.send_email(check(db, to, live=not kwargs), step.get("subject", ""),
                                              step.get("body", ""), **kwargs)
                 except DeliveryDenied as exc:
@@ -102,7 +103,7 @@ def execute_workflow(
     db: Session,
     connector: Optional[GmailConnector] = None,
 ) -> List[Dict[str, Any]]:
-    connector = connector or GmailConnector()
+    connector = connector or outgoing()
     results: List[Dict[str, Any]] = []
     _run_steps(definition.get("steps", []), lead, db, connector, results)
     return results

@@ -11,6 +11,10 @@ for f in (_DB, _EMB):
     if f.exists():
         f.unlink()
 os.environ["DATABASE_URL"] = f"sqlite:///{_DB}"
+os.environ["MAIL_TRANSPORT"] = "gmail"
+for protocol in ("SMTP", "IMAP"):
+    for variable in ("HOST", "USER", "PASSWORD", "FROM", "PORT"):
+        os.environ.pop(protocol + "_" + variable, None)
 os.environ["ORSR_MOCK"] = "1"
 os.environ["JWT_SECRET"] = "test-secret-" * 4
 os.environ["EMBEDDINGS_PATH"] = str(_EMB)

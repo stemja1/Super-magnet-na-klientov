@@ -64,3 +64,7 @@ Zostáva história zmien, práca s viacerými kontaktmi, ŽR, licencované dáta
 ## Sprint 7 – prvá časť
 
 [Pravidlá kontaktovania](docs/komunikacia.md) platia pre priame správy, sekvencie a workflow. 95 testov prešlo, ESLint a build prešli. Edge overil odhlásenie a históriu. Odosielanie sa testovalo iba simuláciou. Zostáva SMTP/IMAP, synchronizácia odpovedí, kampane, plánovanie a živé overenie Gmailu a DNS.
+
+## Sprint 7 – pošta a kampane
+
+103 testov, ESLint, build, Edge a Chromium prešli. Verejné DNS overené. Gmail, SMTP a IMAP bez živej schránky, testované simuláciou. Párovanie odpovedí podľa adresy, nie presného vlákna. [Podrobnosti](docs/komunikacia.md)

@@ -23,7 +23,7 @@ router = APIRouter(
 
 class Step(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
-    delay_hours: int = 24
+    delay_hours: int = Field(default=24, ge=0, le=8760)
     subject: str = ""
     body: str = ""
 

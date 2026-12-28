@@ -1,60 +1,36 @@
-"""Email deliverability checker: SPF / DKIM / DMARC analyzer (spec §3).
-
-Best-effort DNS TXT lookup via `dig` (or `dns.resolver` if installed). When no
-DNS tooling is available (CI/offline) it reports "unchecked" rather than failing.
-"""
-from __future__ import annotations
-
+"""TXT publication checks, not signature or inbox placement tests."""
 import re
-import subprocess
-from typing import Optional, List
+import dns.resolver
+import dns.exception
 
 
 class DeliverabilityChecker:
-    def _txt(self, host: str) -> Optional[str]:
-        # Prefer dnspython if present.
+    def _txt(self, host):
         try:
-            import dns.resolver  # type: ignore
-
-            answers = dns.resolver.resolve(host, "TXT")
-            return "\n".join(
-                "".join(str(s) for s in r.strings) for r in answers
-            )
-        except Exception:
-            pass
-        # Fallback to dig CLI.
-        try:
-            out = subprocess.run(
-                ["dig", "+short", "TXT", host],
-                capture_output=True,
-                text=True,
-                timeout=5,
-            )
-            return out.stdout.strip()
-        except Exception:
+            return [b"".join(row.strings).decode("ascii", "replace").strip()
+                    for row in dns.resolver.resolve(host, "TXT", lifetime=4, search=False)]
+        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+            return []
+        except (dns.exception.DNSException, OSError):
             return None
 
-    def check(self, domain: str) -> dict:
-        spf = self._txt(domain) or self._txt(f"_spf.{domain}")
-        dmarc = self._txt(f"_dmarc.{domain}")
-        dkim = self._txt(f"default._domainkey.{domain}")
-
-        issues: List[str] = []
-        if not spf or "v=spf1" not in spf:
-            issues.append("Chýba alebo neplatný SPF záznam")
-        if not dmarc or "v=DMARC1" not in dmarc:
-            issues.append("Chýba DMARC záznam")
-        if not dkim:
-            issues.append("Nezistený DKIM (skontrolujte selector domény)")
-
-        score = max(0, 100 - 34 * len(issues))
-        checked = bool(spf or dmarc or dkim)
-        return {
-            "domain": domain,
-            "spf": bool(spf and "v=spf1" in spf),
-            "dmarc": bool(dmarc and "v=DMARC1" in dmarc),
-            "dkim_found": bool(dkim),
-            "score": score,
-            "issues": issues,
-            "mode": "checked" if checked else "unchecked",
+    def check(self, domain, selector="default"):
+        targets = {
+            "SPF": (domain, r"^v=spf1(?:\s|$)"),
+            "DMARC": ("_dmarc." + domain, r"^v=DMARC1\s*;\s*p=(?:reject|quarantine|none)\s*(?:;|$)"),
+            "DKIM": (selector + "._domainkey." + domain, r"(?:^|;)\s*p\s*=\s*[A-Za-z0-9+/]+={0,2}\s*(?:;|$)"),
         }
+        issues, states = [], {}
+        for label, (host, pattern) in targets.items():
+            rows = self._txt(host)
+            if rows is None:
+                states[label] = None
+                issues.append(label + " · DNS sa nepodarilo overiť")
+                continue
+            states[label] = sum(bool(re.search(pattern, row, re.I)) for row in rows) == 1
+            if not states[label]:
+                issues.append(label + " · chýbajúci, nejednoznačný alebo nerozpoznaný záznam")
+        unknown = list(states.values()).count(None)
+        return {"domain": domain, "selector": selector, "spf": states["SPF"], "dmarc": states["DMARC"],
+                "dkim_found": states["DKIM"], "score": None if unknown else round(100 * sum(states.values()) / 3),
+                "issues": issues, "mode": "unchecked" if unknown == 3 else "partial" if unknown else "checked"}

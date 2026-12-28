@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import random
+from sqlalchemy import update, select
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
@@ -10,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.models.lead import Lead
 from app.models.sequence import Sequence, SequenceEnrollment
 from app.services.email.gmail import GmailConnector
+from app.services.email.transport import SMTPConnector, outgoing
 from app.services.email.preferences import DeliveryDenied, check
 
 
@@ -41,12 +44,16 @@ def get_sequence(db: Session, sid: int) -> Optional[Sequence]:
 
 
 def enroll(db: Session, sid: int, lead_ids: List[int]) -> dict:
+    # Serialize enrollments for this campaign, including repeated API requests.
+    db.execute(update(Sequence).where(Sequence.id == sid).values(name=Sequence.name))
     seq = db.get(Sequence, sid)
     if not seq:
+        db.rollback()
         return {"enrolled": 0}
     count = 0
     for lid in dict.fromkeys(lead_ids):
-        if db.query(SequenceEnrollment.id).filter_by(sequence_id=sid, lead_id=lid, status="active").first():
+        if db.query(SequenceEnrollment.id).filter_by(sequence_id=sid, lead_id=lid).filter(
+                SequenceEnrollment.status != "waiting_basis").first():
             continue
         lead = db.get(Lead, lid)
         if lead is None:
@@ -89,14 +96,8 @@ def _variant_steps(seq: Sequence, variant: str) -> List[dict]:
 
 
 def _render(template: str, lead: Lead) -> str:
-    try:
-        return template.format(
-            company_name=lead.company_name or "",
-            contact_name=lead.contact_name or "",
-            email=lead.email or "",
-        )
-    except Exception:
-        return template
+    return re.sub(r"\{(company_name|contact_name|email)\}",
+                  lambda match: getattr(lead, match[1]) or "", template)
 
 
 def run_due(
@@ -106,42 +107,57 @@ def run_due(
     sequence_id: Optional[int] = None,
 ) -> dict:
     now = now or datetime.now(timezone.utc)
-    connector = connector or GmailConnector()
+    connector = connector or outgoing()
     q = db.query(SequenceEnrollment).filter(
         SequenceEnrollment.status == "active", SequenceEnrollment.next_run_at <= now
     )
     if sequence_id is not None:
         q = q.filter(SequenceEnrollment.sequence_id == sequence_id)
-    due = q.all()
-    sent = 0
-    for enr in due:
+    due = q.with_entities(SequenceEnrollment.id, SequenceEnrollment.step_index).all()
+    processed = sent = uncertain = 0
+    for eid, index in due:
+        claim = db.execute(update(SequenceEnrollment).where(
+            SequenceEnrollment.id == eid, SequenceEnrollment.status == "active",
+            SequenceEnrollment.step_index == index, SequenceEnrollment.next_run_at <= now
+        ).values(status="sending"))
+        db.commit()
+        if claim.rowcount != 1:
+            continue
+        processed += 1
+        enr = db.get(SequenceEnrollment, eid)
+        if not enr or enr.status != "sending":
+            continue
         seq = db.get(Sequence, enr.sequence_id)
         lead = db.get(Lead, enr.lead_id)
         steps = _variant_steps(seq, enr.variant) if seq else []
-        if not lead or enr.step_index >= len(steps):
-            enr.status = "done"
-            continue
-        step = steps[enr.step_index]
-        subject = _render(step.get("subject", ""), lead)
-        body = _render(step.get("body", ""), lead)
-        if lead.email:
+        result = {"status": "done"}
+        if lead and lead.email and index < len(steps):
+            step = steps[index]
+            subject = _render(step.get("subject", ""), lead)
+            body = _render(step.get("body", ""), lead)
             try:
-                if isinstance(connector, GmailConnector):
+                if isinstance(connector, (GmailConnector, SMTPConnector)):
                     connector.send_email(to=lead.email, subject=subject, body=body, db=db)
                 else:
                     connector.send_email(to=check(db, lead.email, live=True), subject=subject, body=body)
             except DeliveryDenied as exc:
-                enr.status = "waiting_basis" if str(exc) == "missing_basis" else "stopped"
-                continue
-            sent += 1
-        enr.step_index += 1
-        if enr.step_index >= len(steps):
-            enr.status = "done"
-        else:
-            delay = int(steps[enr.step_index].get("delay_hours", 24))
-            enr.next_run_at = now + timedelta(hours=delay)
-    db.commit()
-    return {"processed": len(due), "sent": sent}
+                result["status"] = "waiting_basis" if str(exc) == "missing_basis" else "stopped"
+            except Exception:
+                # The server may have accepted the message before the connection failed.
+                db.rollback()
+                result["status"] = "uncertain"
+                uncertain += 1
+            else:
+                sent += 1
+                result["step_index"] = index + 1
+                if index + 1 < len(steps):
+                    delay = int(steps[index + 1].get("delay_hours", 24))
+                    result.update(status="active", next_run_at=now + timedelta(hours=delay))
+        db.execute(update(SequenceEnrollment).where(
+            SequenceEnrollment.id == eid, SequenceEnrollment.status == "sending",
+            SequenceEnrollment.step_index == index).values(**result))
+        db.commit()
+    return {"processed": processed, "sent": sent, "uncertain": uncertain}
 
 
 def ab_report(db: Session, sid: int) -> dict:

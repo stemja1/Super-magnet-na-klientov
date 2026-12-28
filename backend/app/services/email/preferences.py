@@ -54,7 +54,7 @@ def record(db, key, action, evidence, actor):
     stopped = 0
     if action != "basis":
         active = select(SequenceEnrollment, Lead.email).join(
-            Lead, SequenceEnrollment.lead_id == Lead.id).where(SequenceEnrollment.status.in_(["active", "waiting_basis"]))
+            Lead, SequenceEnrollment.lead_id == Lead.id).where(SequenceEnrollment.status.in_(["active", "waiting_basis", "sending"]))
         for enrollment, email in db.execute(active):
             if email and email.strip().lower() == key:
                 enrollment.status = "stopped"

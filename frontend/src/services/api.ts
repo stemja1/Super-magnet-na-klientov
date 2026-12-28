@@ -308,11 +308,11 @@ export async function executeWorkflow(
 }
 
 // ---- Email deliverability ----
-export async function checkDeliverability(domain: string, token: string): Promise<any> {
+export async function checkDeliverability(domain: string, token: string, selector = "default"): Promise<any> {
   const res = await fetch(`${API_BASE}/api/email/deliverability`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeader(token) },
-    body: JSON.stringify({ domain }),
+    body: JSON.stringify({ domain, selector }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();

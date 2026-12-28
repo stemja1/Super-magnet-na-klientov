@@ -13,3 +13,7 @@ ts	id	event	commit	hash	note	result
 2026-12-28T16:32:44Z	mail-stop	add	96bcc7c	2533d1a514d7de57	Refusal prevents direct, sequence and workflow deliveries including after recording a basis	unchecked
 2026-12-28T16:32:45Z	mail-stop	run	96bcc7c	2533d1a514d7de57	exit 0, 9.4 s	holds
 2026-12-28T16:38:08Z	waived-frontend-src-index-css	waive	f74dec9		CSS for touch target sizing only, checked by 100x shots across 15 viewports	waived
+2026-12-28T16:55:12Z	mailbox	add	2917b75	857ab510f7eb5d17	An imported reply stops reenrollment and ambiguous transport failures are not retried	unchecked
+2026-12-28T16:55:14Z	mailbox	run	2917b75	857ab510f7eb5d17	exit 0, 8 s	holds
+2026-12-28T16:55:23Z	mail-stop	run	2917b75	4cf1df22cae323d0	exit 0, 10.9 s	holds
+2026-12-28T16:55:34Z	mail-stop	sync	2917b75	4cf1df22cae323d0	Gmail or SMTP selection, sending guard and persisted delivery state. Both transport tests passed.	holds

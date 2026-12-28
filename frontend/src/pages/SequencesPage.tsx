@@ -14,6 +14,7 @@ export default function SequencesPage({ token }: { token: string }) {
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [follow, setFollow] = useState("");
   const [delay, setDelay] = useState(24);
   const [abEnabled, setAbEnabled] = useState(false);
   const [varA, setVarA] = useState({ subject: "", body: "" });
@@ -36,13 +37,14 @@ export default function SequencesPage({ token }: { token: string }) {
   async function create(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
-    const steps: SequenceStep[] = [{ delay_hours: delay, subject, body }];
+    const next = follow.trim() ? [{ delay_hours: delay, subject: "Re: " + subject, body: follow }] : [];
+    const steps: SequenceStep[] = [{ delay_hours: 0, subject, body }, ...next];
     const payload: any = { name, steps };
     if (abEnabled) {
       payload.ab_enabled = true;
       payload.variants = {
-        A: [{ delay_hours: delay, subject: varA.subject, body: varA.body }],
-        B: [{ delay_hours: delay, subject: varB.subject, body: varB.body }],
+        A: [{ delay_hours: 0, subject: varA.subject, body: varA.body }, ...next.map(step=>({...step,subject:"Re: "+varA.subject}))],
+        B: [{ delay_hours: 0, subject: varB.subject, body: varB.body }, ...next.map(step=>({...step,subject:"Re: "+varB.subject}))],
       };
     }
     try {
@@ -56,6 +58,7 @@ export default function SequencesPage({ token }: { token: string }) {
       setName("");
       setSubject("");
       setBody("");
+      setFollow("");
       setVarA({ subject: "", body: "" });
       setVarB({ subject: "", body: "" });
       setAbEnabled(false);
@@ -79,6 +82,7 @@ export default function SequencesPage({ token }: { token: string }) {
   }
 
   async function run(sid: number) {
+    if (!window.confirm("Spustiť splatné kroky? Pri živej schránke sa odošlú skutočné správy.")) return;
     try {
       const r = await runSequence(sid, token);
       setMsg(JSON.stringify(r));
@@ -124,13 +128,17 @@ export default function SequencesPage({ token }: { token: string }) {
             />
           </>
         )}
-        <input
+        <p className="text-sm">Prvá správa je pripravená po zaradení. Premenné {"{contact_name}, {company_name}, {email}"} sa doplnia z kontaktu.</p>
+        <textarea value={follow} onChange={e=>setFollow(e.target.value)} placeholder="Následná správa (voliteľná)"
+          className="w-full border rounded p-2 text-sm" />
+        <label className="block text-sm">Hodiny po prvej správe
+        <input min={0} max={8760} required
           type="number"
           value={delay}
           onChange={(e) => setDelay(Number(e.target.value))}
           placeholder="Oneskorenie (hod)"
           className="w-48 border rounded p-2 text-sm"
-        />
+        /></label>
 
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={abEnabled} onChange={(e) => setAbEnabled(e.target.checked)} />
