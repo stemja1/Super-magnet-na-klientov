@@ -16,7 +16,7 @@ Pred aktualizáciou zálohujte databázu a zatvorte aplikáciu. Voliteľná kont
 
 ## Zostavenie z koreňa projektu
 
-Vyžaduje sa Python 3.12 x64 s prostredím .venv-vulkan podľa [návodu](radeon.md), Node.js, npm, Rust MSVC so stabilným toolchainom, Visual Studio Build Tools a WebView2. Na zostavenie je potrebné sieťové pripojenie. Používa sa hotová väzba llama.cpp, bez inštalácie Vulkan SDK.
+Vyžaduje sa Python 3.12 x64 s prostredím .venv-vulkan podľa [návodu](radeon.md), Node.js, npm, Rust MSVC so stabilným toolchainom, Visual Studio Build Tools 2022, CMake 3.22.1 alebo novší, Git a WebView2. Na zostavenie je potrebné sieťové pripojenie. Používa sa hotová väzba llama.cpp, bez inštalácie Vulkan SDK. Skript zostaví prenosnú knižnicu vulkan-1.dll z pripnutých revízií Vulkan-Loader a Vulkan-Headers v1.4.321 od Khronos a pribalí ju s licenciami. Ovládač grafiky zostáva súčasťou systému.
 
 ~~~powershell
 npm.cmd ci --prefix frontend

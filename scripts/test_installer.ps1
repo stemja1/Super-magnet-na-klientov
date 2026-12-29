@@ -25,6 +25,8 @@ $setup = Start-Process -FilePath $installer -WindowStyle Hidden -ArgumentList "/
 if ($setup.ExitCode -ne 0) { throw 'NSIS failed' }
 Assert-TestInstallation
 try {
+    $loader = Join-Path $dir 'server\_internal\llama_cpp\lib\vulkan-1.dll'
+    if (!(Test-Path -LiteralPath $loader)) { throw 'Missing Vulkan loader' }
     foreach ($item in (Get-ChildItem -LiteralPath $dir -Recurse -File -Force)) {
         if ($item.Name -match '(^\.env|\.gguf$|\.db(-.*)?$|\.sqlite3?$|\.key$|tokens\.json$|^\.enc_key$)') {
             throw 'Unexpected private file in package'

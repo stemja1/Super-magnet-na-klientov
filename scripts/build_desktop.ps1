@@ -17,21 +17,54 @@ try {
     if (!(Test-Path "$env:PYTHONPATH\PyInstaller")) {
         Invoke-BuildStep $python @('-m','pip','install','--target',$env:PYTHONPATH,'pyinstaller==6.16.0')
     }
+    # Build just the portable Vulkan loader. No SDK or machine-wide installation.
+    $sources = @{
+        loader = @('Vulkan-Loader','da8d2caad9341ca8c5a7c3deba217d7da50a7c24')
+        headers = @('Vulkan-Headers','2cd90f9d20df57eac214c148f3aed885372ddcfe')
+    }
+    foreach ($name in $sources.Keys) {
+        $repo, $commit = $sources[$name]
+        $source = ".cache/$name"
+        if (!(Test-Path $source)) {
+            Invoke-BuildStep git @('clone','--depth','1','--branch','v1.4.321',"https://github.com/KhronosGroup/$repo.git",$source)
+        }
+        if ((git -C $source rev-parse HEAD) -ne $commit -or (git -C $source status --porcelain)) {
+            throw "Unexpected source tree: $repo"
+        }
+    }
+    $prefix = Join-Path $root '.cache/vulkan'
+    Invoke-BuildStep cmake @('-S','.cache/headers','-B','.cache/build-headers','-G','Visual Studio 17 2022','-A','x64',"-DCMAKE_INSTALL_PREFIX=$prefix",'-DVULKAN_HEADERS_ENABLE_TESTS=OFF')
+    Invoke-BuildStep cmake @('--install','.cache/build-headers','--config','Release')
+    Invoke-BuildStep cmake @('-S','.cache/loader','-B','.cache/build-loader','-G','Visual Studio 17 2022','-A','x64',"-DCMAKE_PREFIX_PATH=$prefix",'-DBUILD_TESTS=OFF')
+    Invoke-BuildStep cmake @('--build','.cache/build-loader','--config','Release','--target','vulkan','--parallel','4')
+    $dll = (Get-Item '.cache/build-loader/loader/Release/vulkan-1.dll').FullName
+    $env:Path = (Split-Path $dll -Parent) + ';' + $env:Path
     Invoke-BuildStep $python @('-c','import llama_cpp')
     Invoke-BuildStep $python @('scripts/desktop_icon.py')
     Invoke-BuildStep $python @('-m','PyInstaller','--noconfirm','--onedir','--name','server',
         '--specpath','.cache','--workpath','.cache/pybuild','--distpath','frontend/src-tauri',
+        '--add-binary',"$dll;llama_cpp/lib",'--add-data',"$root/.cache/loader/LICENSE.txt;licenses/Vulkan-Loader",
+        '--add-data',"$root/.cache/headers/LICENSE.md;licenses/Vulkan-Headers",
         '--collect-all','llama_cpp','--collect-submodules','app','--collect-submodules','dns',
         '--hidden-import','uvicorn.protocols.http.h11_impl','--hidden-import','uvicorn.loops.asyncio',
         '--exclude-module','pytest','--exclude-module','tkinter','backend/desktop_server.py')
     $env:PYTHONPATH = $previousPython
+    $packagedLoader = 'frontend/src-tauri/server/_internal/llama_cpp/lib/vulkan-1.dll'
+    if ((Get-FileHash $packagedLoader).Hash -ne (Get-FileHash $dll).Hash) {
+        throw 'Vulkan loader missing or changed in packaged backend'
+    }
+    $env:Path = "$HOME\.cargo\bin;$previousPath"
     Invoke-BuildStep $python @('scripts/test_sidecar.py','frontend/src-tauri/server/server.exe')
     Set-Location frontend
     Invoke-BuildStep 'npm.cmd' @('run','lint')
     Invoke-BuildStep 'npm.cmd' @('run','build')
     Invoke-BuildStep 'cargo' @('test','--manifest-path','src-tauri/Cargo.toml','--release','--locked','--features','custom-protocol','-j','5')
     Invoke-BuildStep 'npm.cmd' @('run','tauri','--','build','--bundles','nsis')
-    Get-FileHash 'src-tauri/target/release/bundle/nsis/*-setup.exe'
+    $version = (Get-Content 'src-tauri/tauri.conf.json' -Raw | ConvertFrom-Json).package.version
+    $setup = Get-Item "src-tauri/target/release/bundle/nsis/*_${version}_x64-setup.exe"
+    $hash = (Get-FileHash -LiteralPath $setup.FullName).Hash
+    "$hash  $($setup.Name)" | Set-Content -LiteralPath ($setup.FullName + '.sha256') -Encoding ascii
+    Write-Output "$hash  $($setup.Name)"
 } finally {
     $env:Path = $previousPath
     $env:PYTHONPATH = $previousPython

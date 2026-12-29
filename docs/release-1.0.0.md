@@ -12,7 +12,7 @@ Balík pre Windows x64 je pripravený na lokálnu akceptáciu. Nie je podpísan�
 
 ## Lokálne overenie
 
-Referenčný inštalátor Super magnet na klientov_1.0.0_x64-setup.exe má SHA-256 `92E45197FDBC26EB254868707013D7D7C937C6CA30E58EA0C26734FC99385767`. Súčet platí iba pre túto zostavu. Pri ďalšom zostavení sa môže zmeniť.
+Súbor Super magnet na klientov_1.0.0_x64-setup.exe má vedľa seba súbor .sha256. Súčet platí iba pre jednu zostavu a nenahrádza podpis. Prenosná knižnica vulkan-1.dll je potrebná aj pre režim CPU pri použitej väzbe llama.cpp. Zostavenie porovná jej kontrolný súčet a test overí prítomnosť po inštalácii.
 
 - Windows 11 Pro, Python 3.12. Backend 139 úspešných testov, jedno upozornenie Starlette na budúcu zmenu testovacieho klienta. Prešli aj Rust, ESLint, TypeScript a Vite.
 - Inštalácia NSIS pod aktuálnym používateľom, overenie obsahu, samostatný server, test obnovy a odinštalovanie v dočasnom priečinku. V okne Tauri prešli registrácia, sprievodca, uloženie nastavení, záloha a prehľad.
