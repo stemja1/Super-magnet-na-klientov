@@ -31,3 +31,5 @@ Pred verejnou distribúciou zostáva podpis, čistý spotrebiteľský Windows be
 ## Testy desktopu
 
 Validácia lokálnej adresy servera sa testuje cez cargo test --lib bez inicializácie grafickej aplikácie. Zostavenie Tauri, skúška zabaleného servera a inštalačný test prebiehajú samostatne. Test knižnice neoveruje spustenie okna WebView2.
+
+Test porovnáva nainštalovaný server priamo s výstupom PyInstalleru v priečinku frontend/src-tauri/server a aplikáciu s výstupom Tauri v target/release.

@@ -33,7 +33,12 @@ try {
         }
         if ($item.FullName -eq $exe) { continue }
         $relative = $item.FullName.Substring($dir.Length + 1)
-        $original = Join-Path $build $relative
+        # NSIS bundles PyInstaller output directly. A clean build may have no target/release/server.
+        $original = if ($relative.StartsWith('server\', [StringComparison]::OrdinalIgnoreCase)) {
+            Join-Path $root "frontend\src-tauri\$relative"
+        } else {
+            Join-Path $build $relative
+        }
         if ((Get-FileHash -LiteralPath $original).Hash -ne (Get-FileHash -LiteralPath $item.FullName).Hash) {
             throw "Unexpected payload: $relative"
         }
