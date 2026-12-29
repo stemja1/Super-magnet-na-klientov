@@ -72,3 +72,7 @@ Zostáva história zmien, práca s viacerými kontaktmi, ŽR, licencované dáta
 ## Sprint 8 – plánovač
 
 [Lokálne spustenie a obmedzenia](docs/planovac.md). Po doplnení automatizácie prešlo 123 backendových testov. Pri predchádzajúcej kontrole prešli ESLint, build, Edge a 16 stavov Chromium bez chýb. Worker nie je nainštalovaný ako služba. Test so 102 simulovanými stranami prešiel. Synchronizácia stále číta celú schránku. Žiadne živé odosielanie neprebehlo.
+
+## Sprint 9 – prvá časť rozhrania
+
+GET /api/leads/overview vyžaduje prihlásenie a počíta kontakty nezávisle od stránkovania. Prešlo 124 testov, ESLint a produkčný build. V Edge sa overili navigácia, téma po obnovení, opakovanie po chybe a odhlásenie. Chromium skontrolovalo 12 stavov pri šírkach 320, 390, 820 a 1280 px. Úplná lokalizácia vnútorných obrazoviek, Kanban, reporty a vizuálny editor zostávajú otvorené.

@@ -5,6 +5,7 @@ from typing import Optional
 
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, status, UploadFile
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
@@ -50,6 +51,15 @@ def list_leads(
         skip=skip,
         limit=limit,
     )
+
+
+@router.get("/overview")
+def overview(db: Session = Depends(get_db)) -> dict[str, float | int]:
+    total, scored, score_sum, enriched = db.query(
+        func.count(Lead.id), func.count(Lead.score), func.sum(Lead.score),
+        func.count(Lead.id).filter(Lead.enriched == 1),
+    ).one()
+    return dict(total=total, scored=scored, score_sum=score_sum or 0, enriched=enriched)
 
 
 @router.get("/ruz/{ico}")

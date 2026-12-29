@@ -345,3 +345,17 @@ export async function diagnostics(token: string): Promise<Record<string, string>
   if (!res.ok) throw new Error(res.status === 401 ? "Prihláste sa znova." : "Diagnostika je nedostupná.");
   return res.json();
 }
+
+
+export interface Overview {
+  total: number;
+  scored: number;
+  score_sum: number;
+  enriched: number;
+}
+
+export async function overview(token: string): Promise<Overview> {
+  const res = await fetch(`${API_BASE}/api/leads/overview`, { headers: authHeader(token) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}

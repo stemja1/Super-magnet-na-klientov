@@ -21,3 +21,23 @@ body {
     min-height: 44px;
   }
 }
+
+.nav-item { padding: .5rem .3rem; color: #cbd5e1; border-bottom: 2px solid transparent; }
+.nav-item:hover, .nav-item[aria-current] { color: #6ee7d5; border-color: currentColor; }
+[data-theme="dark"] {
+  color-scheme: dark;
+  background: #0b1322;
+  color: #e2e8f0;
+}
+[data-theme="dark"] :is(.bg-white, input, select, textarea) { background-color: #192639; color: #f1f5f9; }
+[data-theme="dark"] :is(.bg-slate-50, .bg-slate-100, .hover\:bg-slate-50:hover) { background: #26354b; }
+[data-theme="dark"] :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-slate-800) { color: #c5d2e3; }
+[data-theme="dark"] :is(.text-blue-600, .text-blue-700) { color: #93c5fd; }
+[data-theme="dark"] .text-amber-800 { color: #fcd34d; }
+[data-theme="dark"] :is(.text-emerald-600, .text-emerald-700) { color: #6ee7b7; }
+[data-theme="dark"] .bg-emerald-100 { background: #064e3b; }
+[data-theme="dark"] :is(.text-red-600, .text-red-700) { color: #fda4af; }
+[data-theme="dark"] .bg-red-50 { background: #4c1526; }
+[data-theme="dark"] * { border-color: #42526b; }
+[data-theme="dark"] .nav-item { border-color: transparent; }
+[data-theme="dark"] .nav-item[aria-current] { border-color: currentColor; }

@@ -237,6 +237,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/leads/overview:
+    get:
+      tags:
+      - leads
+      summary: Overview
+      operationId: overview_api_leads_overview_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  anyOf:
+                  - type: number
+                  - type: integer
+                type: object
+                title: Response Overview Api Leads Overview Get
+      security:
+      - HTTPBearer: []
   /api/leads/ruz/{ico}:
     get:
       tags:

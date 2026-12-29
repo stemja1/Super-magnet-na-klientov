@@ -27,7 +27,17 @@ const NAV: View[] = [
   "prompt",
 ];
 
+const labels: Record<View, string> = {
+  dashboard: "Prehľad", leads: "Kontakty", sequences: "Kampane",
+  workflows: "Postupy", deliverability: "Pošta", transcription: "Prepisy", prompt: "AI asistent",
+};
+
 export default function App() {
+  const [dark, setDark] = useState(() => localStorage.getItem("smk_theme") === "dark");
+  function toggleTheme() {
+    localStorage.setItem("smk_theme", dark ? "light" : "dark");
+    setDark(!dark);
+  }
   const [token, setToken] = useState<string>(localStorage.getItem("smk_token") || "");
   const [view, setView] = useState<View>("dashboard");
 
@@ -37,12 +47,13 @@ export default function App() {
   }
   function logout() {
     localStorage.removeItem("smk_token");
+    setView("dashboard");
     setToken("");
   }
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div data-theme={dark ? "dark" : "light"} className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="w-full max-w-sm bg-white p-6 rounded-xl shadow">
           <h1 className="text-xl font-semibold mb-4">Super magnet na klientov</h1>
           <AuthForm onAuth={handleAuth} />
@@ -52,7 +63,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
+    <div data-theme={dark ? "dark" : "light"} className="min-h-screen bg-slate-50 text-slate-800">
       <header className="bg-slate-900 text-white px-6 py-3 flex flex-wrap gap-2 items-center justify-between">
         <div className="flex items-center gap-4 flex-wrap">
           <span className="font-semibold">Super magnet na klientov</span>
@@ -61,19 +72,25 @@ export default function App() {
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={view === v ? "text-emerald-400 capitalize" : "text-slate-300 capitalize"}
+                aria-current={view === v ? "page" : undefined}
+                className="nav-item"
               >
-                {v === "prompt" ? "LLM Prompt" : v}
+                {labels[v]}
               </button>
             ))}
           </nav>
         </div>
-        <button onClick={logout} className="text-sm text-slate-300 hover:text-white">
-          Odhlásiť
-        </button>
+        <div className="flex items-center gap-4">
+          <button className="text-sm rounded-full border border-slate-500 px-3 py-1" onClick={toggleTheme}>
+            {dark ? "Svetlý režim" : "Tmavý režim"}
+          </button>
+          <button onClick={logout} className="text-sm text-slate-300 hover:text-white">
+            Odhlásiť
+          </button>
+        </div>
       </header>
       <main>
-        {view === "dashboard" && <DashboardPage token={token} />}
+        {view === "dashboard" && <DashboardPage token={token} openContacts={() => setView("leads")} />}
         {view === "leads" && <LeadsPage token={token} />}
         {view === "sequences" && <SequencesPage token={token} />}
         {view === "workflows" && <WorkflowsPage token={token} />}

@@ -51,3 +51,7 @@ Pribudli SMTP s TLS, čítanie odpovedí z IMAP a Gmailu, následné správy, ko
 - Worker kontroluje aj schránky nad 100 strán pred vykonaním úloh.
 - Rezervácia kroku podľa adresy bráni dvojitému odoslaniu kampane.
 - Presné odhlásenia a odmietnutia vrátane starších odpovedí sa zapisujú do pravidiel kontaktovania. Postup aktualizácie je v [návode](docs/planovac.md).
+
+## Sprint 9 – prvá časť rozhrania
+
+Slovenská navigácia a voľba témy. Obchodný prehľad počíta celú databázu kontaktov. Pri chybe načítania ponúkne opakovanie.

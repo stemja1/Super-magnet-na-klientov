@@ -4,7 +4,7 @@
 
 Pred prvým spustením zálohujte existujúcu SQLite. Backend a worker musia používať rovnaký pracovný priečinok a DATABASE_URL. Pri štarte vytvoria tabuľku scheduled_workflows. Stav je v databáze, samotný proces sa po reštarte Windows zatiaľ nespúšťa automaticky.
 
-1. Na karte Workflows zadajte ID existujúceho kontaktu, miestny dátum a čas a kliknite na Naplánovať. Potvrdením uložíte kópiu krokov. Správca môže cez Obnoviť plán skontrolovať posledných 50 úloh a zrušiť čakajúcu úlohu.
+1. Na karte Postupy zadajte ID existujúceho kontaktu, miestny dátum a čas a kliknite na Naplánovať. Potvrdením uložíte kópiu krokov. Správca môže cez Obnoviť plán skontrolovať posledných 50 úloh a zrušiť čakajúcu úlohu.
 2. V samostatnom termináli spustite z koreňa projektu kontrolu jedného cyklu bez odosielania.
 
 ~~~powershell
@@ -23,7 +23,7 @@ Worker štandardne nevykonáva e-mailové kroky ani kampane. Parameter --allow-m
 
 Voliteľné --mailbox gmail alebo --mailbox imap pred každým cyklom prečíta doručenú poštu po 25 správach. Chyba alebo opakovaný kurzor zastaví cyklus pred odosielaním. Worker prejde všetky stránky vrátane strán nad pôvodným limitom 100. Po výpadku číta od začiatku, uložené odpovede rozpozná podľa odtlačku. Každý cyklus znova sťahuje celý priečinok INBOX. Pri veľkom objeme počítajte s latenciou a kvótami poskytovateľa. Bez parametra sa kontrolujú iba už uložené odpovede.
 
-Prijatá odpoveď zo známej adresy pozastaví jej sekvencie. Pri plánovanom e-maile sa kontroluje adresa kontaktu, jej zmena, odpovede importované od vytvorenia úlohy a zákaz kontaktovania. Pri doručení odpovede a odosielaní v rovnakom okamihu nemožno odvolať už rozbehnuté odoslanie. Návrhy na karte Deliverability sú jednoduché lokálne pravidlá podľa textu odpovede. Pri štarte sa skontrolujú aj staršie uložené odpovede. Známa adresa s presným pokynom v čistom texte ako „Odhláste ma“, „unsubscribe“, „STOP“, „Nemám záujem“ alebo „Nekontaktujte nás“ dostane trvalý zákaz aj bez hlavičky odpovede. Evidencia obsahuje odkaz na správu a pôvod inbox. Pravidlá ignorujú veľkosť písmen, koncovú bodku a výkričník, citácie od riadka s > a podpis po samostatnom --. Odosielateľ sa porovnáva podľa From, pôvod správy sa kryptograficky neoveruje. Iné formulácie, HTML bez čistého textu a správy nad 2 MiB skontrolujte ručne. Aj nejednoznačná importovaná odpoveď zastaví sekvenciu.
+Prijatá odpoveď zo známej adresy pozastaví jej sekvencie. Pri plánovanom e-maile sa kontroluje adresa kontaktu, jej zmena, odpovede importované od vytvorenia úlohy a zákaz kontaktovania. Pri doručení odpovede a odosielaní v rovnakom okamihu nemožno odvolať už rozbehnuté odoslanie. Návrhy na karte Pošta sú jednoduché lokálne pravidlá podľa textu odpovede. Pri štarte sa skontrolujú aj staršie uložené odpovede. Známa adresa s presným pokynom v čistom texte ako „Odhláste ma“, „unsubscribe“, „STOP“, „Nemám záujem“ alebo „Nekontaktujte nás“ dostane trvalý zákaz aj bez hlavičky odpovede. Evidencia obsahuje odkaz na správu a pôvod inbox. Pravidlá ignorujú veľkosť písmen, koncovú bodku a výkričník, citácie od riadka s > a podpis po samostatnom --. Odosielateľ sa porovnáva podľa From, pôvod správy sa kryptograficky neoveruje. Iné formulácie, HTML bez čistého textu a správy nad 2 MiB skontrolujte ručne. Aj nejednoznačná importovaná odpoveď zastaví sekvenciu.
 
 ### Ochrana kampaní
 

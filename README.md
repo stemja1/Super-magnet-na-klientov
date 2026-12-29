@@ -225,8 +225,12 @@ curl -X POST http://localhost:8000/api/transcription/insights \
 
 ## E-mailové preferencie
 
-[Odhlásenia, odmietnutia a evidencia právneho základu](docs/komunikacia.md) sú na karte Deliverability.
+[Odhlásenia, odmietnutia a evidencia právneho základu](docs/komunikacia.md) sú na karte Pošta.
 
 ## Kampane a automatizácia
 
 Pozrite [poštové schránky](docs/komunikacia.md) a [lokálny plánovač](docs/planovac.md). Worker má odosielanie predvolene vypnuté.
+
+## Sprint 9 – prvá časť rozhrania
+
+Po prihlásení otvorte Prehľad. Ukazuje všetky kontakty, podiel hodnotených kontaktov a päť najnovších záznamov. Priemer zahŕňa nulové skóre a vynecháva chýbajúce hodnotenia. Tlačidlo Tmavý režim alebo Svetlý režim uloží voľbu v tomto prehliadači.
