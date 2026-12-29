@@ -1,5 +1,11 @@
 # Zmeny
 
+## 1.0.0 · kandidát na vydanie
+
+- Jednotná verzia rozhraní a balíka, aktualizované závislosti a test prechodu z 0.10.0.
+- Export CSV s obmedzenou pamäťou uvoľní databázu pred prenosom.
+- [Overenie a obmedzenia](docs/release-1.0.0.md).
+
 ## Nevydané
 
 - Windows x64 môže použiť hotový Vulkan balík. Benchmark kontroluje skutočný počet vrstiev a meria prvý token aj pamäť.

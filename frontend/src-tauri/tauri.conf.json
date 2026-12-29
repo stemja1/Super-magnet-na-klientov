@@ -6,7 +6,7 @@
   },
   "package": {
     "productName": "Super magnet na klientov",
-    "version": "0.10.0"
+    "version": "1.0.0"
   },
   "tauri": {
     "allowlist": {

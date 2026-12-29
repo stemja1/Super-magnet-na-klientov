@@ -1,9 +1,9 @@
 # Windows acceptance test. Only run with a locally built, reviewed NSIS installer.
-param([Parameter(Mandatory)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$Sha256)
+param([Parameter(Mandatory)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$Sha256, [string]$Venv = ".venv-vulkan")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $build = Join-Path $root 'frontend\src-tauri\target\release'
-$installer = Join-Path $build 'bundle\nsis\Super magnet na klientov_0.10.0_x64-setup.exe'
+$installer = Join-Path $build 'bundle\nsis\Super magnet na klientov_1.0.0_x64-setup.exe'
 $dir = Join-Path $root ('.cache\smoke-' + [guid]::NewGuid().ToString())
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Super magnet na klientov'
 $history = 'HKCU:\Software\supermagnet\Super magnet na klientov'
@@ -37,7 +37,7 @@ try {
         }
     }
     if (!(Test-Path -LiteralPath (Join-Path $dir 'Super magnet na klientov.exe'))) { throw 'Missing application' }
-    & (Join-Path $root '.venv-vulkan\Scripts\python.exe') (Join-Path $PSScriptRoot 'test_sidecar.py') (Join-Path $dir 'server\server.exe')
+    & (Join-Path $root ($Venv + '\Scripts\python.exe')) (Join-Path $PSScriptRoot 'test_sidecar.py') (Join-Path $dir 'server\server.exe')
     if ($LASTEXITCODE -ne 0) { throw 'Packaged backend test failed' }
 } finally {
     Assert-TestInstallation

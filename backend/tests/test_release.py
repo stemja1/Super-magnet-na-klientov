@@ -1,0 +1,62 @@
+import asyncio
+import csv
+import io
+import json
+from pathlib import Path
+import tomllib
+
+from app.api.export import export_leads_csv
+from app.db.session import SessionLocal
+from app.models.lead import Lead
+from desktop_server import VERSION
+
+
+def test_release_versions(client):
+    root = Path(__file__).resolve().parents[2] / "frontend"
+    assert VERSION == "1.0.0" == client.get("/health").json()["version"]
+    assert client.get("/openapi.json").json()["info"]["version"] == VERSION
+    for name in ("package.json", "package-lock.json"):
+        assert json.loads((root/name).read_bytes())["version"] == VERSION
+    assert json.loads((root/"src-tauri/tauri.conf.json").read_bytes())["package"]["version"] == VERSION
+    assert tomllib.loads((root/"src-tauri/Cargo.toml").read_text())["package"]["version"] == VERSION
+
+
+def test_csv_batches():
+    async def consume(response):
+        return [chunk async for chunk in response.body_iterator]
+
+    with SessionLocal() as db:
+        data = [dict(company_name=f'=Firma "{i}", Žilina\nSlovensko') for i in range(1201)]
+        db.bulk_insert_mappings(Lead, data)
+        db.flush()
+        chunks = asyncio.run(consume(export_leads_csv(db)))
+        assert len(chunks) >= 3
+        assert all(0 < len(c) <= 16384 for c in chunks)
+        rows = list(csv.reader(io.StringIO("".join(chunks))))
+        assert rows[0][1] == "company_name"
+        assert [r[1] for r in rows[-len(data):]] == ["'" + r["company_name"] for r in data]
+        db.rollback()
+
+
+def test_paused_export_does_not_block_commit(tmp_path):
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import Session
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'export.db'}", connect_args={"timeout": 0.3})
+    Lead.__table__.create(engine)
+
+    async def pause(response):
+        first = await anext(response.body_iterator)
+        assert first
+        with engine.begin() as writer:
+            writer.execute(text("UPDATE leads SET sector='IT' WHERE id=1"))
+        tail = [part async for part in response.body_iterator]
+        assert tail and ",IT," not in "".join(tail)
+
+    try:
+        with Session(engine) as db:
+            db.bulk_insert_mappings(Lead, [{"company_name": "Test"} for _ in range(1500)])
+            db.commit()
+            asyncio.run(pause(export_leads_csv(db)))
+    finally:
+        engine.dispose()

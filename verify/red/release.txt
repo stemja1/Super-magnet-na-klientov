@@ -1,0 +1,3 @@
+FAIL FAILED backend\tests\test_release.py::test_release_versions - AssertionError:...
+FAIL FAILED backend\tests\test_release.py::test_csv_batches - assert 1 >= 3
+FAIL FAILED backend\tests\test_release.py::test_paused_export_does_not_block_commit

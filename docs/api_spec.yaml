@@ -3,7 +3,7 @@ info:
   title: Super magnet na klientov — Backend API
   description: Lokálny, open-source Apollo.io klon optimalizovaný pre slovenský B2B trh (ORSR, FinStat,
     Živnostenský register). Všetka LLM inference prebieha lokálne.
-  version: 0.6.1
+  version: 1.0.0
   license:
     name: MIT
 paths:
@@ -1460,6 +1460,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: true
               title: Body
       responses:
         '200':
@@ -1556,6 +1557,7 @@ components:
         file:
           type: string
           format: binary
+          contentMediaType: application/octet-stream
           title: File
       type: object
       required:
@@ -1566,6 +1568,7 @@ components:
         file:
           type: string
           format: binary
+          contentMediaType: application/octet-stream
           title: File
       type: object
       required:
@@ -1576,6 +1579,7 @@ components:
         file:
           type: string
           format: binary
+          contentMediaType: application/octet-stream
           title: File
       type: object
       required:
@@ -1624,6 +1628,7 @@ components:
           minLength: 1
           title: Text
         metadata:
+          additionalProperties: true
           type: object
           title: Metadata
           default: {}
@@ -2232,6 +2237,11 @@ components:
         type:
           type: string
           title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
       type: object
       required:
       - loc
@@ -2244,6 +2254,7 @@ components:
           type: string
           title: Name
         definition:
+          additionalProperties: true
           type: object
           title: Definition
           default:

@@ -59,7 +59,7 @@ def test_only_local_models(tmp_path):
             model_path(tmp_path, profile)
 
 
-@pytest.mark.parametrize("tag,expected", [("v0.9.9","Novšia"), ("0.10.1","Dostupná"), (None,"Vydanie")])
+@pytest.mark.parametrize("tag,expected", [("v0.9.9","Novšia"), ("1.0.1","Dostupná"), (None,"Vydanie")])
 def test_version(tag, expected):
     def fetch(url, timeout):
         return httpx.Response(200 if tag else 404, json={"tag_name": tag}, request=httpx.Request("GET", url))

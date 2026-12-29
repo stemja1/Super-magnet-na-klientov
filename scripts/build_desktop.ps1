@@ -1,7 +1,8 @@
+param([string]$Venv = ".venv-vulkan")
 # Run from a checkout with the prebuilt Windows Vulkan environment and npm ci.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$python = Join-Path $root '.venv-vulkan\Scripts\python.exe'
+$python = Join-Path $root ($Venv + '\Scripts\python.exe')
 function Invoke-BuildStep {
     param([string]$Tool, [string[]]$Arguments)
     & $Tool @Arguments

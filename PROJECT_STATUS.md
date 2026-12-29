@@ -1,5 +1,7 @@
 # Stav projektu a audit
 
+Aktuálny stav má prednosť pred historickými záznamami nižšie. [Kandidát 1.0.0](docs/release-1.0.0.md) prešiel lokálnym testom inštalácie a migrácie servera. Zostáva podpis, čistý používateľský Windows a živé integrácie.
+
 Hodnotenie vychádza z kontroly zdrojov backendu, webu, inštalácie, modelových skriptov a dokumentácie, testov API a lokálneho prehliadača. Stav platí pre lokálnu tímovú inštaláciu. Nejde o certifikáciu bezpečnosti ani pripravenosti na verejnú prevádzku.
 
 | Funkcia | Stav | Dôkaz alebo hranica |

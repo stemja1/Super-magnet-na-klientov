@@ -1,5 +1,7 @@
 # Plán projektu
 
+[Sprint 11 a zostávajúce podmienky vydania](docs/release-1.0.0.md)
+
 | Sprint | Cieľ | Kritérium prijatia |
 |---|---|---|
 | 4 | Stabilita | Testy prístupov, obnova dát, diagnostika a CI. Pred verejným nasadením treba obmedziť pokusy o prihlásenie a oddeliť tímy. |

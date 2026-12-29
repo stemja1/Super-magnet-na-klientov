@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from app.private import write_private
 from desktop_check import inspect_machine
 
-VERSION = "0.10.0"
+VERSION = "1.0.0"
 RELEASES = "https://api.github.com/repos/stemja1/Super-magnet-na-klientov/releases/latest"
 
 

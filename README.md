@@ -1,5 +1,7 @@
 # Super magnet na klientov
 
+[Príručka k verzii 1.0.0 a výsledky overenia](docs/release-1.0.0.md) · [Inštalácia pre Windows](docs/desktop.md)
+
 Lokálne CRM pre slovenské B2B tímy. FastAPI a SQLite ukladajú údaje na počítači používateľa. React poskytuje webové rozhranie. AI beží lokálne. ORSR odosiela IČO na verejný register, DNS kontrola používa doménu a pripojené služby Google môžu preniesť obsah mimo počítača.
 
 [Stav funkcií](PROJECT_STATUS.md) · [Plán](ROADMAP.md) · [Zmeny](CHANGELOG.md) · [Licencia MIT](LICENSE)

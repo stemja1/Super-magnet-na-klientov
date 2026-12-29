@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import csv
-import io
+import tempfile
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends
@@ -33,14 +33,21 @@ def _csv_value(value):
 
 @router.get("/leads.csv")
 def export_leads_csv(db: Session = Depends(get_db)):
-    leads = db.query(Lead).order_by(Lead.id).all()
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(_FIELDS)
-    for l in leads:
-        w.writerow([_csv_value(getattr(l, f)) for f in _FIELDS])
+    def chunks():
+        rows = db.query(*(getattr(Lead, field) for field in _FIELDS)).order_by(Lead.id)
+        # Finish the SELECT before yielding so slow clients cannot hold a SQLite read lock.
+        with tempfile.SpooledTemporaryFile(max_size=512 * 1024, mode="w+t",
+                                           encoding="utf-8", newline="") as buf:
+            writer = csv.writer(buf)
+            writer.writerow(_FIELDS)
+            for row in rows.yield_per(500):
+                writer.writerow([_csv_value(value) for value in row])
+            buf.seek(0)
+            while chunk := buf.read(16384):
+                yield chunk
+
     return StreamingResponse(
-        iter([buf.getvalue()]),
+        chunks(),
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=leads.csv"},
     )
