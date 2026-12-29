@@ -70,5 +70,44 @@ jobs:
       - name: Test installation and database recovery
         shell: pwsh
         run: |
-          $file = Get-Item frontend/src-tauri/target/release/bundle/nsis/*-setup.exe
+          $version = (Get-Content frontend/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $file = Get-Item "frontend/src-tauri/target/release/bundle/nsis/*_${version}_x64-setup.exe"
           ./scripts/test_installer.ps1 -Sha256 (Get-FileHash $file.FullName).Hash
+      - name: Prepare isolated acceptance test
+        id: package
+        shell: pwsh
+        run: |
+          $version = (Get-Content frontend/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $file = Get-Item "frontend/src-tauri/target/release/bundle/nsis/*_${version}_x64-setup.exe"
+          $hash = (Get-FileHash $file.FullName).Hash
+          ./scripts/sign_release.ps1 -Check -Sha256 $hash
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          New-Item -ItemType Directory acceptance
+          Copy-Item -LiteralPath $file.FullName -Destination acceptance/setup.exe
+          Copy-Item scripts/test_clean_windows.ps1 acceptance/
+      - uses: actions/upload-artifact@v4
+        id: acceptance
+        with:
+          name: windows-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: acceptance/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+    outputs:
+      sha256: ${{ steps.package.outputs.sha256 }}
+      artifact: ${{ steps.acceptance.outputs.artifact-id }}
+
+  windows-fresh:
+    needs: windows
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.windows.outputs.artifact }}
+          merge-multiple: true
+      - name: Test setup and two launches without checkout or toolchain on PATH
+        shell: pwsh
+        env:
+          EXPECTED_HASH: ${{ needs.windows.outputs.sha256 }}
+        run: ./test_clean_windows.ps1 -Installer ./setup.exe -Sha256 $env:EXPECTED_HASH

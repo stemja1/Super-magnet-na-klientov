@@ -76,3 +76,32 @@ python scripts/benchmark_slovak.py C:\test\hovory --model C:\modely\ggml-small.b
 ```
 
 Pre desktop nastavte WHISPER_MODEL a WHISPER_CLI na absolútne cesty spolu s WHISPER_LANGUAGE pred spustením aplikácie. Bez voľby jazyka zostáva auto. Modely ani whisper-cli nie sú súčasťou inštalátora.
+
+## Oddelená inštalácia Windows
+
+Úloha windows zostaví EXE, overí SHA-256 a SignTool. Na jeden deň uloží nepodpísaný inštalátor a testovací skript ako testovací artefakt Actions. Úloha windows-fresh preberá konkrétny artefakt a očakávaný súčet nezávisle z výstupu prvej úlohy. Beží na novej virtuálnej inštancii Windows Server 2025 bez checkoutu a bez prípravy Pythonu, Node.js či Rustu. Obraz GitHubu obsahuje vývojárske nástroje. Pri spustení aplikácie test obmedzí PATH na systémové adresáre. Ide o samostatný test nasadenia, nie dôkaz správania na čistom Windows 11.
+
+Na jednorazovom Windows 11 s WebView2 a bez existujúcej inštalácie stačí preniesť EXE a scripts/test_clean_windows.ps1. Použite súčet konkrétneho balíka získaný dôveryhodným kanálom.
+
+```powershell
+./test_clean_windows.ps1 -Installer ./setup.exe -Sha256 $hash
+```
+
+Test vykoná tichú inštaláciu pre aktuálneho používateľa. V dočasnom profile vytvorí účet a kontakt cez lokálne API nainštalovaného servera. Po reštarte sa prihlási a overí totožnosť kontaktu. Dvakrát kontroluje proces WebView2 a databázu, potom odinštaluje skúšobnú kópiu. Profil s fiktívnymi dátami zostáva v TEMP až do vyčistenia prostredia. Samotný test procesov nehodnotí vykreslenie obrazovky. Lokálne na Windows 11 Pro s vývojárskymi nástrojmi test prešiel.
+
+## Podpis vydavateľa
+
+Z koreňa projektu použite PowerShell a SignTool z Windows SDK. Do premennej $hash vložte vopred overený SHA-256 nepodpísaného NSIS balíka. Kontrola nič nepodpisuje a môže úspešne skončiť aj s nulovým počtom certifikátov.
+
+```powershell
+./scripts/sign_release.ps1 -Check -Sha256 $hash
+./scripts/sign_release.ps1 -Sha256 $hash -Thumbprint $thumbprint -TimestampUrl $tsa
+```
+
+Druhý príkaz vyžaduje odtlačok dôveryhodného certifikátu na podpis kódu s dostupným súkromným kľúčom v CurrentUser/My a HTTPS adresu časovej autority vydavateľa. Nikdy nevkladajte kľúč ani heslo do Git. Skript podpisuje iba kópiu inštalátora pomocou SHA-256, žiada časovú pečiatku, overuje podpis, odtlačok a pečiatku a až potom sprístupní .cache/signed-1.0.0 s novým súčtom. Existujúci výstup neprepíše. Vnútorné EXE tým nezískajú vlastný podpis. Pri zlyhaní nepoužívajte pracovný priečinok sign-*. Pred distribúciou zopakujte akceptáciu s podpísaným EXE a jeho novým súčtom.
+
+Lokálne prešla kontrola vstupu a SignTool. Nesprávny súčet aj neexistujúci certifikát boli odmietnuté. V úložisku chýba podpisový certifikát. Podpis, časová pečiatka a pozitívne overenie podpisu preto neprebehli.
+
+## Integračná skúška
+
+Zabalený server v izolovanom profile pre IČO 31333532 úspešne obnovil údaje z RPO, RÚZ aj ORSR (HTTP 200). Tri priame konektory vrátili ESET, spol. s r.o. Pri iných IČO sa vyskytli aj HTTP 503, timeout a viaceré výsledky. Nejednoznačné údaje sa nemajú automaticky vyberať. Testy lokálneho prepisu, MiniLM a FAISS prešli samostatne. Gmail, Sheets a Docs hlásili sandbox. Živé overenie pošty a Google vyžaduje nakonfigurované účty. Test neodoslal žiadne e-maily.
