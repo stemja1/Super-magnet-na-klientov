@@ -1,0 +1,2 @@
+FAIL FAILED backend\tests\test_desktop_server.py::test_upgrade_before_registration
+FAIL FAILED backend\tests\test_desktop_server.py::test_failed_cleanup_cannot_replay

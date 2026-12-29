@@ -250,3 +250,7 @@ py -3.12 -X utf8 backend/desktop_check.py
 Voľba --json pripraví výstup pre budúceho sprievodcu. Kontrola používa lokálne CIM a systémový vulkaninfo.exe. Pre jediný adaptér AMD Radeon RX 7700 XT zistený cez Vulkan a aspoň 15 000 MiB viditeľnej RAM navrhne úplný presun vrstiev. Pri inom výsledku navrhne CPU. Nastavenia nemení. Pri oboch režimoch navrhne kontext 4096 a najviac šesť fyzických jadier.
 
 Z adresára models/gguf zobrazí názvy, veľkosti a výsledok kontroly prvých štyroch bajtov. Neoveruje celý obsah ani voľnú VRAM. Pred spustením väčšieho modelu skontrolujte dostupnú pamäť a použite [benchmark](docs/radeon.md). Výstup môže obsahovať vlastné názvy súborov. Zostáva lokálny.
+
+## Desktop 0.10.0 pre Windows
+
+[Návod pre Windows a zostavenie inštalátora](docs/desktop.md). Desktop používa oddelené úložisko a vlastný lokálny server. Modely nie sú súčasťou balíka.

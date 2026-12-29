@@ -63,3 +63,7 @@ Trvalé obchodné fázy, ochrana pred zastaraným zápisom, report s CSV, vetven
 ## Sprint 10 – úvodná diagnostika
 
 Pridaná lokálna detekcia hardvéru a inventár GGUF pre budúceho sprievodcu. Bez zápisu do nastavení.
+
+## Desktop 0.10.0 pre Windows
+
+Aplikácia Tauri pre Windows s automatickým spustením súkromného servera, sprievodcom, výberom modelu a voliteľnou kontrolou vydaní. Záloha a obnova SQLite vrátane ochrany pred opakovaním prerušenej obnovy.

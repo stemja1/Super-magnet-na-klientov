@@ -1,0 +1,26 @@
+# Desktop pre Windows x64 · 0.10.0
+
+## Prvé spustenie
+
+Lokálny inštalátor NSIS je v priečinku frontend/src-tauri/target/release/bundle/nsis. Vyžaduje WebView2 a inštaluje sa pre aktuálneho používateľa. Nie je podpísaný certifikátom vydavateľa. Pred distribúciou overte pôvod balíka. Repozitár obsahuje zdroje, bez inštalátora, modelov, profilov a kľúčov.
+
+Aplikácia Tauri spúšťa vlastný zabalený backend s náhodným portom na 127.0.0.1. Každé spustenie má samostatnú adresu a podpisový kľúč relácie. Po zatvorení okna sa server ukončí. Lokálnu webovú databázu desktop automaticky nepreberá. Pri prvom štarte vytvorte účet správcu. Po každom spustení sa prihláste. Sprievodca sa prvý raz zobrazí po prihlásení, neskôr ho otvoríte na karte Počítač. Dve súbežné inštancie nesmú používať rovnaký profil.
+
+Údaje sú v %LOCALAPPDATA%\\SuperMagnet. Databáza app.db a zálohy obsahujú citlivé informácie. Zabezpečte svoj účet Windows a úložisko. Modely vložte do podpriečinka models, obnovte zoznam, zvoľte súbor GGUF a počet vlákien. Pri vypnutom Vulkane sa využije CPU. Uloženie sa prejaví po reštarte. Ak načítanie modelu spôsobí pád, pri ďalšom štarte sa model vynechá. Skontrolujte diagnostiku v Prehľade. Bez modelu pracuje asistent v simulácii. Hlavička GGUF nepotvrdzuje bezpečnosť ani úplnosť súboru.
+
+## Obnova a aktualizácie
+
+Správca môže vytvoriť samostatnú kópiu SQLite v backups. Vyberte zálohu podľa času UTC, potvrďte obnovu a reštartujte aplikáciu. Pred reštartom ju možno zrušiť. Záloha musí prejsť kontrolou SQLite, obsahovať správcu a od výberu sa nesmie zmeniť. Pri obnove sa vytvorí aj kópia stavu pred obnovou. Prerušená požiadavka sa automaticky neopakuje. Skontrolujte stav a podľa potreby ju zadajte znova. Záloha vracia aj používateľské účty a heslá platné v danom okamihu. Neobnovuje externé služby, modely, vektorový index ani súbory mimo SQLite.
+
+Pred aktualizáciou zálohujte databázu a zatvorte aplikáciu. Voliteľná kontrola vydaní po prihlásení alebo na vyžiadanie kontaktuje verejný GitHub API projektu bez kontaktov, tokenov a obsahu databázy. Pri nedostupnom alebo súkromnom vydaní sa verzia nedá overiť. Použite iba dôveryhodný inštalátor. Automatická inštalácia a podpisovanie balíkov nie sú zapnuté. Pred zmenou zaznamenanej verzie schémy server vytvorí ďalšiu kópiu SQLite. Plánovač odosielania sa nespúšťa spolu s desktopom.
+
+## Zostavenie z koreňa projektu
+
+Vyžaduje sa Python 3.12 x64 s prostredím .venv-vulkan podľa [návodu](radeon.md), Node.js, npm, Rust MSVC so stabilným toolchainom, Visual Studio Build Tools a WebView2. Na zostavenie je potrebné sieťové pripojenie. Používa sa hotová väzba llama.cpp, bez inštalácie Vulkan SDK.
+
+~~~powershell
+npm.cmd ci --prefix frontend
+.\\scripts\\build_desktop.ps1
+~~~
+
+Skript vytvorí ikonu, lokálne zabalí Python cez PyInstaller, otestuje zabalený server s dočasnou databázou, zostaví React a Rust a vytvorí NSIS EXE. Adresáre frontend/src-tauri/server a .cache/pybuild sú generované výstupy a pri zostavení sa prepisujú. Nevkladajte do nich dáta. Testy backendu spustíte z backend cez python -m pytest. Linuxové CI nenahrádza test inštalátora vo Windows.

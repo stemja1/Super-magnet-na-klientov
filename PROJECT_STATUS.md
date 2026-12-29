@@ -17,7 +17,7 @@ Hodnotenie vychádza z kontroly zdrojov backendu, webu, inštalácie, modelovýc
 | Prepis | Simulovaný | Test s náhradou CLI overuje výstup a čistenie súborov. Skutočné audio a Whisper neoverené. Limit 50 MiB. |
 | Diagnostika | Funkčné | Autorizované API a obnovenie v Chromium. Ukazuje možnosti procesu, neskúša odosielanie ani dostupnosť externých účtov. |
 | Nasadenie | Čiastočne overené | Testy, lint, zostavenie webu a konfigurácia Compose. PostgreSQL, Redis ako front úloh, celý inštalátor a macOS neotestované. |
-| Tauri a plánovač | Nedokončené | Chýba Rust projekt a automatický štart workera. |
+| Tauri a plánovač | Nedokončené | Automatický štart workera nie je zapnutý. |
 
 ## Sprint 5B · porovnanie Qwen3
 
@@ -83,4 +83,8 @@ GET /api/leads/overview vyžaduje prihlásenie a počíta kontakty nezávisle od
 
 ## Sprint 10 – úvodná diagnostika
 
-Lokálny nástroj backend/desktop_check.py overený na Windows 11 Pro s Ryzen 5 5600, RX 7700 XT a Qwen3 8B Q4_K_M. Overený text aj JSON. Profily bez Vulkanu sú pokryté simulovanými testami. Tauri má konfiguráciu, chýba Rust aplikácia a inštalátor.
+Lokálny nástroj backend/desktop_check.py overený na Windows 11 Pro s Ryzen 5 5600, RX 7700 XT a Qwen3 8B Q4_K_M. Overený text aj JSON. Profily bez Vulkanu sú pokryté simulovanými testami.
+
+## Desktop 0.10.0 pre Windows
+
+Tauri a NSIS x64 sa zostavili lokálne. Overená registrácia v okne WebView2, načítanie hardvéru, uloženie profilu, záloha, obnova, reštart a lokálna odpoveď Qwen3 8B v zabalenom serveri. Prešlo 136 testov Pythonu a test adresy v Ruste. Vydania sa kontrolujú voliteľne, prechod na novú verziu je manuálny. Balík nemá podpis vydavateľa. Pozrite [návod](docs/desktop.md).

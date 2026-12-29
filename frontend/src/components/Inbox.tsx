@@ -1,7 +1,8 @@
+import { baseUrl } from "../services/base";
 import { useState } from "react";
 
 type Reply = {suggestion:string; key:string; sender:string; subject:string; body:string; source:string; imported_at:string};
-const base = (import.meta.env.VITE_API_BASE ?? "http://localhost:8000") + "/api/email/";
+const base = (baseUrl) + "/api/email/";
 
 export default function Inbox({token}:{token:string}) {
   const [rows,setRows] = useState<Reply[]>([]);

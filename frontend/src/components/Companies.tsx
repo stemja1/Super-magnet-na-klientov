@@ -1,3 +1,4 @@
+import { baseUrl } from "../services/base";
 import { useEffect, useState } from "react";
 
 type Company = {
@@ -17,7 +18,7 @@ const labels: Record<string, string> = {
 };
 const input = "border rounded-lg px-3 py-2 min-w-0 bg-white";
 const button = "rounded-lg px-4 py-2 bg-slate-900 text-white hover:bg-slate-700";
-const base = (import.meta.env.VITE_API_BASE ?? "http://localhost:8000") + "/api/companies";
+const base = (baseUrl) + "/api/companies";
 
 export default function Companies({ token }: { token: string }) {
   const [rows, setRows] = useState<Company[]>([]);

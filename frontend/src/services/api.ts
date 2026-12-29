@@ -1,8 +1,9 @@
+import { baseUrl } from "../services/base";
 // Frontend API client for the Super magnet na klientov backend.
 // In dev (Vite) it calls the FastAPI server directly; in the Tauri build the
 // same relative/localhost URL is proxied by the WebView.
 
-const API_BASE: string = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
+const API_BASE: string = baseUrl;
 
 export interface LLMRequest {
   prompt: string;

@@ -1,3 +1,4 @@
+import { baseUrl } from "../services/base";
 import { contactId } from "../services/contact";
 import { useEffect, useState } from "react";
 import {
@@ -8,7 +9,7 @@ import {
 } from "../services/api";
 
 type Job = {key:string; workflow_id:number; lead_id:number; due:string; state:string; next?:string};
-const jobsUrl = (import.meta.env.VITE_API_BASE ?? "http://localhost:8000") + "/api/schedules";
+const jobsUrl = (baseUrl) + "/api/schedules";
 const states:Record<string,string> = {queued:"Čaká", cancelled:"Zrušené", done:"Hotovo", sending:"Overte odoslanie",
   blocked:"Zablokované", failed:"Chyba", uncertain:"Neisté odoslanie", replied:"Odpoveď", recipient_changed:"Zmenený príjemca", missing_lead:"Kontakt chýba"};
 

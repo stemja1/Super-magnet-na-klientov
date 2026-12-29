@@ -57,3 +57,7 @@ ts	id	event	commit	hash	note	result
 2026-12-29T07:51:20Z	overview	sync	3330c3e	33241d34403da967	Overené po pridaní fáz obchodu	holds
 2026-12-29T07:59:59Z	desktop	add	5df184b	1792822294ae7a15	Unverified adapters use CPU and local inventory excludes file contents and paths	unchecked
 2026-12-29T08:00:00Z	desktop	run	5df184b	1792822294ae7a15	exit 0, 3.1 s	holds
+2026-12-29T08:48:52Z	recovery	add	c22d772	a1daf6a657f8641a	Restoration rejects changed snapshots and preserves the previous database	unchecked
+2026-12-29T08:48:53Z	recovery	run	c22d772	a1daf6a657f8641a	exit 0, 4.8 s	holds
+2026-12-29T08:51:41Z	recovery	run	c22d772	75c85fc5a4aefe2b	exit 0, 3.9 s	holds
+2026-12-29T08:51:46Z	recovery	sync	c22d772	75c85fc5a4aefe2b	Kontrola prerušenia obnovy a aktualizácie pred registráciou	holds

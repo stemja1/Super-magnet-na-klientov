@@ -1,3 +1,5 @@
+import { desktop } from "./services/base";
+import Desktop, { UpdateNotice } from "./components/Desktop";
 import Pipeline from "./pages/Pipeline";
 import { useState } from "react";
 import PromptPage from "./pages/PromptPage";
@@ -16,7 +18,7 @@ type View =
   | "workflows"
   | "deliverability"
   | "transcription"
-  | "prompt" | "pipeline" | "reports";
+  | "prompt" | "pipeline" | "reports" | "desktop";
 
 const NAV: View[] = [
   "dashboard",
@@ -28,8 +30,10 @@ const NAV: View[] = [
   "prompt", "pipeline", "reports",
 ];
 
+if (desktop) NAV.push("desktop");
+
 const labels: Record<View, string> = {
-  pipeline: "Kanban", reports: "Reporty", dashboard: "Prehľad", leads: "Kontakty", sequences: "Kampane",
+  desktop: "Počítač", pipeline: "Kanban", reports: "Reporty", dashboard: "Prehľad", leads: "Kontakty", sequences: "Kampane",
   workflows: "Postupy", deliverability: "Pošta", transcription: "Prepisy", prompt: "AI asistent",
 };
 
@@ -39,11 +43,15 @@ export default function App() {
     localStorage.setItem("smk_theme", dark ? "light" : "dark");
     setDark(!dark);
   }
-  const [token, setToken] = useState<string>(localStorage.getItem("smk_token") || "");
+  const [token, setToken] = useState<string>(desktop ? "" : localStorage.getItem("smk_token") || "");
   const [view, setView] = useState<View>("dashboard");
 
   function handleAuth(t: string) {
     localStorage.setItem("smk_token", t);
+    if (desktop && !localStorage.getItem("desktop_seen")) {
+      setView("desktop");
+      localStorage.setItem("desktop_seen","1");
+    }
     setToken(t);
   }
   function logout() {
@@ -90,7 +98,9 @@ export default function App() {
           </button>
         </div>
       </header>
+      {desktop && <UpdateNotice token={token} />}
       <main>
+        {desktop && view === "desktop" && <Desktop token={token} />}
         {(view === "pipeline" || view === "reports") && <Pipeline key={view} token={token} report={view === "reports"} />}
         {view === "dashboard" && <DashboardPage token={token} openContacts={() => setView("leads")} />}
         {view === "leads" && <LeadsPage token={token} />}

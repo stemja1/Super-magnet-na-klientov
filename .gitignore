@@ -51,3 +51,6 @@ infrastructure/dev.env
 
 .venv-vulkan/
 vulkan-report.json
+
+frontend/src-tauri/server/
+frontend/src-tauri/icons/app.ico

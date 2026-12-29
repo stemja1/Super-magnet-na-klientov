@@ -1,3 +1,4 @@
+import { baseUrl } from "../services/base";
 import { useEffect, useState } from "react";
 
 const phases = {
@@ -10,7 +11,7 @@ type Card = {
 };
 const keys = Object.keys(phases) as Phase[];
 const colors = ["#64748b", "#0284c7", "#d97706", "#059669", "#e05268"];
-const url = (import.meta.env.VITE_API_BASE ?? "http://localhost:8000") + "/api/leads/pipeline";
+const url = (baseUrl) + "/api/leads/pipeline";
 
 export default function Pipeline({token, report}: {token: string; report: boolean}) {
   const [rows, setRows] = useState<Card[]>([]);

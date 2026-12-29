@@ -1,3 +1,4 @@
+import { baseUrl } from "../services/base";
 import { useState } from "react";
 
 type Action = "unsubscribe" | "refusal" | "basis";
@@ -24,7 +25,7 @@ export default function MailPreferences({ token }: { token: string }) {
     setEvents([]);
     setMessage("");
     try {
-      const base = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
+      const base = baseUrl;
       const r = await fetch(base + "/api/email/preferences" + (lookup ? "/lookup" : ""), {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
