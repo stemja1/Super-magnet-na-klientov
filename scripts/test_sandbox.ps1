@@ -1,0 +1,73 @@
+# Host launcher for Windows Sandbox. Only the disposable output folder is writable.
+param(
+    [Parameter(Mandatory)][string]$Installer,
+    [Parameter(Mandatory)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$Sha256,
+    [switch]$PrepareOnly,
+    [switch]$Networking
+)
+$ErrorActionPreference = 'Stop'
+if ((Get-FileHash -LiteralPath $Installer).Hash -ne $Sha256) { throw 'Unexpected installer hash' }
+$launcher = Join-Path $env:SystemRoot 'System32\WindowsSandbox.exe'
+if (!$PrepareOnly) {
+    $cpu = Get-CimInstance Win32_Processor
+    $hostSystem = Get-CimInstance Win32_ComputerSystem
+    if (!$hostSystem.HypervisorPresent -and !$cpu.VirtualizationFirmwareEnabled) {
+        throw 'Virtualization disabled in firmware. Enable SVM in UEFI before using Windows Sandbox.'
+    }
+    if (!(Test-Path -LiteralPath $launcher)) { throw 'Enable Windows Sandbox, then restart Windows.' }
+}
+$root = Split-Path $PSScriptRoot -Parent
+$run = Join-Path $root ('.cache\sandbox-' + [guid]::NewGuid())
+$source = (New-Item -ItemType Directory -Path "$run\input" -Force).FullName
+$output = (New-Item -ItemType Directory -Path "$run\results").FullName
+Copy-Item -LiteralPath $Installer -Destination "$source\setup.exe"
+Copy-Item -LiteralPath "$PSScriptRoot\test_clean_windows.ps1" -Destination $source
+$guest = @"
+`$ErrorActionPreference = 'Stop'
+`$report = @{sha256='$Sha256'; build=0; os='unknown'; status='FAIL'}
+try {
+    `$os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+    `$report.build = `$os.BuildNumber
+    `$report.os = `$os.Caption
+    if (`$os.ProductType -ne 1 -or [int]`$os.BuildNumber -lt 22000) { throw 'Expected Windows 11 client' }
+    `$test = & C:\SMK\test_clean_windows.ps1 -Installer C:\SMK\setup.exe -Sha256 '$Sha256'
+    if (!(@(`$test) -match '^PASS standalone setup,')) { throw 'Missing acceptance result' }
+    `$report.status = 'PASS'
+} catch {
+    `$report.line = `$_.InvocationInfo.ScriptLineNumber
+    `$report.error = `$_.Exception.GetType().Name
+} finally {
+    `$report | ConvertTo-Json | Set-Content C:\SMKResult\pending.json -Encoding UTF8
+    Rename-Item -LiteralPath C:\SMKResult\pending.json -NewName result.json
+}
+"@
+$guest | Set-Content "$source\run.ps1" -Encoding UTF8
+$network = if ($Networking) { 'Enable' } else { 'Disable' }
+$config = Join-Path $run 'acceptance.wsb'
+@"
+<Configuration>
+  <Networking>$network</Networking>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <AudioInput>Disable</AudioInput>
+  <vGPU>Disable</vGPU>
+  <MappedFolders>
+    <MappedFolder><HostFolder>$([Security.SecurityElement]::Escape($source))</HostFolder><SandboxFolder>C:\SMK</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$([Security.SecurityElement]::Escape($output))</HostFolder><SandboxFolder>C:\SMKResult</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\SMK\run.ps1</Command></LogonCommand>
+</Configuration>
+"@ | Set-Content $config -Encoding UTF8
+if ($PrepareOnly) { Write-Output $config; return }
+Start-Process -FilePath $launcher -WindowStyle Hidden -ArgumentList ('"' + $config + '"')
+$result = Join-Path $output 'result.json'
+Write-Output "Waiting for $result"
+$limit = [DateTime]::UtcNow.AddMinutes(12)
+while (!(Test-Path -LiteralPath $result)) {
+    if ([DateTime]::UtcNow -gt $limit) { throw 'Sandbox timed out. No verified result.' }
+    Start-Sleep -Seconds 2
+}
+$report = Get-Content -LiteralPath $result -Raw | ConvertFrom-Json
+if ($report.sha256 -ne $Sha256 -or $report.status -ne 'PASS' -or [int]$report.build -lt 22000) {
+    throw "Sandbox acceptance failed. See $result"
+}
+Write-Output "PASS Windows Sandbox build $($report.build), SHA256 $Sha256"

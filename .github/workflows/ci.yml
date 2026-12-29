@@ -81,6 +81,7 @@ jobs:
           $file = Get-Item "frontend/src-tauri/target/release/bundle/nsis/*_${version}_x64-setup.exe"
           $hash = (Get-FileHash $file.FullName).Hash
           ./scripts/sign_release.ps1 -Check -Sha256 $hash
+          ./scripts/test_sandbox_config.ps1 -Installer $file.FullName -Sha256 $hash
           "sha256=$hash" >> $env:GITHUB_OUTPUT
           New-Item -ItemType Directory acceptance
           Copy-Item -LiteralPath $file.FullName -Destination acceptance/setup.exe

@@ -105,3 +105,7 @@ Lokálne prešla kontrola vstupu a SignTool. Nesprávny súčet aj neexistujúci
 ## Integračná skúška
 
 Zabalený server v izolovanom profile pre IČO 31333532 úspešne obnovil údaje z RPO, RÚZ aj ORSR (HTTP 200). Tri priame konektory vrátili ESET, spol. s r.o. Pri iných IČO sa vyskytli aj HTTP 503, timeout a viaceré výsledky. Nejednoznačné údaje sa nemajú automaticky vyberať. Testy lokálneho prepisu, MiniLM a FAISS prešli samostatne. Gmail, Sheets a Docs hlásili sandbox. Živé overenie pošty a Google vyžaduje nakonfigurované účty. Test neodoslal žiadne e-maily.
+
+## Kontrolný postup
+
+[Windows 11 Sandbox, podpis a živé integrácie](windows-acceptance.md). Spustenie hosťovského Windows 11 je zatiaľ blokované vypnutou virtualizáciou vo firmvéri.
