@@ -88,3 +88,7 @@ Lokálny nástroj backend/desktop_check.py overený na Windows 11 Pro s Ryzen 5 
 ## Desktop 0.10.0 pre Windows
 
 Tauri a NSIS x64 sa zostavili lokálne. Overená registrácia v okne WebView2, načítanie hardvéru, uloženie profilu, záloha, obnova, reštart a lokálna odpoveď Qwen3 8B v zabalenom serveri. Prešlo 136 testov Pythonu a test adresy v Ruste. Vydania sa kontrolujú voliteľne, prechod na novú verziu je manuálny. Balík nemá podpis vydavateľa. Pozrite [návod](docs/desktop.md).
+
+## Sprint 11 – prvý integračný test
+
+[Akceptačný test inštalátora](docs/desktop.md) overil lokálnu inštaláciu, súbory, obnovu a odinštalovanie. Produkčné vydanie 1.0.0 ešte nie je pripravené.

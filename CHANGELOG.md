@@ -67,3 +67,7 @@ Pridaná lokálna detekcia hardvéru a inventár GGUF pre budúceho sprievodcu. 
 ## Desktop 0.10.0 pre Windows
 
 Aplikácia Tauri pre Windows s automatickým spustením súkromného servera, sprievodcom, výberom modelu a voliteľnou kontrolou vydaní. Záloha a obnova SQLite vrátane ochrany pred opakovaním prerušenej obnovy.
+
+## Sprint 11 – prvý integračný test
+
+[Akceptačný test inštalátora](docs/desktop.md) overil lokálnu inštaláciu, súbory, obnovu a odinštalovanie. Produkčné vydanie 1.0.0 ešte nie je pripravené.

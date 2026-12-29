@@ -24,3 +24,11 @@ npm.cmd ci --prefix frontend
 ~~~
 
 Skript vytvorí ikonu, lokálne zabalí Python cez PyInstaller, otestuje zabalený server s dočasnou databázou, zostaví React a Rust a vytvorí NSIS EXE. Adresáre frontend/src-tauri/server a .cache/pybuild sú generované výstupy a pri zostavení sa prepisujú. Nevkladajte do nich dáta. Testy backendu spustíte z backend cez python -m pytest. Linuxové CI nenahrádza test inštalátora vo Windows.
+
+## Sprint 11 – akceptačný test inštalátora
+
+Na testovacom účte Windows bez predchádzajúcej inštalácie použite z koreňa projektu skript scripts/test_installer.ps1 s parametrom -Sha256 a dôveryhodným súčtom lokálne zostaveného EXE. Test vyžaduje zodpovedajúce zostavené súbory v target/release, WebView2 a prostredie .venv-vulkan. Spustí skutočný NSIS pre aktuálny účet bez odkazov. Pri existujúcej registrácii alebo histórii inštalácie sa zastaví. Nepoužívajte ho na testovanie neznámych balíkov. Kontrolný súčet nie je podpisom vydavateľa.
+
+Test porovná rozbalené súbory so zostavou okrem generovaného odinštalátora, vyhľadá známe názvy súkromných súborov a preverí spustenie servera, autentifikáciu, uloženie nastavení, zrušenie obnovy, opätovnú obnovu pri štarte a zachovanie predchádzajúceho stavu. Odinštaluje iba identifikovanú testovaciu kópiu a overí odstránenie registračného záznamu. Ak NSIS ponechá cestu k dočasnému priečinku, odstráni ju iba po overení obsahu a pôvodu.
+
+Lokálne prešiel negatívny test nesprávneho súčtu aj test balíka 0.10.0 x64 na Windows 11 Pro. Skúška na čistom obraze Windows bez vývojárskych nástrojov, podpisovanie, bezpečnostný audit a aktualizácia medzi dvoma publikovanými verziami ostávajú otvorené.
