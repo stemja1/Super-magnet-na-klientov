@@ -2,7 +2,7 @@
 
 ## 1. Windows 11 Sandbox
 
-Na lokálnom Windows 11 Pro 26300 hlásil Ryzen 5 5600 vypnutú virtualizáciu vo firmvéri a Windows mal vypnutú funkciu Sandbox. Hosťovský systém sa nespustil. Príprava balíka prešla cez PowerShell 7 aj Windows PowerShell 5.1. Samotný inštalačný test na hostiteľovi prešiel aj cez PowerShell 5.1. Windows Server v Actions a kontrola XML nenahrádzajú skúšku v hosťovskom Windows 11.
+Na lokálnom Windows 11 Pro je teraz virtualizácia vo firmvéri aj hypervízor aktívny. DISM zapol Windows Sandbox bez reštartu a vrátil kód 3010. Pred reštartom prešla kontrola konfigurácie, ale WindowsSandbox.exe ešte nebol dostupný. Test v hosťovskom Windows 11 zostáva otvorený. Na tomto počítači po uložení práce reštartujte Windows a pokračujte krokom 3. Na inom počítači začnite krokom 1.
 
 1. Uložte prácu. Na tomto AMD počítači zapnite v UEFI položku SVM Mode a po návrate do Windows skontrolujte virtualizáciu v Správcovi úloh v časti Výkon → Procesor.
 2. V správe voliteľných súčastí Windows povoľte Windows Sandbox alebo ako správca spustite nasledujúci príkaz. Po dokončení reštartujte počítač, ak to Windows vyžiada. Pozrite [inštaláciu podľa Microsoftu](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-install).
@@ -11,11 +11,11 @@ Na lokálnom Windows 11 Pro 26300 hlásil Ryzen 5 5600 vypnutú virtualizáciu v
 Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All -NoRestart
 ~~~
 
-3. V koreňovom priečinku projektu spustite test pod bežným kontom. Nasledujúci súčet platí iba pre lokálny desktopový OAuth nepodpísaný balík. Po novom zostavení alebo podpise použite nezávisle overený súčet konkrétneho EXE.
+3. V koreňovom priečinku projektu spustite test pod bežným kontom. Zadajte nezávisle overený súčet konkrétneho EXE. Po každom zostavení alebo podpise sa súčet môže zmeniť.
 
 ~~~powershell
 $exe = 'frontend/src-tauri/target/release/bundle/nsis/Super magnet na klientov_1.0.0_x64-setup.exe'
-$hash = 'D3589F069B4D01576A601FF3510EF9B3888690EA63DD1A0775FD12B75F3C95D9'
+$hash = Read-Host 'Overený SHA-256 inštalátora'
 ./scripts/test_sandbox_config.ps1 -Installer $exe -Sha256 $hash
 ./scripts/test_sandbox.ps1 -Installer $exe -Sha256 $hash
 ~~~

@@ -13,9 +13,9 @@ const messages: Record<string, string> = {
   reconnect: "Prístup vypršal. Pripojte účet znova.",
 };
 
-async function request(token: string, action = ""): Promise<Status> {
+async function request(token: string, action = "", body?: File): Promise<Status> {
   const res = await fetch(baseUrl + "/api/desktop/google" + action, {
-    method: action ? "POST" : "GET",
+    body, method: action ? "POST" : "GET",
     headers: { Authorization: "Bearer " + token }, cache: "no-store",
   });
   const result = await res.json();
@@ -26,6 +26,8 @@ async function request(token: string, action = ""): Promise<Status> {
 
 export default function GoogleAccounts({ token, gmailOnly = false }: { token: string; gmailOnly?: boolean }) {
   const [accounts, setAccounts] = useState<Status>();
+  const [step, setStep] = useState(1);
+  const [imported, setImported] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -54,15 +56,54 @@ export default function GoogleAccounts({ token, gmailOnly = false }: { token: st
     finally { setBusy(false); }
   }
 
+  async function upload(file: File) {
+    setError("");
+    setImported(false);
+    if (!file.name.toLowerCase().endsWith(".json") || !file.size || file.size > 65536) {
+      setError("Vyberte neprázdny súbor JSON do 64 KiB.");
+      return;
+    }
+    setBusy(true);
+    try {
+      setAccounts(await request(token, "/import", file));
+      setImported(true);
+      setStep(1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Import zlyhal.");
+    } finally { setBusy(false); }
+  }
+
   const services: Service[] = gmailOnly ? ["gmail"] : ["gmail", "export"];
   const missing = accounts && ["missing", "invalid"].includes(accounts.gmail.state);
   return <section className="bg-white shadow-sm border rounded-xl p-5 space-y-3">
     <h2 className="text-lg font-semibold">Účty Google</h2>
     <p>Správca pripája účty pre celý profil. Súhlas sa otvorí v systémovom prehliadači.</p>
-    {missing && <p className="break-words" role="status">
-      {accounts.gmail.state === "invalid" ? "Skontrolujte klienta typu Desktop app a šifrované tokeny." : "Chýba klient typu Desktop app."}
-      {" "}Uložte súbor Google ako <code>%LOCALAPPDATA%\SuperMagnet\google-desktop.json</code> a reštartujte aplikáciu.
-    </p>}
+    {accounts && !Object.values(accounts).some(item => item.connected || item.state === "pending") &&
+      <details open={!!missing} key={String(!!missing)} className="rounded-lg border p-4">
+        <summary className="cursor-pointer font-semibold">{missing ? "Nastaviť Google OAuth" : "Nahradiť konfiguráciu Google"}</summary>
+        {accounts.gmail.state === "invalid" && <p role="alert">Uložená konfigurácia alebo tokeny sú neplatné.</p>}
+        {step === 1 ? <div className="mt-3 space-y-3">
+          <h3 className="font-medium">1 z 3 · Pripravte klienta</h3>
+          <ol className="list-decimal pl-5 space-y-1">
+            <li>V konzole Google Cloud povoľte Gmail API, Google Sheets API a Google Docs API.</li>
+            <li>Nastavte obrazovku súhlasu. V testovacom režime pridajte svoj účet medzi testovacích používateľov.</li>
+            <li>Vytvorte klienta OAuth typu Desktop app a stiahnite súbor JSON.</li>
+          </ol>
+          <button type="button" className="bg-slate-900 rounded-lg text-white px-4 py-2" onClick={() => setStep(2)}>Mám súbor JSON</button>
+        </div> : <div className="mt-3 space-y-3">
+          <h3 className="font-medium">2 z 3 · Importujte konfiguráciu</h3>
+          <p>Vyberte vlastný súbor z Google Cloud do 64 KiB. Údaje klienta sa uložia len do tohto profilu.{!missing && " Výberom platného súboru nahradíte pôvodné nastavenie."}</p>
+          <input type="file" aria-label="Konfigurácia Google OAuth" accept=".json,application/json" disabled={busy}
+            className="block max-w-full" onChange={event => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void upload(file);
+            }} />
+          <button type="button" className="underline" disabled={busy} onClick={() => { setError(""); setStep(1); }}>Späť</button>
+        </div>}
+      </details>}
+    {imported && !missing && <p role="status">Konfigurácia uložená.</p>}
+    {accounts && !missing && <h3 className="font-medium">{imported && "3 z 3 · "}Pripojenie účtov</h3>}
     {error && <p role="alert" className="text-red-600">{error}</p>}
     {accounts && services.map(service => {
       const { state, connected } = accounts[service];

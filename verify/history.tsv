@@ -85,3 +85,12 @@ ts	id	event	commit	hash	note	result
 2026-12-29T19:50:39Z	recovery	sync	2446d6d	31d5509fa2a98e05	Reviewed unchanged restore logic. Installer now mounts protected OAuth callback after binding loopback.	holds
 2026-12-29T19:50:41Z	release	run	2446d6d	021b37390e150712	exit 0, 5.5 s	holds
 2026-12-29T19:50:47Z	release	sync	2446d6d	021b37390e150712	Version and CSV unchanged. Private middleware moved to desktop_google and tested on random port.	holds
+2026-12-29T20:14:15Z	google-import	add	db7605f	ec84d8dbaa16ae9e	Only administrators can install desktop credentials and invalid import preserves the stored and active clients	unchecked
+2026-12-29T20:14:46Z	google-import	run	db7605f	ec84d8dbaa16ae9e	exit 0, 14.1 s	holds
+2026-12-29T20:15:01Z	desktop-google	run	db7605f	ae2ebe7da41a9faf	exit 0, 10.8 s	holds
+2026-12-29T20:15:13Z	desktop-google	sync	db7605f	ae2ebe7da41a9faf	Reviewed shared client activation and status after import. Old callback and new tests passed.	holds
+2026-12-29T20:18:42Z	google-import	run	db7605f	ec84d8dbaa16ae9e	exit 0, 8.3 s	holds
+2026-12-29T20:21:38Z	google-import	run	db7605f	83018a759927bc4f	exit 0, 8.1 s	holds
+2026-12-29T20:21:47Z	google-import	sync	db7605f	83018a759927bc4f	Reviewed shared atomic write_private and separate invalid client errors, tested active and pending accounts.	holds
+2026-12-29T20:21:48Z	desktop-google	run	db7605f	becdbd2084401b3b	exit 0, 7.7 s	holds
+2026-12-29T20:21:57Z	desktop-google	sync	db7605f	becdbd2084401b3b	Reviewed shared atomic write_private and separate invalid client errors, tested active and pending accounts.	holds

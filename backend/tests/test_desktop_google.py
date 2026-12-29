@@ -88,6 +88,7 @@ def test_connections_and_restart(desktop, monkeypatch, tmp_path):
     with launch(49222) as c:
         status = c.get(BASE)
         assert all(v["connected"] for v in status.json().values())
+        assert c.post(BASE + "/import", content=(tmp_path / "google-desktop.json").read_bytes()).status_code == 409
         assert "private" not in status.text and "secret" not in status.text
         assert gmail.get_client().tokens.access_token == "private-gmail"
         assert c.get(PREFIX + "/api/email/status").json()["mode"] == "live"
@@ -151,3 +152,41 @@ def test_missing_or_invalid(desktop, tmp_path):
             assert c.post(BASE + "/gmail/start").status_code == 409
             assert not opened
         path.write_text('{"web":{}}')
+
+
+def test_import_and_restart(desktop, tmp_path):
+    launch, opened = desktop
+    path = tmp_path / "google-desktop.json"
+    raw = path.read_bytes()
+    path.unlink()
+    with launch() as c:
+        url = BASE + "/import"
+        assert c.post(url, content=raw, headers={"Authorization": ""}).status_code in (401, 403)
+        assert not path.exists()
+        result = c.post(url, content=raw)
+        assert result.status_code == 200 and "local-secret" not in result.text
+        assert "auth_uri" not in path.read_text()
+        assert result.json()["export"]["state"] == "idle"
+        begin(c, opened, "gmail")
+        assert c.post(url, content=raw).status_code == 409
+    with launch(49124) as c:
+        assert c.get(BASE).json()["gmail"]["state"] == "idle"
+
+
+def test_invalid_import_preserves_profile(desktop, tmp_path, monkeypatch):
+    launch, opened = desktop
+    path = tmp_path / "google-desktop.json"
+    raw = path.read_bytes()
+    with launch() as c:
+        for bad in (b"", b"{", b'{"web":{}}', raw.replace(b"test.", b"bad id."), b"x" * 65537):
+            result = c.post(BASE + "/import", content=bad)
+            assert result.status_code == (413 if len(bad) > 65536 else 400)
+            assert "local-secret" not in result.text
+            assert path.read_bytes() == raw
+        def fail(*args):
+            raise PermissionError()
+        with monkeypatch.context() as m:
+            m.setattr(flow.os, "replace", fail)
+            assert c.post(BASE + "/import", content=raw.replace(b"test.", b"new.")).status_code == 500
+        assert path.read_bytes() == raw
+        assert begin(c, opened, "gmail")["client_id"] == ["test.apps.googleusercontent.com"]

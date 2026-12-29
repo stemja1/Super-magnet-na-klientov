@@ -3,17 +3,19 @@ import base64
 import hashlib
 import json
 import os
+import re
 import secrets
 from threading import RLock
 from time import monotonic
 from typing import Literal
 
 from cryptography.fernet import InvalidToken
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import PlainTextResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from app.api.auth import require_admin
+from app.private import write_private
 from app.api import google_export
 from app.services.email import gmail
 from app.services.integrations import sheets_docs
@@ -32,23 +34,30 @@ def install(app, home, port, prefix):
     clients = {}
     config = home / "google-desktop.json"
     problem = "missing"
+    def prepare(raw):
+        data = json.loads(raw.decode("utf-8-sig"))["installed"]
+        client_id, secret = data["client_id"], data["client_secret"]
+        if not (isinstance(client_id, str)
+                and re.fullmatch(r"[a-zA-Z0-9_-]{1,256}\.apps\.googleusercontent\.com", client_id)
+                and isinstance(secret, str) and re.fullmatch(r"[!-~]{1,512}", secret)):
+            raise ValueError("Invalid installed credentials")
+        key = hashlib.sha256(client_id.encode()).hexdigest()[:16]
+        ready = {
+            name: GoogleOAuthClient(client_id, secret, redirect, module.SCOPES,
+                                    str(home / f".desktop-{name}-{key}.enc"))
+            for name, module in (("gmail", gmail), ("export", sheets_docs))
+        }
+        return ready, {"installed": {"client_id": client_id, "client_secret": secret}}
+
+    def activate(ready):
+        clients.update(ready)
+        gmail._client = clients["gmail"]
+        sheets_docs._client = clients["export"]
+
     if config.is_file():
         try:
-            data = json.loads(config.read_text(encoding="utf-8-sig"))["installed"]
-            client_id, secret = data["client_id"], data["client_secret"]
-            if not (isinstance(client_id, str) and client_id.endswith(".apps.googleusercontent.com")
-                    and isinstance(secret, str) and secret.strip()):
-                raise ValueError("Invalid installed credentials")
-            key = hashlib.sha256(client_id.encode()).hexdigest()[:16]
-            clients = {
-                name: GoogleOAuthClient(client_id, secret, redirect, module.SCOPES,
-                                        str(home / f".desktop-{name}-{key}.enc"))
-                for name, module in (("gmail", gmail), ("export", sheets_docs))
-            }
-            # The existing Gmail inbox, outgoing transport and export endpoints use these clients.
-            gmail._client = clients["gmail"]
-            sheets_docs._client = clients["export"]
-        except (OSError, ValueError, KeyError, TypeError, InvalidToken):
+            activate(prepare(config.read_bytes())[0])
+        except (OSError, ValueError, KeyError, TypeError, InvalidToken, RecursionError):
             problem = "invalid"
     router = APIRouter(prefix="/api/desktop/google", dependencies=[Depends(require_admin)])
     lock = RLock()
@@ -73,6 +82,34 @@ def install(app, home, port, prefix):
                     state = "reconnect"
                 return {"state": state, "connected": connected}
             return {name: describe(name) for name in ("gmail", "export")}
+
+    def save(raw):
+        with lock, google_export._lock:
+            expire()
+            if pending or any(item["connected"] for item in status().values()):
+                raise HTTPException(409, "Najprv ukončite pripájanie alebo odpojte účty Google.")
+            try:
+                ready, clean = prepare(raw)
+            except (InvalidToken, OSError):
+                raise HTTPException(400, "Skontrolujte uložené tokeny a prístup k profilu.")
+            except (ValueError, KeyError, TypeError, RecursionError):
+                raise HTTPException(400, "Vyberte platný JSON klienta typu Desktop app z Google Cloud.")
+            try:
+                write_private(config, json.dumps(clean).encode())
+            except OSError:
+                raise HTTPException(500, "Konfiguráciu sa nepodarilo uložiť.")
+            activate(ready)
+            outcomes.clear()
+            return status()
+
+    @router.post("/import")
+    async def import_config(request: Request):
+        raw = bytearray()
+        async for chunk in request.stream():
+            if len(raw) + len(chunk) > 65536:
+                raise HTTPException(413, "Súbor môže mať najviac 64 KiB.")
+            raw.extend(chunk)
+        return await run_in_threadpool(save, raw)
 
     @router.post("/{service}/start")
     def start(service: Service):

@@ -108,7 +108,7 @@ Zabalený server v izolovanom profile pre IČO 31333532 úspešne obnovil údaje
 
 ## Kontrolný postup
 
-[Windows 11 Sandbox, podpis a živé integrácie](windows-acceptance.md). Spustenie hosťovského Windows 11 je zatiaľ blokované vypnutou virtualizáciou vo firmvéri.
+[Windows 11 Sandbox, podpis a živé integrácie](windows-acceptance.md). Virtualizácia aj hypervízor sú aktívne. Zapnutie Windows Sandboxu vyžaduje dokončenie reštartom (DISM 3010).
 
 ## OAuth pre export
 
@@ -116,4 +116,4 @@ Samostatný backend podporuje [pripojenie Google Sheets a Docs](windows-acceptan
 
 ## Desktopové pripojenie Google
 
-[Postup pre správcu](desktop.md#účty-google) pokrýva Gmail a spoločné pripojenie Sheets a Docs. Lokálne prešli štyri testy so simulovaným poskytovateľom vrátane kontroly návratovej adresy a opakovaného použitia kódu. WebView2 overil chýbajúcu konfiguráciu v skutočnej aplikácii, čakanie, zrušenie a pripojený export so simulovanými odpoveďami. Na hostiteľskom Windows prešla inštalácia, obnova databázy a odinštalovanie. Živý súhlas a prenosy zostávajú neoverené pre chýbajúce poverenia.
+[Postup pre správcu](desktop.md#účty-google) pokrýva Gmail a spoločné pripojenie Sheets a Docs. Lokálne prešli šesť testov so simulovaným poskytovateľom vrátane kontroly návratovej adresy a opakovaného použitia kódu. WebView2 overil chýbajúcu konfiguráciu, odmietnutie webového klienta a import fiktívneho desktopového JSON bez reštartu v skutočnej aplikácii, čakanie, zrušenie a pripojený export so simulovanými odpoveďami. Na hostiteľskom Windows prešla inštalácia, obnova databázy a odinštalovanie. Živý súhlas a prenosy zostávajú neoverené pre chýbajúce poverenia.
