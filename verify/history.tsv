@@ -48,3 +48,10 @@ ts	id	event	commit	hash	note	result
 2026-12-29T07:41:26Z	overview	sync	6163fab	2bc02ab279183232	Overené súhrny aj pôvodné kontakty	holds
 2026-12-29T07:41:27Z	companies	run	6163fab	eefba467de70c139	exit 0, 19.4 s	holds
 2026-12-29T07:41:48Z	companies	sync	6163fab	eefba467de70c139	Overené súhrny aj pôvodné kontakty	holds
+2026-12-29T07:49:14Z	pipeline	add	3330c3e	0dbe261517312077	Stale stage changes never overwrite newer revisions and each contact appears once	unchecked
+2026-12-29T07:50:50Z	pipeline	run	3330c3e	b19ec2be3db4e21b	exit 0, 3.8 s	holds
+2026-12-29T07:50:55Z	pipeline	sync	3330c3e	b19ec2be3db4e21b	Overené po pridaní fáz obchodu	holds
+2026-12-29T07:50:56Z	companies	run	3330c3e	bf3ee1508f9c7950	exit 0, 18.2 s	holds
+2026-12-29T07:51:15Z	companies	sync	3330c3e	bf3ee1508f9c7950	Overené po pridaní fáz obchodu	holds
+2026-12-29T07:51:15Z	overview	run	3330c3e	33241d34403da967	exit 0, 3.6 s	holds
+2026-12-29T07:51:20Z	overview	sync	3330c3e	33241d34403da967	Overené po pridaní fáz obchodu	holds

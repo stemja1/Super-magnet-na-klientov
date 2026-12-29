@@ -1,16 +1,19 @@
 """Leads API: CRUD, CSV import, LLM scoring. Auth required."""
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
 
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, status, UploadFile
-from sqlalchemy import func
+from sqlalchemy import func, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
 from app.db.session import get_db
-from app.models.lead import Lead
+from app.models.lead import Lead, Opportunity
 from app.models.user import User
 from app.schemas_lead import LeadCreate, LeadOut, LeadUpdate
 from app.services import leads as leads_svc
@@ -53,6 +56,41 @@ def list_leads(
     )
 
 
+class Move(BaseModel):
+    stage: Literal["new", "talk", "offer", "won", "lost"]
+    revision: int = Field(ge=0, strict=True)
+
+
+@router.get("/pipeline")
+def pipeline(db: Session = Depends(get_db)):
+    rows = db.query(Lead.id, Lead.company_name, Lead.sector, Lead.score,
+                    func.coalesce(Opportunity.stage, "new").label("stage"),
+                    func.coalesce(Opportunity.revision, 0).label("revision")
+                    ).outerjoin(Opportunity, Lead.id == Opportunity.lead_id).order_by(Lead.id.desc())
+    return [dict(row._mapping) for row in rows]
+
+
+@router.put("/pipeline/{lead_id}")
+def move(lead_id: int, change: Move, db: Session = Depends(get_db)):
+    conflict = HTTPException(409, "Fáza sa už zmenila. Obnovte prehľad.")
+    if not db.get(Lead, lead_id):
+        raise HTTPException(404, "Kontakt sa nenašiel")
+    if change.revision == 0:
+        db.add(Opportunity(lead_id=lead_id, stage=change.stage, revision=1))
+    else:
+        result = db.execute(update(Opportunity).where(
+            Opportunity.lead_id == lead_id, Opportunity.revision == change.revision
+        ).values(stage=change.stage, revision=change.revision + 1))
+        if not result.rowcount:
+            raise conflict
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise conflict
+    return {"stage": change.stage, "revision": change.revision + 1}
+
+
 @router.get("/overview")
 def overview(db: Session = Depends(get_db)) -> dict[str, float | int]:
     total, scored, score_sum, enriched = db.query(
@@ -93,7 +131,7 @@ def _lookup(registry, ico):
 def get_lead(lead_id: int, db: Session = Depends(get_db)):
     lead = leads_svc.get_lead(db, lead_id)
     if not lead:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lead nenájdený")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kontakt sa nenašiel")
     return lead
 
 
@@ -103,14 +141,14 @@ def update_lead(lead_id: int, data: LeadUpdate, db: Session = Depends(get_db)):
         raise HTTPException(422, "Chýba názov firmy")
     lead = leads_svc.update_lead(db, lead_id, data)
     if not lead:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lead nenájdený")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kontakt sa nenašiel")
     return lead
 
 
 @router.delete("/{lead_id}", status_code=status.HTTP_200_OK)
 def delete_lead(lead_id: int, db: Session = Depends(get_db)):
     if not leads_svc.delete_lead(db, lead_id):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lead nenájdený")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kontakt sa nenašiel")
     return {"deleted": lead_id}
 
 
@@ -126,7 +164,7 @@ async def import_leads(merge_ico: bool = False, file: UploadFile = File(...), db
 def score_lead(lead_id: int, db: Session = Depends(get_db)):
     lead: Lead | None = leads_svc.get_lead(db, lead_id)
     if not lead:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lead nenájdený")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kontakt sa nenašiel")
     try:
         result = leads_svc.evaluate_lead(lead)
     except ValueError:

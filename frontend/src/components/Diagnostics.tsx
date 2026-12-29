@@ -31,7 +31,7 @@ export default function Diagnostics({ token }: { token: string }) {
     <dl className="grid gap-x-8 md:grid-cols-2 text-sm">
       {Object.entries(values).map(([name, value]) => (
         <div key={name} className="flex justify-between gap-3 border-t py-2">
-          <dt>{name}</dt>
+          <dt>{name === "Sekvencie / workflow" ? "Sekvencie a postupy" : name === "Embeddings" ? "Vektorové reprezentácie" : name}</dt>
           <dd className={["mock", "sandbox", "error", "unavailable"].includes(value) ? "text-amber-800" : "text-slate-600"}>
             {labels[value] ?? value}
           </dd>

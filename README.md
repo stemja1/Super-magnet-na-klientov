@@ -234,3 +234,7 @@ Pozrite [poštové schránky](docs/komunikacia.md) a [lokálny plánovač](docs/
 ## Sprint 9 – prvá časť rozhrania
 
 Po prihlásení otvorte Prehľad. Ukazuje všetky kontakty, podiel hodnotených kontaktov a päť najnovších záznamov. Priemer zahŕňa nulové skóre a vynecháva chýbajúce hodnotenia. Tlačidlo Tmavý režim alebo Svetlý režim uloží voľbu v tomto prehliadači.
+
+## Sprint 9 – obchodné rozhranie
+
+[Kanban, reporty a vizuálny editor postupov](docs/rozhranie.md)

@@ -48,7 +48,7 @@ export default function DeliverabilityPage({ token }: { token: string }) {
           <div className="flex items-center gap-3">
             <span className="font-medium">Skóre:</span>
             <span className="text-lg font-semibold">{result.score == null ? "Neoverené" : result.score+"/100"}</span>
-            <span className="text-slate-500">({result.mode})</span>
+            <span className="text-slate-500">({result.mode === "checked" ? "overené" : result.mode === "partial" ? "čiastočne overené" : "neoverené"})</span>
           </div>
           <ul className="space-y-1">
             <li>SPF: {result.spf == null ? "neoverené" : result.spf ? "nájdené" : "nezistené"}</li>

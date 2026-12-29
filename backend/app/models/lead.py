@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, DateTime, Float, Integer, String, Text
+from sqlalchemy import ForeignKey, Column, DateTime, Float, Integer, String, Text
 
 from app.db.session import Base
 
@@ -29,3 +29,11 @@ class Lead(Base):
     enriched = Column(Integer, default=0)  # 0 = no, 1 = ORSR enriched
     created_at = Column(DateTime, default=_now)
     updated_at = Column(DateTime, default=_now, onupdate=_now)
+
+
+class Opportunity(Base):
+    __tablename__ = "opportunities"
+
+    lead_id = Column(Integer, ForeignKey("leads.id", ondelete="CASCADE"), primary_key=True)
+    stage = Column(String(16), nullable=False)
+    revision = Column(Integer, nullable=False)

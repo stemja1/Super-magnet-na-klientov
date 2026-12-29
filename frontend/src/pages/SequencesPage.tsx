@@ -1,3 +1,4 @@
+import { contactId } from "../services/contact";
 import { useEffect, useState } from "react";
 import {
   abReportSequence,
@@ -69,13 +70,15 @@ export default function SequencesPage({ token }: { token: string }) {
   }
 
   async function enroll(sid: number) {
-    const ids = enrollId
-      .split(",")
-      .map((s) => parseInt(s.trim(), 10))
-      .filter((n) => !isNaN(n));
+    const ids: number[] = [];
+    for (const raw of enrollId.split(",")) {
+      const id = contactId(raw);
+      if (!id) { setMsg("Zadajte platné ID kontaktov oddelené čiarkou."); return; }
+      ids.push(id);
+    }
     try {
       const r = await enrollSequence(sid, ids, token);
-      setMsg(JSON.stringify(r));
+      setMsg("Zaradené kontakty · "+r.enrolled);
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "Chyba");
     }
@@ -85,7 +88,7 @@ export default function SequencesPage({ token }: { token: string }) {
     if (!window.confirm("Spustiť splatné kroky? Pri živej schránke sa odošlú skutočné správy.")) return;
     try {
       const r = await runSequence(sid, token);
-      setMsg(JSON.stringify(r));
+      setMsg("Spracované · "+r.processed+" · odoslané vrátane simulácie · "+r.sent+" · neisté · "+(r.uncertain??0));
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "Chyba");
     }
@@ -94,7 +97,7 @@ export default function SequencesPage({ token }: { token: string }) {
   async function abReport(sid: number) {
     try {
       const r = await abReportSequence(sid, token);
-      setMsg(JSON.stringify(r));
+      setMsg("Variant A · "+r.A+" · variant B · "+r.B+" · spolu · "+r.total);
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "Chyba");
     }
@@ -122,7 +125,7 @@ export default function SequencesPage({ token }: { token: string }) {
             <textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="Telo emailu ({company_name})"
+              placeholder="Text e-mailu ({company_name})"
               rows={3}
               className="w-full border rounded p-2 text-sm"
             />
@@ -142,13 +145,13 @@ export default function SequencesPage({ token }: { token: string }) {
 
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={abEnabled} onChange={(e) => setAbEnabled(e.target.checked)} />
-          A/B test (2 varianty A/B)
+          Porovnať varianty A a B
         </label>
 
         {abEnabled && (
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <div className="text-xs font-medium">Varianta A</div>
+              <div className="text-xs font-medium">Variant A</div>
               <input
                 value={varA.subject}
                 onChange={(e) => setVarA({ ...varA, subject: e.target.value })}
@@ -164,7 +167,7 @@ export default function SequencesPage({ token }: { token: string }) {
               />
             </div>
             <div className="space-y-2">
-              <div className="text-xs font-medium">Varianta B</div>
+              <div className="text-xs font-medium">Variant B</div>
               <input
                 value={varB.subject}
                 onChange={(e) => setVarB({ ...varB, subject: e.target.value })}
@@ -197,12 +200,12 @@ export default function SequencesPage({ token }: { token: string }) {
               <b>{s.name}</b> · {s.steps.length} krokov
               {s.ab_enabled ? " · A/B" : ""}
             </div>
-            <div className="flex gap-2 items-center">
+            <div className="flex flex-wrap gap-2 items-center">
               <input
                 value={enrollId}
                 onChange={(e) => setEnrollId(e.target.value)}
-                placeholder="lead id(s)"
-                className="border rounded p-1 text-xs w-28"
+                placeholder="ID kontaktov oddelené čiarkou"
+                className="border rounded p-1 text-xs w-52 max-w-full"
               />
               <button onClick={() => enroll(s.id)} className="text-blue-600 hover:underline text-xs">
                 Zapísať
@@ -212,7 +215,7 @@ export default function SequencesPage({ token }: { token: string }) {
               </button>
               {s.ab_enabled && (
                 <button onClick={() => abReport(s.id)} className="text-slate-600 hover:underline text-xs">
-                  A/B report
+                  Výsledky A/B
                 </button>
               )}
             </div>

@@ -24,7 +24,7 @@ export default function PromptPage() {
   useEffect(() => {
     getHealth()
       .then((h) => setBackend(h.llm_backend))
-      .catch(() => setBackend("unreachable"));
+      .catch(() => setBackend("nedostupný"));
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -50,10 +50,10 @@ export default function PromptPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <header className="bg-slate-900 text-white px-6 py-4">
-        <h1 className="text-xl font-semibold">Super magnet na klientov</h1>
+        <h1 className="text-xl font-semibold">AI asistent</h1>
         <p className="text-sm text-slate-300">
-          Lokálny LLM Orchestrator · backend:{" "}
-          <span className="font-mono text-emerald-400">{backend}</span>
+          Lokálny model ·{" "}
+          <span className="font-mono text-emerald-400">{backend === "mock" ? "Simulácia" : backend}</span>
         </p>
       </header>
 
@@ -90,7 +90,7 @@ export default function PromptPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-500">Max tokenov</label>
+              <label className="block text-xs font-medium text-slate-500">Najviac tokenov</label>
               <input
                 type="number"
                 value={maxTokens}
@@ -125,7 +125,7 @@ export default function PromptPage() {
         {response && (
           <section className="bg-white p-5 rounded-xl shadow space-y-2">
             <div className="flex items-center gap-3 text-xs text-slate-500">
-              <span className="px-2 py-0.5 bg-slate-100 rounded">{response.backend}</span>
+              <span className="px-2 py-0.5 bg-slate-100 rounded">{response.backend === "mock" ? "Simulácia" : response.backend}</span>
               <span>{response.model}</span>
               {response.cached && (
                 <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">z vyrovnávacej pamäte</span>

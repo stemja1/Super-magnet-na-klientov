@@ -32,9 +32,9 @@ export default function TranscriptionPage({ token }: { token: string }) {
   return (
     <main className="max-w-2xl mx-auto p-6 space-y-6">
       <section className="bg-white p-5 rounded-xl shadow space-y-3">
-        <h2 className="font-semibold">Transkripcia & call insights</h2>
+        <h2 className="font-semibold">Prepis a vyhodnotenie hovoru</h2>
         <label className="text-sm text-slate-600">
-          Nahrať audio (whisper.cpp, inak sandbox):{" "}
+          Nahrať zvuk (whisper.cpp, inak simulácia):{" "}
           <input type="file" accept="audio/*" onChange={onFile} className="text-sm" />
         </label>
         <textarea
@@ -48,7 +48,7 @@ export default function TranscriptionPage({ token }: { token: string }) {
           onClick={getInsights}
           className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
         >
-          Získaj insights
+          Vyhodnotiť hovor
         </button>
         {error && <div className="text-red-600 text-sm">{error}</div>}
       </section>

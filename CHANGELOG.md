@@ -55,3 +55,7 @@ Pribudli SMTP s TLS, čítanie odpovedí z IMAP a Gmailu, následné správy, ko
 ## Sprint 9 – prvá časť rozhrania
 
 Slovenská navigácia a voľba témy. Obchodný prehľad počíta celú databázu kontaktov. Pri chybe načítania ponúkne opakovanie.
+
+## Sprint 9 – obchodné rozhranie
+
+Trvalé obchodné fázy, ochrana pred zastaraným zápisom, report s CSV, vetvenie a kópie postupov, slovenské popisy a kontrola ID kontaktov.

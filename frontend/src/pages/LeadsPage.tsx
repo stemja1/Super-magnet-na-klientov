@@ -87,7 +87,7 @@ export default function LeadsPage({ token }: { token: string }) {
       score: l.score ?? "",
     }));
     const data = [["id", "company", "ico", "email", "sector", "score"], ...rows.map(Object.values)];
-    await writeExcelFile(data.map(row => row.map(value => ({ value }))), { sheet: "Leads" }).toFile("leads.xlsx");
+    await writeExcelFile(data.map(row => row.map(value => ({ value }))), { sheet: "Kontakty" }).toFile("leads.xlsx");
   }
 
   return (
@@ -159,7 +159,7 @@ export default function LeadsPage({ token }: { token: string }) {
           <tbody>
             {leads.map((l) => (
               <tr key={l.id} className="border-t">
-                <td className="p-3">{l.company_name}</td>
+                <td className="p-3">{l.company_name} · #{l.id}</td>
                 <td className="p-3">{l.ico ?? "—"}</td>
                 <td className="p-3">{l.sector ?? "—"}</td>
                 <td className="p-3">{l.score != null ? l.score : "—"}</td>
@@ -182,7 +182,7 @@ export default function LeadsPage({ token }: { token: string }) {
             {leads.length === 0 && (
               <tr>
                 <td colSpan={5} className="p-4 text-center text-slate-400">
-                  Zatiaľ žiadne leady.
+                  Zatiaľ žiadne kontakty.
                 </td>
               </tr>
             )}

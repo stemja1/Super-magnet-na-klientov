@@ -1,3 +1,4 @@
+import Pipeline from "./pages/Pipeline";
 import { useState } from "react";
 import PromptPage from "./pages/PromptPage";
 import LeadsPage from "./pages/LeadsPage";
@@ -15,7 +16,7 @@ type View =
   | "workflows"
   | "deliverability"
   | "transcription"
-  | "prompt";
+  | "prompt" | "pipeline" | "reports";
 
 const NAV: View[] = [
   "dashboard",
@@ -24,11 +25,11 @@ const NAV: View[] = [
   "workflows",
   "deliverability",
   "transcription",
-  "prompt",
+  "prompt", "pipeline", "reports",
 ];
 
 const labels: Record<View, string> = {
-  dashboard: "Prehľad", leads: "Kontakty", sequences: "Kampane",
+  pipeline: "Kanban", reports: "Reporty", dashboard: "Prehľad", leads: "Kontakty", sequences: "Kampane",
   workflows: "Postupy", deliverability: "Pošta", transcription: "Prepisy", prompt: "AI asistent",
 };
 
@@ -90,6 +91,7 @@ export default function App() {
         </div>
       </header>
       <main>
+        {(view === "pipeline" || view === "reports") && <Pipeline key={view} token={token} report={view === "reports"} />}
         {view === "dashboard" && <DashboardPage token={token} openContacts={() => setView("leads")} />}
         {view === "leads" && <LeadsPage token={token} />}
         {view === "sequences" && <SequencesPage token={token} />}

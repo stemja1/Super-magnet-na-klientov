@@ -133,7 +133,7 @@ export default function Companies({ token }: { token: string }) {
       {!rows.length && <p className="py-3 text-slate-500">Žiadne firmy v tomto výbere.</p>}
       {rows.map(c => <button key={c.ico} onClick={() => run(() => show(c.ico))}
         className="w-full flex justify-between text-left border-t pt-3 hover:text-blue-700">
-        <span><strong>{c.name}</strong> · {c.ico}<br/>{[c.city,c.sector,c.source].filter(Boolean).join(" · ")}</span>
+        <span><strong>{c.name}</strong> · {c.ico}<br/>{[c.city,c.sector,c.source==="manual"?"Ručný zápis":c.source.toUpperCase()].filter(Boolean).join(" · ")}</span>
         <span>{c.score == null ? "Detail" : c.score + "/100"}</span>
       </button>)}
       <div className="flex justify-between">
@@ -153,7 +153,7 @@ export default function Companies({ token }: { token: string }) {
         {detail.contacts.map(c => <p key={c.id}>{[c.contact_name,c.email,c.phone].filter(Boolean).join(" · ")}</p>)}
         <h4 className="font-semibold">História zmien</h4>
         {detail.history.map(h => <div key={h.id} className="border-t pt-2">
-          <p>{new Date(h.at + "Z").toLocaleString("sk-SK")} · {h.source} · {h.reference}</p>
+          <p>{new Date(h.at + "Z").toLocaleString("sk-SK")} · {h.source==="manual"?"Ručný zápis":h.source.toUpperCase()} · {h.reference}</p>
           {Object.entries(h.changes).map(([field,[old,next]]) =>
             <p key={field}>{labels[field]} · {old ?? "—"} → {next ?? "—"}</p>)}
         </div>)}

@@ -237,6 +237,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/leads/pipeline:
+    get:
+      tags:
+      - leads
+      summary: Pipeline
+      operationId: pipeline_api_leads_pipeline_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+  /api/leads/pipeline/{lead_id}:
+    put:
+      tags:
+      - leads
+      summary: Move
+      operationId: move_api_leads_pipeline__lead_id__put
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: lead_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Lead Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Move'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/leads/overview:
     get:
       tags:
@@ -1877,6 +1924,26 @@ components:
       - username
       - password
       title: LoginRequest
+    Move:
+      properties:
+        stage:
+          type: string
+          enum:
+          - new
+          - talk
+          - offer
+          - won
+          - lost
+          title: Stage
+        revision:
+          type: integer
+          minimum: 0.0
+          title: Revision
+      type: object
+      required:
+      - stage
+      - revision
+      title: Move
     Preference:
       properties:
         email:

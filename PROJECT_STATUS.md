@@ -75,4 +75,8 @@ Zostáva história zmien, práca s viacerými kontaktmi, ŽR, licencované dáta
 
 ## Sprint 9 – prvá časť rozhrania
 
-GET /api/leads/overview vyžaduje prihlásenie a počíta kontakty nezávisle od stránkovania. Prešlo 124 testov, ESLint a produkčný build. V Edge sa overili navigácia, téma po obnovení, opakovanie po chybe a odhlásenie. Chromium skontrolovalo 12 stavov pri šírkach 320, 390, 820 a 1280 px. Úplná lokalizácia vnútorných obrazoviek, Kanban, reporty a vizuálny editor zostávajú otvorené.
+GET /api/leads/overview vyžaduje prihlásenie a počíta kontakty nezávisle od stránkovania. Prešlo 124 testov, ESLint a produkčný build. V Edge sa overili navigácia, téma po obnovení, opakovanie po chybe a odhlásenie. Chromium skontrolovalo 12 stavov pri šírkach 320, 390, 820 a 1280 px.
+
+## Sprint 9 – obchodné rozhranie
+
+[Kanban, reporty a editor](docs/rozhranie.md) sú implementované. Prešlo 125 backendových testov, ESLint, build a lokálny scenár Edge. Chromium skontrolovalo 12 stavov v štyroch veľkostiach. Živá pošta ani reálny prepis neboli súčasťou skúšky.
