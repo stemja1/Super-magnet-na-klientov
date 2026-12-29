@@ -14,7 +14,7 @@ Balík pre Windows x64 je pripravený na lokálnu akceptáciu. Nie je podpísan�
 
 Súbor Super magnet na klientov_1.0.0_x64-setup.exe má vedľa seba súbor .sha256. Súčet platí iba pre jednu zostavu a nenahrádza podpis. Prenosná knižnica vulkan-1.dll je potrebná aj pre režim CPU pri použitej väzbe llama.cpp. Zostavenie porovná jej kontrolný súčet a test overí prítomnosť po inštalácii.
 
-- Windows 11 Pro, Python 3.12. Backend 141 úspešných testov, jedno upozornenie Starlette na budúcu zmenu testovacieho klienta. Prešli aj Rust, ESLint, TypeScript a Vite.
+- Windows 11 Pro, Python 3.12. Backend 142 úspešných testov, jedno upozornenie Starlette na budúcu zmenu testovacieho klienta. Prešli aj Rust, ESLint, TypeScript a Vite.
 - Inštalácia NSIS pod aktuálnym používateľom, overenie obsahu, samostatný server, test obnovy a odinštalovanie v dočasnom priečinku. V okne Tauri prešli registrácia, sprievodca, uloženie nastavení, záloha a prehľad.
 - Skript scripts/test_upgrade.py očakáva dve cesty k server.exe v poradí 0.10.0 a 1.0.0. So syntetickým profilom prešli prihlásenie pôvodným účtom, odmietnutie starej relácie, kontrola profilu a fázy, obnova pôvodnej zálohy a dva štarty. Neskúšala sa inštalácia cez už používaný produkčný profil.
 - Edge overil Kanban, export reportov, vetvy, poradie krokov, kampane bez doručenia, režimy zobrazenia a odhlásenie. Chromium skontrolovalo 12 stavov v štyroch veľkostiach. Zabalený server načítal Qwen3 8B Q4_K_M a vygeneroval 20 tokenov. Nie je to nové meranie presunu vrstiev GPU.
@@ -24,7 +24,7 @@ Súbor Super magnet na klientov_1.0.0_x64-setup.exe má vedľa seba súbor .sha2
 
 V samostatnom prostredí vydania pip check prešiel. pip-audit po aktualizácii nehlásil známe zraniteľnosti. npm audit hlásil nulu. Staršie prostredie .venv-vulkan sa nemenilo. Pre nové zostavy použite čisté prostredie s aktuálnym backend/requirements.txt a overenou väzbou Vulkan. Skripty zostavenia a testu prijímajú parameter -Venv s cestou vzhľadom na koreň projektu.
 
-cargo-audit 0.23.0 skontroloval 421 závislostí a uviedol sedem upozornení. Štyri sa týkajú údržby chrono, fxhash, instant a proc-macro-error. Ďalšie sú glib (RUSTSEC-2024-0429), rand 0.7.3 (RUSTSEC-2026-0097) a tao (RUSTSEC-2026-0717). V strome pre Windows sa glib nenachádzal, upozornenie tao sa týka X11 a rand sa vyskytuje cez phf_generator. Pred distribúciou treba vyhodnotiť prechod na novšiu vetvu Tauri. Audit závislostí nie je kompletný bezpečnostný audit.
+Výsledok auditu Rust je nižšie. Audit závislostí nenahrádza kompletný bezpečnostný audit.
 
 Pred verejnou distribúciou zostáva podpis, čistý spotrebiteľský Windows bez vývojárskych nástrojov a overenie aktualizácie medzi publikovanými inštalátormi. Správy neboli reálne odoslané. Živé OAuth, Gmail, SMTP, IMAP, Google Sheets a Docs neboli v tomto behu overené. Nevystavujte lokálne API verejne.
 
@@ -36,7 +36,7 @@ Test porovnáva nainštalovaný server priamo s výstupom PyInstalleru v prieči
 
 ## Záverečná skúška lokálnych modelov
 
-Pri prázdnom WHISPER_MODEL zostáva prepis označený ako simulácia. Ak je nastavený, backend spúšťa WHISPER_CLI s automatickým rozpoznaním jazyka. Pri nedostupnom modeli, chybe programu alebo prázdnom výstupe vráti HTTP 503. Skontrolujte cesty a vyskúšajte platný súbor WAV. Chybný súbor nevytvoril fiktívny rozhovor.
+Pri prázdnom WHISPER_MODEL zostáva prepis označený ako simulácia. Ak je nastavený, backend spúšťa WHISPER_CLI s automatickým rozpoznaním jazyka, pokiaľ nie je nastavené WHISPER_LANGUAGE=sk. Pri nedostupnom modeli, chybe programu alebo prázdnom výstupe vráti HTTP 503. Skontrolujte cesty a vyskúšajte platný súbor WAV. Chybný súbor nevytvoril fiktívny rozhovor.
 
 V samostatnom prostredí Python 3.12 prešli ďalšie dva testy. Pri bežnom behu sa bez premenných preskočia. V koreňovom priečinku spustite `python -m pytest backend/tests/test_local_models.py -v` a skontrolujte, že oba testy prešli.
 
@@ -44,6 +44,35 @@ V samostatnom prostredí Python 3.12 prešli ďalšie dva testy. Pri bežnom beh
 - Nastavte SMK_TEST_MINILM na lokálny adresár sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (e8f8c211226b894fcb81acc59f3b34ba3efd5f42) a HF_HUB_OFFLINE na 1. Overené s faiss-cpu 1.16.1, sentence-transformers 6.3.0 a torch 2.16.0+cpu. Test obnoví index z disku, porovná skóre s NumPy a skontroluje poradie dvoch slovenských dokumentov. Knižnica hlási budúce premenovanie metódy na zistenie rozmeru vektora. Tento profil sa líši od requirements-llm.txt. Neurónový model a FAISS neboli súčasťou EXE.
 - Pred zmenou rozmeru vektorov zálohujte pôvodný index a vytvorte nový z pôvodných dokumentov.
 
-## Vyhodnotenie RustSec pre Windows x64
+## RustSec a Tauri 2
 
-Opakovaný audit Cargo.lock má stále sedem upozornení. Pri kontrole cez cargo tree pre x86_64-pc-windows-msvc sa chrono, proc-macro-error a glib v strome nezobrazili. fxhash prichádza cez selectors a instant cez tao. Sú neudržiavané. rand 0.7.3 sa používa cez phf_generator pri generovaní kódu. Hlásenie pre tao sa týka X11. Prechod na novšiu hlavnú verziu Tauri vyžaduje samostatnú migráciu, kontrolu oprávnení a opakovanie testov aktualizácie. Upozornenia zostávajú otvorené.
+Pred migráciou hlásil cargo-audit sedem upozornení (chrono, fxhash, instant, proc-macro-error, glib, rand a tao). Tauri a jeho CLI sú teraz vo verzii 2.13.1. V novom Cargo.lock je glib 0.22.11 a tao 0.38.0. Zvyšných päť balíkov už v tomto strome nie je. Audit 384 závislostí s 1 701 záznamami RustSec prešiel bez výnimiek a upozornení. Opakovanie z koreňa projektu s cargo-audit 0.23.0 na PATH:
+
+```powershell
+cargo audit --deny warnings --file frontend/src-tauri/Cargo.lock
+```
+
+Zostáva rovnaký identifikátor, názov EXE, inštalácia pre aktuálneho používateľa a pôvod HTTPS vo WebView2. Server sa hľadá v adresári zdrojov aplikácie. Chybu štartu hlási natívne okno Windows bez pridania oprávnení pre webové rozhranie.
+
+Pri inštalácii Tauri zmení v hlavnom EXE označenie __TAURI_BUNDLE_TYPE_VAR_UNK na __TAURI_BUNDLE_TYPE_VAR_NSS. Test vyžaduje jediný pôvodný výskyt a porovnáva celý výsledok bajt po bajte. Ostatné súbory naďalej porovnáva cez SHA-256.
+
+## Slovenský prepis
+
+Test prebehol lokálne cez whisper.cpp v1.7.6 na CPU bez nahrávok zákazníkov. Tri syntetické rozhovory nahovoril jediný hlas Microsoft Filip (sk-SK), WAV mono 16 kHz, 16 bitov. Obsahovali žiadosť o ponuku, zmenu termínu a odmietnutie kontaktu. Vzorka prirodzenej reči obsahovala prvých šesť nahrávok podľa dev.tsv zo [slovenskej časti Google FLEURS](https://huggingface.co/datasets/google/fleurs/tree/main/data/sk_sk). Ide o dve čítané vety vo viacerých podaniach. Ani jedna skupina nemeria presnosť telefonátov so šumom a prekrývaním hlasov.
+
+| Model a jazyk | Syntetické rozhovory | Prirodzená čítaná reč |
+|---|---:|---:|
+| tiny, auto | 37/56 (66,1 %) | 67/81 (82,7 %) |
+| small, auto | 10/56 (17,9 %) | 40/81 (49,4 %) |
+| small, sk | 10/56 (17,9 %) | 28/81 (34,6 %) |
+
+WER je súčet vložení, vynechaní a zámen slov delený počtom referenčných slov. Ignorujeme interpunkciu a veľkosť písmen. Diakritika a rozdiely medzi číslicami a slovami sa počítajú. Small zachoval odmietnutie ďalšieho kontaktu, tiny ho skomolil. Pri výhradne slovenských hovoroch odporúčame small a sk. Pred obchodným rozhodnutím overte význam a termíny ručne.
+
+Na zopakovanie pripravte v jednom priečinku dvojice 01.wav a 01.txt atď. Referencie uložte v UTF-8. Skript vypisuje iba poradie, počty chýb a čas. Modely, zvuk a prepisy sa do Git nepridávajú.
+
+```powershell
+$env:WHISPER_LANGUAGE = 'sk'
+python scripts/benchmark_slovak.py C:\test\hovory --model C:\modely\ggml-small.bin --cli C:\whisper\whisper-cli.exe
+```
+
+Pre desktop nastavte WHISPER_MODEL a WHISPER_CLI na absolútne cesty spolu s WHISPER_LANGUAGE pred spustením aplikácie. Bez voľby jazyka zostáva auto. Modely ani whisper-cli nie sú súčasťou inštalátora.

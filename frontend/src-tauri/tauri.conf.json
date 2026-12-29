@@ -1,38 +1,34 @@
 {
+  "mainBinaryName": "Super magnet na klientov",
+  "productName": "Super magnet na klientov",
+  "version": "1.0.0",
+  "identifier": "sk.supermagnet.desktop",
   "build": {
     "beforeBuildCommand": "npm run build",
-    "distDir": "../dist",
-    "devPath": "http://localhost:1420"
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420"
   },
-  "package": {
-    "productName": "Super magnet na klientov",
-    "version": "1.0.0"
-  },
-  "tauri": {
-    "allowlist": {
-      "all": false
-    },
+  "app": {
     "windows": [],
-    "bundle": {
-      "active": true,
-      "identifier": "sk.supermagnet.desktop",
-      "targets": [
-        "nsis"
-      ],
-      "icon": [
-        "icons/app.ico"
-      ],
-      "resources": [
-        "server/**/*"
-      ],
-      "windows": {
-        "nsis": {
-          "installMode": "currentUser"
-        }
-      }
-    },
     "security": {
       "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/app.ico"
+    ],
+    "resources": [
+      "server/**/*"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
     }
   }
 }

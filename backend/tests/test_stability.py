@@ -62,8 +62,10 @@ def test_whisper_output_cleanup(monkeypatch, tmp_path):
     model.touch()
     monkeypatch.setenv("WHISPER_MODEL", str(model))
     outputs = []
+    monkeypatch.setenv("WHISPER_LANGUAGE", "sk")
 
     def run(args, **kwargs):
+        assert args[args.index("-l") + 1] == "sk"
         output = Path(args[args.index("-of") + 1] + ".txt")
         output.write_text("Test")
         outputs.append(output)

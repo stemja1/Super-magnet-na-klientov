@@ -24,6 +24,7 @@ for name in ("GMAIL", "GOOGLE"):
     os.environ[name + "_TOKEN_PATH"] = str(_DB) + name
     os.environ[name + "_CLIENT_ID"] = ""
 os.environ["WHISPER_MODEL"] = ""
+os.environ.pop("WHISPER_LANGUAGE", None)
 os.environ["LLM_MODEL_PATH"] = ""
 os.environ["LLM_DISABLED"] = "1"
 os.environ["EMBEDDINGS_DISABLED"] = "1"

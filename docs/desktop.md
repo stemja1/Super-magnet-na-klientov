@@ -32,3 +32,7 @@ Na testovacom účte Windows bez predchádzajúcej inštalácie použite z kore�
 Test porovná rozbalené súbory so zostavou okrem generovaného odinštalátora, vyhľadá známe názvy súkromných súborov a preverí spustenie servera, autentifikáciu, uloženie nastavení, zrušenie obnovy, opätovnú obnovu pri štarte a zachovanie predchádzajúceho stavu. Odinštaluje iba identifikovanú testovaciu kópiu a overí odstránenie registračného záznamu. Ak NSIS ponechá cestu k dočasnému priečinku, odstráni ju iba po overení obsahu a pôvodu.
 
 [Overenie verzie 1.0.0](release-1.0.0.md) zahŕňa aj obnovu zálohy z predošlej verzie. Lokálne prešiel negatívny test nesprávneho súčtu aj test balíka 0.10.0 x64 na Windows 11 Pro. Skúška na čistom obraze Windows bez vývojárskych nástrojov, podpisovanie, bezpečnostný audit a aktualizácia medzi dvoma publikovanými verziami ostávajú otvorené.
+
+## Slovenské hovory
+
+Pred spustením nastavte WHISPER_CLI na cestu k whisper-cli.exe, WHISPER_MODEL na cestu k viacjazyčnému ggml-small.bin a WHISPER_LANGUAGE na sk. Pre rôzne jazyky ponechajte auto. [Výsledky a hranice merania](release-1.0.0.md#slovenský-prepis).

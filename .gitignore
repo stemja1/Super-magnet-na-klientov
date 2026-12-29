@@ -26,6 +26,7 @@ npm-debug.log*
 
 # ---- Tauri ----
 frontend/src-tauri/target/
+frontend/src-tauri/gen/schemas/
 
 # ---- Secrets / encryption ----
 .enc_key

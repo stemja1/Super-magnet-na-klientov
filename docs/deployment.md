@@ -43,16 +43,11 @@ export LLM_GPU_LAYERS=-1     # všetky vrstvy na GPU
 Pri 7B Q4_K_M (~4.5 GB) zostáva dostatok VRAM. Ak nestačí, zvoľ 3B model alebo
 `LLM_GPU_LAYERS=0` (CPU).
 
-## 4. Tauri desktop (plán Sprintu 10)
+## 4. Tauri 2 pre Windows x64
 
-```bash
-cd frontend
-npm ci
-npm run tauri dev     # vývoj v desktopovom okne
-npm run tauri build   # inštalátor (Windows/Linux)
-```
-Poznámka: `tauri.conf.json` je pripravený; `src-tauri/` rustový projekt sa pridá
-v Sprinte 10. Uvedené príkazy zatiaľ nie sú funkčné.
+Postup je v [návode pre desktop](desktop.md). Spustite z koreňa projektu
+`./scripts/build_desktop.ps1` v PowerShelli po príprave prostredia.
+Samotný príkaz Tauri nepripraví externý server ani knižnice modelu.
 
 ## 5. Jednoklikový inštalátor
 

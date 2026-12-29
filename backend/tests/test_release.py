@@ -17,7 +17,11 @@ def test_release_versions(client):
     assert client.get("/openapi.json").json()["info"]["version"] == VERSION
     for name in ("package.json", "package-lock.json"):
         assert json.loads((root/name).read_bytes())["version"] == VERSION
-    assert json.loads((root/"src-tauri/tauri.conf.json").read_bytes())["package"]["version"] == VERSION
+    desktop = json.loads((root/"src-tauri/tauri.conf.json").read_bytes())
+    assert desktop["version"] == VERSION
+    assert desktop["mainBinaryName"] == desktop["productName"] == "Super magnet na klientov"
+    assert desktop["identifier"] == "sk.supermagnet.desktop"
+    assert desktop["bundle"]["windows"]["nsis"]["installMode"] == "currentUser"
     assert tomllib.loads((root/"src-tauri/Cargo.toml").read_text())["package"]["version"] == VERSION
 
 
@@ -60,3 +64,16 @@ def test_paused_export_does_not_block_commit(tmp_path):
             asyncio.run(pause(export_leads_csv(db)))
     finally:
         engine.dispose()
+
+
+def test_nsis_marker_only(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "scripts"))
+    from check_nsis import matches
+
+    build = b"before__TAURI_BUNDLE_TYPE_VAR_UNKafter"
+    packaged = b"before__TAURI_BUNDLE_TYPE_VAR_NSSafter"
+    assert matches(build, packaged)
+    assert not matches(build, packaged + b"x")
+    assert not matches(build, b"X" + packaged[1:])
+    assert not matches(build, build)
+    assert not matches(build * 2, packaged + build)

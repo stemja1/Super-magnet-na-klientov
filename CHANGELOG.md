@@ -2,6 +2,7 @@
 
 ## 1.0.0 · kandidát na vydanie
 
+- Migrácia na Tauri 2.13.1 odstránila sedem upozornení RustSec. Pribudlo lokálne meranie slovenského prepisu.
 - Zlyhanie nastaveného Whisperu vráti chybu bez simulovaného textu. Pribudli voliteľné integračné testy prepisu a slovenského vyhľadávania.
 - Jednotná verzia rozhraní a balíka, aktualizované závislosti a test prechodu z 0.10.0.
 - Export CSV s obmedzenou pamäťou uvoľní databázu pred prenosom.

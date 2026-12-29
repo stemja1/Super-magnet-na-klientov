@@ -39,7 +39,10 @@ try {
         } else {
             Join-Path $build $relative
         }
-        if ((Get-FileHash -LiteralPath $original).Hash -ne (Get-FileHash -LiteralPath $item.FullName).Hash) {
+        if ($relative -eq 'Super magnet na klientov.exe') {
+            & (Join-Path $root ($Venv + '\Scripts\python.exe')) (Join-Path $PSScriptRoot 'check_nsis.py') $original $item.FullName
+            if ($LASTEXITCODE -ne 0) { throw 'Unexpected NSIS executable' }
+        } elseif ((Get-FileHash -LiteralPath $original).Hash -ne (Get-FileHash -LiteralPath $item.FullName).Hash) {
             throw "Unexpected payload: $relative"
         }
     }

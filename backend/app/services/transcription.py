@@ -22,14 +22,17 @@ class TranscriptionService:
     def transcribe(self, audio_path: str) -> dict:
         cli = os.getenv("WHISPER_CLI", "whisper-cli")
         model = os.getenv("WHISPER_MODEL", "")
+        language = os.getenv("WHISPER_LANGUAGE", "auto").strip().lower() or "auto"
         if model:
+            if language != "auto" and language != "sk":
+                raise TranscriptionError("WHISPER_LANGUAGE musí byť auto alebo sk.")
             if not os.path.isfile(model):
                 raise TranscriptionError("Model prepisu nie je dostupný.")
             try:
                 with tempfile.TemporaryDirectory() as directory:
                     prefix = os.path.join(directory, "out")
                     subprocess.run(
-                        [cli, "-f", audio_path, "-m", model, "-l", "auto", "-otxt", "-of", prefix],
+                        [cli, "-f", audio_path, "-m", model, "-l", language, "-otxt", "-of", prefix],
                         capture_output=True, check=True, timeout=300,
                     )
                     with open(prefix + ".txt", encoding="utf-8") as f:
