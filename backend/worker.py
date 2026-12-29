@@ -13,15 +13,13 @@ def cycle(allow_mail=False, mailbox=None):
     with SessionLocal() as db:
         if mailbox:
             cursor, seen = None, set()
-            for _ in range(100):
+            while True:
                 cursor = sync(db, mailbox, cursor)["next_cursor"]
                 if not cursor:
                     break
                 if cursor in seen:
                     raise RuntimeError("Mailbox cursor repeated. Delivery suspended.")
                 seen.add(cursor)
-            else:
-                raise RuntimeError("Incomplete mailbox scan. Delivery suspended.")
         result = {"workflow_steps": tick(db, allow_mail)}
         if allow_mail:
             result["campaigns"] = run_due(db)

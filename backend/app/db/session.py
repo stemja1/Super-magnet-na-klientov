@@ -38,6 +38,8 @@ def init_db() -> None:
         os.chmod(engine.url.database, 0o600)
     Base.metadata.create_all(bind=engine)
     _migrate()
+    with SessionLocal() as db:
+        app.services.email.inbox.reconcile(db)
 
 
 def _migrate() -> None:

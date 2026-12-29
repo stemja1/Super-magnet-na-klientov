@@ -15,7 +15,7 @@ from app.db.session import Base
 from app.models.lead import Lead
 from app.models.sequence import SequenceEnrollment
 from app.services.email.gmail import get_client
-from app.services.email.preferences import DeliveryDenied, address
+from app.services.email.preferences import DeliveryDenied, MailEvent, address
 from app.services.email.transport import MailUnavailable, config
 
 LIMIT = 2 * 1024 * 1024
@@ -69,12 +69,39 @@ def imap_batch(cursor):
         return raw, str(ids[24]) if len(ids) > 25 else None
 
 
+def decision(body):
+    """Only explicit standalone commands before quoted lines or signature."""
+    lines = []
+    for line in body.strip().splitlines():
+        if line.lstrip().startswith(">") or line.strip() == "--":
+            break
+        lines.append(line)
+    text = " ".join(" ".join(lines).casefold().split()).rstrip(".!")
+    if text in {"unsubscribe", "odhlásiť", "odhláste ma", "stop", "stop sending"}:
+        return "unsubscribe"
+    if text in {"nekontaktujte ma", "nekontaktujte nás", "nemám záujem", "nemáme záujem"}:
+        return "refusal"
+    return None
+
+
+def reconcile(db):
+    """Recover decisions from pre-automation inboxes, including messages since deleted."""
+    if db.get_bind().dialect.name == "sqlite":
+        db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    blocked = select(MailEvent.email).where(MailEvent.action.in_(("unsubscribe", "refusal")))
+    rows = select(Reply).where(Reply.sender.not_in(blocked)).execution_options(yield_per=100)
+    for reply in db.scalars(rows):
+        action = decision(reply.body)
+        if action:
+            db.add(MailEvent(email=reply.sender, action=action, evidence="reply:" + reply.key,
+                             actor="inbox"))
+    db.commit()
+
+
 def ingest(db, raw, source):
     if not raw or len(raw) > LIMIT:
         return "skipped"
     msg = BytesParser(policy=policy.default).parsebytes(raw)
-    if not (msg.get("In-Reply-To") or msg.get("References")):
-        return "skipped"
     if len(msg.get_all("From", [])) != 1 or len(msg["From"].addresses) != 1:
         return "skipped"
     try:
@@ -84,13 +111,6 @@ def ingest(db, raw, source):
     leads = select(Lead.id).where(func.lower(func.trim(Lead.email)) == sender)
     if db.scalar(leads.limit(1)) is None:
         return "skipped"
-    digest = hashlib.sha256()
-    digest.update(sender.encode())
-    digest.update(b"\0")
-    digest.update(str(msg["Message-ID"]).encode() if msg.get("Message-ID") else raw)
-    key = digest.hexdigest()
-    if db.get(Reply, key):
-        return "duplicate"
     part = msg.get_body(preferencelist=("plain",))
     body = ""
     if part:
@@ -98,9 +118,21 @@ def ingest(db, raw, source):
             body = part.get_content(errors="replace")[:8000]
         except LookupError:
             body = (part.get_payload(decode=True) or b"").decode(errors="replace")[:8000]
+    action = decision(body)
+    if not (action or msg.get("In-Reply-To") or msg.get("References")):
+        return "skipped"
+    digest = hashlib.sha256()
+    digest.update(sender.encode())
+    digest.update(b"\0")
+    digest.update(str(msg["Message-ID"]).encode() if msg.get("Message-ID") else raw)
+    key = digest.hexdigest()
+    if db.get(Reply, key):
+        return "duplicate"
     db.add(Reply(key=key, sender=sender, subject=str(msg.get("Subject", ""))[:500],
                  body=body.replace("\x00", ""), source=source))
     try:
+        if action:
+            db.add(MailEvent(email=sender, action=action, evidence="reply:" + key, actor="inbox"))
         db.flush()
         db.query(SequenceEnrollment).filter(
             SequenceEnrollment.lead_id.in_(leads),
@@ -124,6 +156,8 @@ def sync(db, source, cursor):
 
 def recommendation(body):
     """Local, conservative suggestions. Never grant permission from a message."""
+    if decision(body):
+        return "Overte odmietnutie v pravidlách kontaktovania. Kontakt ďalej neoslovujte."
     text = body.split("\n>")[0].strip().casefold()
     if any(signal in text for signal in ("nekontaktujte", "odhlásiť", "odhláste", "nemáme záujem",
                                           "nemám záujem", "unsubscribe", "stop sending")):

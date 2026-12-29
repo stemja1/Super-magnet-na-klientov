@@ -17,7 +17,7 @@ Hodnotenie vychádza z kontroly zdrojov backendu, webu, inštalácie, modelovýc
 | Prepis | Simulovaný | Test s náhradou CLI overuje výstup a čistenie súborov. Skutočné audio a Whisper neoverené. Limit 50 MiB. |
 | Diagnostika | Funkčné | Autorizované API a obnovenie v Chromium. Ukazuje možnosti procesu, neskúša odosielanie ani dostupnosť externých účtov. |
 | Nasadenie | Čiastočne overené | Testy, lint, zostavenie webu a konfigurácia Compose. PostgreSQL, Redis ako front úloh, celý inštalátor a macOS neotestované. |
-| Tauri a plánovač | Nedokončené | Chýba Rust projekt a trvalé plánovanie. |
+| Tauri a plánovač | Nedokončené | Chýba Rust projekt a automatický štart workera. |
 
 ## Sprint 5B · porovnanie Qwen3
 
@@ -71,4 +71,4 @@ Zostáva história zmien, práca s viacerými kontaktmi, ŽR, licencované dáta
 
 ## Sprint 8 – plánovač
 
-[Lokálne spustenie a obmedzenia](docs/planovac.md). 115 testov prešlo, ESLint, build, Edge a 16 stavov Chromium bez chýb. Worker nie je nainštalovaný ako služba. Schránky nad 100 strán vyžadujú ďalší vývoj. Žiadne živé odosielanie neprebehlo.
+[Lokálne spustenie a obmedzenia](docs/planovac.md). Po doplnení automatizácie prešlo 123 backendových testov. Pri predchádzajúcej kontrole prešli ESLint, build, Edge a 16 stavov Chromium bez chýb. Worker nie je nainštalovaný ako služba. Test so 102 simulovanými stranami prešiel. Synchronizácia stále číta celú schránku. Žiadne živé odosielanie neprebehlo.

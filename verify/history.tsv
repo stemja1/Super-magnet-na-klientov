@@ -25,3 +25,21 @@ ts	id	event	commit	hash	note	result
 2026-12-28T17:04:08Z	mail-stop	sync	1698879	b6076111b3518c77	Reviewed schedule router registration, model imports and read-only reply suggestions. Regression checks run in local venv.	holds
 2026-12-28T17:04:09Z	mailbox	run	1698879	a219611c95f3eba5	exit 0, 7.8 s	holds
 2026-12-28T17:04:18Z	mailbox	sync	1698879	a219611c95f3eba5	Reviewed schedule router registration, model imports and read-only reply suggestions. Regression checks run in local venv.	holds
+2026-12-28T17:09:56Z	automation	add	1c0591a	c3d6b4511130cf76	One campaign step per recipient and explicit refusal blocks future mail	unchecked
+2026-12-28T17:11:17Z	automation	run	1c0591a	5dc49cb35496626d	exit 0, 4.7 s	holds
+2026-12-28T17:11:23Z	automation	sync	1c0591a	5dc49cb35496626d	Overené po pridaní rezervácie a pravidiel odpovedí	holds
+2026-12-28T17:11:24Z	mail-stop	run	1c0591a	fa2ad4eff8a0d58e	exit 0, 11.5 s	holds
+2026-12-28T17:11:37Z	mail-stop	sync	1c0591a	fa2ad4eff8a0d58e	Overené po pridaní rezervácie a pravidiel odpovedí	holds
+2026-12-28T17:11:38Z	mailbox	run	1c0591a	8035345b52b31f61	exit 0, 8.9 s	holds
+2026-12-28T17:11:48Z	mailbox	sync	1c0591a	8035345b52b31f61	Overené po pridaní rezervácie a pravidiel odpovedí	holds
+2026-12-28T17:11:50Z	schedule	run	1c0591a	8484e124450646fc	exit 0, 17.1 s	holds
+2026-12-28T17:12:08Z	schedule	sync	1c0591a	8484e124450646fc	Overené po pridaní rezervácie a pravidiel odpovedí	holds
+2026-12-28T17:12:32Z	automation	run	1c0591a	fb3b87126b265b88	exit 0, 4.8 s	holds
+2026-12-28T17:12:38Z	automation	sync	1c0591a	fb3b87126b265b88	Overené po pridaní rezervácie a pravidiel odpovedí	holds
+2026-12-28T17:12:39Z	mailbox	run	1c0591a	937d68ccebe44b64	exit 1, 9.6 s	broken
+2026-12-28T17:12:50Z	catalog	run	1c0591a	50dfcf4628c65947	exit 0, 8.7 s	holds
+2026-12-28T17:13:00Z	catalog	sync	1c0591a	50dfcf4628c65947	Overené po pridaní rezervácie a pravidiel odpovedí	holds
+2026-12-29T07:37:33Z	automation	run	1c0591a	329ef649b7ba37f7	exit 0, 4.5 s	holds
+2026-12-29T07:37:38Z	automation	sync	1c0591a	329ef649b7ba37f7	Overené poradie kontroly obsahu a duplicít	holds
+2026-12-29T07:37:40Z	mailbox	run	1c0591a	75c5ce29a90a9f5a	exit 0, 8.7 s	holds
+2026-12-29T07:37:49Z	mailbox	sync	1c0591a	75c5ce29a90a9f5a	Overené poradie kontroly obsahu a duplicít	holds

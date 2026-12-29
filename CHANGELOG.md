@@ -44,3 +44,10 @@ Pribudli SMTP s TLS, čítanie odpovedí z IMAP a Gmailu, následné správy, ko
 ## Sprint 8 – prvá časť
 
 - Trvalé plánovanie workflow, čakanie a zrušenie úloh, kontrola správ pred spracovaním a lokálne návrhy k odpovediam.
+
+
+## Sprint 8 – automatizácia
+
+- Worker kontroluje aj schránky nad 100 strán pred vykonaním úloh.
+- Rezervácia kroku podľa adresy bráni dvojitému odoslaniu kampane.
+- Presné odhlásenia a odmietnutia vrátane starších odpovedí sa zapisujú do pravidiel kontaktovania. Postup aktualizácie je v [návode](docs/planovac.md).

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import random
 from sqlalchemy import update, select
+from sqlalchemy.exc import IntegrityError
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
@@ -10,7 +11,7 @@ from typing import Dict, List, Optional
 from sqlalchemy.orm import Session
 
 from app.models.lead import Lead
-from app.models.sequence import Sequence, SequenceEnrollment
+from app.models.sequence import CampaignDelivery, Sequence, SequenceEnrollment
 from app.services.email.gmail import GmailConnector
 from app.services.email.transport import SMTPConnector, outgoing
 from app.services.email.preferences import DeliveryDenied, check
@@ -136,11 +137,38 @@ def run_due(
             subject = _render(step.get("subject", ""), lead)
             body = _render(step.get("body", ""), lead)
             try:
+                recipient = check(db, lead.email)
+            except DeliveryDenied:
+                enr.status = "stopped"
+                db.commit()
+                continue
+            reservation = CampaignDelivery(sequence_id=seq.id, recipient=recipient, step_index=index)
+            db.add(reservation)
+            try:
+                db.commit()
+            except IntegrityError:
+                db.rollback()
+                if not db.get(CampaignDelivery, (seq.id, recipient, index)):
+                    raise
+                db.execute(update(SequenceEnrollment).where(
+                    SequenceEnrollment.id == eid, SequenceEnrollment.status == "sending"
+                ).values(status="duplicate"))
+                db.commit()
+                continue
+            if enr.status != "sending" or (lead.email or "").strip().lower() != recipient:
+                db.execute(update(SequenceEnrollment).where(
+                    SequenceEnrollment.id == eid, SequenceEnrollment.status == "sending"
+                ).values(status="stopped"))
+                db.delete(reservation)
+                db.commit()
+                continue
+            try:
                 if isinstance(connector, (GmailConnector, SMTPConnector)):
-                    connector.send_email(to=lead.email, subject=subject, body=body, db=db)
+                    connector.send_email(to=recipient, subject=subject, body=body, db=db)
                 else:
-                    connector.send_email(to=check(db, lead.email, live=True), subject=subject, body=body)
+                    connector.send_email(to=check(db, recipient, live=True), subject=subject, body=body)
             except DeliveryDenied as exc:
+                db.delete(reservation)
                 result["status"] = "waiting_basis" if str(exc) == "missing_basis" else "stopped"
             except Exception:
                 # The server may have accepted the message before the connection failed.

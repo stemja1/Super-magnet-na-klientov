@@ -52,6 +52,15 @@ class SequenceEnrollment(Base):
     next_run_at = Column(DateTime, default=_now)
 
 
+class CampaignDelivery(Base):
+    """Durable reservation retained after success or an ambiguous transport failure."""
+    __tablename__ = "campaign_deliveries"
+
+    sequence_id = Column(Integer, ForeignKey("sequences.id", ondelete="CASCADE"), primary_key=True)
+    recipient = Column(String(254), primary_key=True)
+    step_index = Column(Integer, primary_key=True)
+
+
 class Workflow(Base):
     __tablename__ = "workflows"
 
