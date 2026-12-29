@@ -55,3 +55,5 @@ ts	id	event	commit	hash	note	result
 2026-12-29T07:51:15Z	companies	sync	3330c3e	bf3ee1508f9c7950	Overené po pridaní fáz obchodu	holds
 2026-12-29T07:51:15Z	overview	run	3330c3e	33241d34403da967	exit 0, 3.6 s	holds
 2026-12-29T07:51:20Z	overview	sync	3330c3e	33241d34403da967	Overené po pridaní fáz obchodu	holds
+2026-12-29T07:59:59Z	desktop	add	5df184b	1792822294ae7a15	Unverified adapters use CPU and local inventory excludes file contents and paths	unchecked
+2026-12-29T08:00:00Z	desktop	run	5df184b	1792822294ae7a15	exit 0, 3.1 s	holds

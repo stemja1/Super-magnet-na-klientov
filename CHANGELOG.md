@@ -59,3 +59,7 @@ Slovenská navigácia a voľba témy. Obchodný prehľad počíta celú databáz
 ## Sprint 9 – obchodné rozhranie
 
 Trvalé obchodné fázy, ochrana pred zastaraným zápisom, report s CSV, vetvenie a kópie postupov, slovenské popisy a kontrola ID kontaktov.
+
+## Sprint 10 – úvodná diagnostika
+
+Pridaná lokálna detekcia hardvéru a inventár GGUF pre budúceho sprievodcu. Bez zápisu do nastavení.

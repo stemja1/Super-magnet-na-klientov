@@ -238,3 +238,15 @@ Po prihlásení otvorte Prehľad. Ukazuje všetky kontakty, podiel hodnotených 
 ## Sprint 9 – obchodné rozhranie
 
 [Kanban, reporty a vizuálny editor postupov](docs/rozhranie.md)
+
+## Sprint 10 – kontrola pred nastavením desktopu
+
+V koreňovom priečinku spustite vo Windows nasledujúci príkaz. Stačí Python 3.12.
+
+~~~powershell
+py -3.12 -X utf8 backend/desktop_check.py
+~~~
+
+Voľba --json pripraví výstup pre budúceho sprievodcu. Kontrola používa lokálne CIM a systémový vulkaninfo.exe. Pre jediný adaptér AMD Radeon RX 7700 XT zistený cez Vulkan a aspoň 15 000 MiB viditeľnej RAM navrhne úplný presun vrstiev. Pri inom výsledku navrhne CPU. Nastavenia nemení. Pri oboch režimoch navrhne kontext 4096 a najviac šesť fyzických jadier.
+
+Z adresára models/gguf zobrazí názvy, veľkosti a výsledok kontroly prvých štyroch bajtov. Neoveruje celý obsah ani voľnú VRAM. Pred spustením väčšieho modelu skontrolujte dostupnú pamäť a použite [benchmark](docs/radeon.md). Výstup môže obsahovať vlastné názvy súborov. Zostáva lokálny.

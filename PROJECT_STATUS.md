@@ -80,3 +80,7 @@ GET /api/leads/overview vyžaduje prihlásenie a počíta kontakty nezávisle od
 ## Sprint 9 – obchodné rozhranie
 
 [Kanban, reporty a editor](docs/rozhranie.md) sú implementované. Prešlo 125 backendových testov, ESLint, build a lokálny scenár Edge. Chromium skontrolovalo 12 stavov v štyroch veľkostiach. Živá pošta ani reálny prepis neboli súčasťou skúšky.
+
+## Sprint 10 – úvodná diagnostika
+
+Lokálny nástroj backend/desktop_check.py overený na Windows 11 Pro s Ryzen 5 5600, RX 7700 XT a Qwen3 8B Q4_K_M. Overený text aj JSON. Profily bez Vulkanu sú pokryté simulovanými testami. Tauri má konfiguráciu, chýba Rust aplikácia a inštalátor.
