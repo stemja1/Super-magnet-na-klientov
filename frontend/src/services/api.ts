@@ -337,6 +337,10 @@ export async function transcribeFile(file: File, token: string): Promise<any> {
     headers: authHeader(token),
     body: form,
   });
+  if (res.status === 503) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.detail || "Lokálny prepis nie je dostupný.");
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

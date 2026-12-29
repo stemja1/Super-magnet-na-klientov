@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.models.user import User
-from app.services.transcription import TranscriptionService
+from app.services.transcription import TranscriptionError, TranscriptionService
+from starlette.concurrency import run_in_threadpool
 
 router = APIRouter(
     prefix="/api/transcription",
@@ -36,7 +37,9 @@ async def transcribe(file: UploadFile = File(...), _: User = Depends(get_current
         tmp.write(await file.read())
         path = tmp.name
     try:
-        return _service.transcribe(path)
+        return await run_in_threadpool(_service.transcribe, path)
+    except TranscriptionError as exc:
+        raise HTTPException(503, str(exc)) from exc
     finally:
         try:
             os.unlink(path)
