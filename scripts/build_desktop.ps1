@@ -58,7 +58,7 @@ try {
     Set-Location frontend
     Invoke-BuildStep 'npm.cmd' @('run','lint')
     Invoke-BuildStep 'npm.cmd' @('run','build')
-    Invoke-BuildStep 'cargo' @('test','--manifest-path','src-tauri/Cargo.toml','--release','--locked','--features','custom-protocol','-j','5')
+    Invoke-BuildStep 'cargo' @('test','--lib','--manifest-path','src-tauri/Cargo.toml','--release','--locked','--features','custom-protocol','-j','5')
     Invoke-BuildStep 'npm.cmd' @('run','tauri','--','build','--bundles','nsis')
     $version = (Get-Content 'src-tauri/tauri.conf.json' -Raw | ConvertFrom-Json).package.version
     $setup = Get-Item "src-tauri/target/release/bundle/nsis/*_${version}_x64-setup.exe"

@@ -27,3 +27,7 @@ V samostatnom prostredí vydania pip check prešiel. pip-audit po aktualizácii 
 cargo-audit 0.23.0 skontroloval 421 závislostí a uviedol sedem upozornení. Štyri sa týkajú údržby chrono, fxhash, instant a proc-macro-error. Ďalšie sú glib (RUSTSEC-2024-0429), rand 0.7.3 (RUSTSEC-2026-0097) a tao (RUSTSEC-2026-0717). V strome pre Windows sa glib nenachádzal, upozornenie tao sa týka X11 a rand sa vyskytuje cez phf_generator. Pred distribúciou treba vyhodnotiť prechod na novšiu vetvu Tauri. Audit závislostí nie je kompletný bezpečnostný audit.
 
 Pred verejnou distribúciou zostáva podpis, čistý spotrebiteľský Windows bez vývojárskych nástrojov a overenie aktualizácie medzi publikovanými inštalátormi. Správy neboli reálne odoslané. Živé OAuth, Gmail, SMTP, IMAP, Google Sheets a Docs, reálny zvuk, neurónové embeddings a FAISS neboli v tomto behu overené. Nevystavujte lokálne API verejne.
+
+## Testy desktopu
+
+Validácia lokálnej adresy servera sa testuje cez cargo test --lib bez inicializácie grafickej aplikácie. Zostavenie Tauri, skúška zabaleného servera a inštalačný test prebiehajú samostatne. Test knižnice neoveruje spustenie okna WebView2.
