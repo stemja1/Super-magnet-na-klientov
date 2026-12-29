@@ -5,22 +5,22 @@ import csv
 import tempfile
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StrictBool
 from sqlalchemy.orm import Session
 
-from app.api.auth import get_current_user
+from app.api.auth import get_current_user, require_admin
+from app.api import google_export
 from app.db.session import get_db
 from app.models.lead import Lead
-from app.models.user import User
 from app.services.integrations.sheets_docs import SheetsDocsConnector
 
 router = APIRouter(
     prefix="/api/export",
     tags=["export"],
-    dependencies=[Depends(get_current_user)],
 )
+router.include_router(google_export.router)
 
 _FIELDS = ["id", "company_name", "ico", "contact_name", "email", "phone", "sector", "company_size", "score", "enriched", "source"]
 
@@ -31,7 +31,7 @@ def _csv_value(value):
     return value
 
 
-@router.get("/leads.csv")
+@router.get("/leads.csv", dependencies=[Depends(get_current_user)])
 def export_leads_csv(db: Session = Depends(get_db)):
     def chunks():
         rows = db.query(*(getattr(Lead, field) for field in _FIELDS)).order_by(Lead.id)
@@ -55,6 +55,7 @@ def export_leads_csv(db: Session = Depends(get_db)):
 
 class SheetsExportRequest(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
+    all_leads: StrictBool = False
     spreadsheet_id: str
     rows: Optional[List[List[str]]] = None
     range: str = "Sheet1"
@@ -62,6 +63,7 @@ class SheetsExportRequest(BaseModel):
 
 class DocsExportRequest(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
+    all_leads: StrictBool = False
     title: str
     content: Optional[str] = None
 
@@ -74,16 +76,24 @@ def _lead_rows(db: Session) -> List[List[str]]:
     return rows
 
 
-@router.post("/google-sheets")
+@router.post("/google-sheets", dependencies=[Depends(require_admin)])
 def to_sheets(req: SheetsExportRequest, db: Session = Depends(get_db)):
-    rows = req.rows or _lead_rows(db)
-    return SheetsDocsConnector().append_rows(req.spreadsheet_id, rows, req.range)
+    connector = SheetsDocsConnector()
+    if "rows" in req.model_fields_set and (req.all_leads or not req.rows):
+        raise HTTPException(422, "Zadajte neprázdne riadky alebo potvrďte úplný export.")
+    with google_export.authorized_write(connector.client, req.all_leads or bool(req.rows)):
+        rows = _lead_rows(db) if req.all_leads else req.rows or []
+        return connector.append_rows(req.spreadsheet_id, rows, req.range)
 
 
-@router.post("/google-docs")
+@router.post("/google-docs", dependencies=[Depends(require_admin)])
 def to_docs(req: DocsExportRequest, db: Session = Depends(get_db)):
+    connector = SheetsDocsConnector()
     text = req.content or ""
-    if not text:
-        leads = db.query(Lead).order_by(Lead.id).all()
-        text = "\n".join(f"- {l.company_name} ({l.email or '?'})" for l in leads)
-    return SheetsDocsConnector().create_doc(req.title, text)
+    if "content" in req.model_fields_set and (req.all_leads or not text.strip()):
+        raise HTTPException(422, "Zadajte neprázdny text alebo potvrďte úplný export.")
+    with google_export.authorized_write(connector.client, req.all_leads or bool(text.strip())):
+        if req.all_leads:
+            leads = db.query(Lead).order_by(Lead.id).all()
+            text = "\n".join(f"- {l.company_name} ({l.email or '?'})" for l in leads)
+        return connector.create_doc(req.title, text)

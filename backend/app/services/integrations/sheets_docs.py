@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 import uuid
+from urllib.parse import quote
+from threading import Lock
 from typing import List, Optional
 
 from app.services.integrations.google_oauth import GoogleOAuthClient
@@ -26,13 +28,15 @@ def _make_client() -> GoogleOAuthClient:
 
 
 _client: Optional[GoogleOAuthClient] = None
+_client_lock = Lock()
 
 
 def get_client() -> GoogleOAuthClient:
     global _client
-    if _client is None:
-        _client = _make_client()
-    return _client
+    with _client_lock:
+        if _client is None:
+            _client = _make_client()
+        return _client
 
 
 class SheetsDocsConnector:
@@ -43,8 +47,8 @@ class SheetsDocsConnector:
         if self.client.mode() == "sandbox":
             return {"status": "simulated", "appended": len(rows), "mode": "sandbox"}
         url = (
-            f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}"
-            f"/values/{range}:append?valueInputOption=RAW"
+            f"https://sheets.googleapis.com/v4/spreadsheets/{quote(spreadsheet_id, safe='')}"
+            f"/values/{quote(range, safe='')}:append?valueInputOption=RAW"
         )
         self.client.api_call("POST", url, {"values": rows})
         return {"status": "ok", "appended": len(rows), "mode": "live"}

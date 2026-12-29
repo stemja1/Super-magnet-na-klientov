@@ -251,20 +251,20 @@ export async function exportLeadsCsv(token: string): Promise<Blob> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.blob();
 }
-export async function exportSheets(spreadsheetId: string, token: string): Promise<any> {
+export async function exportSheets(spreadsheetId: string, token: string, selection: { rows: string[][] } | { all_leads: true }): Promise<any> {
   const res = await fetch(`${API_BASE}/api/export/google-sheets`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeader(token) },
-    body: JSON.stringify({ spreadsheet_id: spreadsheetId }),
+    body: JSON.stringify({ spreadsheet_id: spreadsheetId, ...selection }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
-export async function exportDocs(title: string, token: string): Promise<any> {
+export async function exportDocs(title: string, token: string, selection: { content: string } | { all_leads: true }): Promise<any> {
   const res = await fetch(`${API_BASE}/api/export/google-docs`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeader(token) },
-    body: JSON.stringify({ title }),
+    body: JSON.stringify({ title, ...selection }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();

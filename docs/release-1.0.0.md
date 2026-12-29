@@ -109,3 +109,7 @@ Zabalený server v izolovanom profile pre IČO 31333532 úspešne obnovil údaje
 ## Kontrolný postup
 
 [Windows 11 Sandbox, podpis a živé integrácie](windows-acceptance.md). Spustenie hosťovského Windows 11 je zatiaľ blokované vypnutou virtualizáciou vo firmvéri.
+
+## OAuth pre export
+
+Samostatný backend podporuje [pripojenie Google Sheets a Docs](windows-acceptance.md#pripojenie-google-sheets-a-docs). Nové integračné testy používajú simulované odpovede Google s reálnym šifrovaním lokálnych tokenov. Testujú oprávnenia, jednorazový návrat, odmietnutie, obnovu prístupu, výber údajov a oba exporty. Živý súhlas a zápis do Google zostávajú neoverené. Účet môže pripojiť a používať iba správca. Klienti API musia pre celý zoznam výslovne poslať all_leads=true.

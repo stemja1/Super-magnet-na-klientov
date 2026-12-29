@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Super magnet na klientov — Backend API
-  description: Lokálny, open-source Apollo.io klon optimalizovaný pre slovenský B2B trh (ORSR, FinStat,
-    Živnostenský register). Všetka LLM inference prebieha lokálne.
+  description: Lokálny, open-source Apollo.io klon optimalizovaný pre slovenský B2B
+    trh (ORSR, FinStat, Živnostenský register). Všetka LLM inference prebieha lokálne.
   version: 1.0.0
   license:
     name: MIT
@@ -1550,6 +1550,46 @@ paths:
           content:
             application/json:
               schema: {}
+  /api/export/status:
+    get:
+      tags:
+      - export
+      summary: Status
+      operationId: status_api_export_status_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+  /api/export/auth-url:
+    get:
+      tags:
+      - export
+      summary: Auth Url
+      operationId: auth_url_api_export_auth_url_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - HTTPBearer: []
+  /api/export/callback:
+    get:
+      tags:
+      - export
+      summary: Callback
+      operationId: callback_api_export_callback_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
 components:
   schemas:
     Body_batch_api_companies_import_post:
@@ -1603,6 +1643,10 @@ components:
       title: DeliverabilityRequest
     DocsExportRequest:
       properties:
+        all_leads:
+          type: boolean
+          title: All Leads
+          default: false
         title:
           type: string
           title: Title
@@ -2131,6 +2175,10 @@ components:
       title: SequenceCreate
     SheetsExportRequest:
       properties:
+        all_leads:
+          type: boolean
+          title: All Leads
+          default: false
         spreadsheet_id:
           type: string
           title: Spreadsheet Id

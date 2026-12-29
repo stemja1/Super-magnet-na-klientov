@@ -70,3 +70,11 @@ ts	id	event	commit	hash	note	result
 2026-12-29T09:15:05Z	catalog	sync	12c89f6	f7528c98623b1e3b	Overená zhoda verzií, dávkovanie CSV a obnova v 1.0.0	holds
 2026-12-29T12:44:59Z	release	run	12c89f6	dd9c596b8e2a6768	exit 0, 3.7 s	holds
 2026-12-29T12:45:03Z	release	sync	12c89f6	dd9c596b8e2a6768	Overený zápis pri pozastavenom exporte	holds
+2026-12-29T19:24:26Z	google-export	add	a4b1891	b0df40ec2274988d	Only administrators initiate Google export consent and writes, callback requires unexpired single-use state bound to the browser and failed exchanges preserve existing credentials	unchecked
+2026-12-29T19:24:36Z	google-export	run	a4b1891	b0df40ec2274988d	exit 0, 8.6 s	holds
+2026-12-29T19:24:46Z	release	run	a4b1891	31eb7458de1ef51b	exit 0, 4.7 s	holds
+2026-12-29T19:24:51Z	release	sync	a4b1891	31eb7458de1ef51b	CSV authentication now scoped to the CSV route so the external callback can be reached. Ordered CSV batching and version checks unchanged.	holds
+2026-12-29T19:26:54Z	google-export	run	a4b1891	aa4bcbc7f7e021d5	exit 0, 10.1 s	holds
+2026-12-29T19:27:05Z	google-export	sync	a4b1891	aa4bcbc7f7e021d5	Reviewed one-use browser cookie, PKCE, admin-only writes, explicit all_leads selection and revoked/expired token handling	holds
+2026-12-29T19:27:07Z	release	run	a4b1891	2d0bc374f034a636	exit 0, 4.7 s	holds
+2026-12-29T19:27:12Z	release	sync	a4b1891	2d0bc374f034a636	CSV authentication and bounded output unchanged. Google write guards are isolated.	holds

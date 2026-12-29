@@ -165,15 +165,17 @@ curl -X POST http://localhost:8000/api/sequences/$SID/enroll \
 curl -X POST http://localhost:8000/api/sequences/$SID/run -H "Authorization: Bearer $TOK"
 ```
 
-**Export: CSV (backend), Google Sheets / Docs (OAuth, sandbox fallback)**
+**Export CSV, Google Sheets a Docs**
+
+[Pripojenie Google pre správcu](docs/windows-acceptance.md#pripojenie-google-sheets-a-docs) používa samostatný backend s pevnou adresou. V režime live nasledujúce POST požiadavky zapíšu skúšobné údaje do účtu Google. Spustite ich až po súhlase so zápisom.
 ```bash
 curl http://localhost:8000/api/export/leads.csv -H "Authorization: Bearer $TOK"
 curl -X POST http://localhost:8000/api/export/google-sheets \
   -H "Content-Type: application/json" -H "Authorization: Bearer $TOK" \
-  -d '{"spreadsheet_id":"VASE_ID"}'
+  -d '{"spreadsheet_id":"VASE_ID","rows":[["TEST"]]}'
 curl -X POST http://localhost:8000/api/export/google-docs \
   -H "Content-Type: application/json" -H "Authorization: Bearer $TOK" \
-  -d '{"title":"Report leadov"}'
+  -d '{"title":"Skúška","content":"TEST"}'
 ```
 
 > 💡 **XLSX export** prebieha priamo vo frontere cez **SheetJS** (tlačidlo
@@ -181,7 +183,7 @@ curl -X POST http://localhost:8000/api/export/google-docs \
 > integrácie vyžadujú OAuth poverenia (env `GMAIL_CLIENT_ID/SECRET`,
 > `GOOGLE_CLIENT_ID/SECRET`); bez nich bežia v sandbox režime.
 
-> 🔒 Endpointy `/api/email`, `/api/sequences`, `/api/export` vyžadujú JWT.
+> CSV vyžaduje prihlásenie. Google export a začatie autorizácie vyžadujú správcu. Návrat z Googlu používa jednorazový stav a cookie.
 
 ### Sprint 3 — Workflows, A/B testy, deliverability, transkripcia
 

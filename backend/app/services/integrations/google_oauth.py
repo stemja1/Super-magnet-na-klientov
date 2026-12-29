@@ -10,7 +10,9 @@ import json
 import os
 import secrets
 import time
+from threading import RLock
 import urllib.parse
+from urllib.error import HTTPError
 import urllib.request
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
@@ -41,11 +43,19 @@ class GoogleOAuthClient:
         self.redirect_uri = redirect_uri or ""
         self.scopes = scopes
         self.token_path = token_path or os.getenv("GOOGLE_TOKEN_PATH", ".google_tokens.json")
+        self._lock = RLock()
+        self.reconnect_required = False
         self.tokens = self._load()
 
     # ---- config ----
     def is_configured(self) -> bool:
         return bool(self.client_id and self.client_secret and self.redirect_uri)
+
+    def needs_reconnect(self):
+        return self.reconnect_required or bool(
+            self.tokens.access_token and not self.tokens.refresh_token
+            and self.tokens.expires_at <= time.time() + 60
+        )
 
     def mode(self) -> str:
         return "live" if (self.is_configured() and self.tokens.access_token) else "sandbox"
@@ -64,7 +74,7 @@ class GoogleOAuthClient:
         }
         return GOOGLE_AUTH_ENDPOINT + "?" + urllib.parse.urlencode(params), state
 
-    def exchange_code(self, code: str) -> GoogleTokens:
+    def exchange_code(self, code: str, *, verifier: Optional[str] = None) -> GoogleTokens:
         data = {
             "code": code,
             "client_id": self.client_id,
@@ -72,6 +82,8 @@ class GoogleOAuthClient:
             "redirect_uri": self.redirect_uri,
             "grant_type": "authorization_code",
         }
+        if verifier:
+            data["code_verifier"] = verifier
         req = urllib.request.Request(
             GOOGLE_TOKEN_ENDPOINT,
             data=urllib.parse.urlencode(data).encode(),
@@ -79,14 +91,26 @@ class GoogleOAuthClient:
         )
         with urllib.request.urlopen(req, timeout=15) as r:
             tok = json.loads(r.read())
-        self.tokens = GoogleTokens(
-            access_token=tok.get("access_token", ""),
-            refresh_token=tok.get("refresh_token", ""),
-            expires_at=time.time() + tok.get("expires_in", 3600),
-            scopes=self.scopes,
-        )
-        self._save()
-        return self.tokens
+        return self._store_response(tok, refresh=False)
+
+    def _store_response(self, tok, *, refresh):
+        if not isinstance(tok, dict) or not isinstance(tok.get("access_token"), str) or not tok["access_token"].strip():
+            raise ValueError("Invalid OAuth token")
+        scopes = tok.get("scope", self.scopes)
+        if not isinstance(scopes, str) or not set(self.scopes.split()).issubset(scopes.split()):
+            raise ValueError("Missing OAuth scopes")
+        ttl = tok.get("expires_in", 3600)
+        if type(ttl) is not int or ttl <= 0:
+            raise ValueError("Invalid OAuth expiry")
+        refresh_token = tok.get("refresh_token", self.tokens.refresh_token if refresh else "")
+        if not isinstance(refresh_token, str):
+            raise ValueError("Invalid refresh token")
+        candidate = GoogleTokens(tok["access_token"], refresh_token, time.time() + ttl, scopes)
+        with self._lock:
+            self._save(candidate)
+            self.tokens = candidate
+            self.reconnect_required = False
+        return candidate
 
     # ---- authenticated API calls ----
     def _ensure_access_token(self) -> str:
@@ -109,11 +133,14 @@ class GoogleOAuthClient:
             data=urllib.parse.urlencode(data).encode(),
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
-        with urllib.request.urlopen(req, timeout=15) as r:
-            tok = json.loads(r.read())
-        self.tokens.access_token = tok.get("access_token", self.tokens.access_token)
-        self.tokens.expires_at = time.time() + tok.get("expires_in", 3600)
-        self._save()
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                tok = json.loads(r.read())
+        except HTTPError as exc:
+            if exc.code in (400, 401):
+                self.reconnect_required = True
+            raise
+        self._store_response(tok, refresh=True)
 
     def api_call(
         self,
@@ -122,7 +149,8 @@ class GoogleOAuthClient:
         body: Optional[Any] = None,
         extra_headers: Optional[Dict[str, str]] = None,
     ) -> Any:
-        token = self._ensure_access_token()
+        with self._lock:
+            token = self._ensure_access_token()
         headers = {"Authorization": f"Bearer {token}"}
         if extra_headers:
             headers.update(extra_headers)
@@ -153,7 +181,7 @@ class GoogleOAuthClient:
             return self.tokens
         return GoogleTokens(**json.loads(self._cipher().decrypt(data)))
 
-    def _save(self) -> None:
+    def _save(self, candidate=None) -> None:
         from app.private import write_private
-        data = json.dumps(self.tokens.__dict__).encode()
+        data = json.dumps((candidate or self.tokens).__dict__).encode()
         write_private(self.token_path, self._cipher().encrypt(data))

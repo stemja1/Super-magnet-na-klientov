@@ -1,0 +1,3 @@
+FAIL browser check removed in isolated copy
+E       AssertionError: assert 200 == 400
+FAILED tests/test_google_export.py::test_browser_state_and_denial - Assertion...
