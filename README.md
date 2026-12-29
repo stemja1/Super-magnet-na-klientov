@@ -138,6 +138,8 @@ curl "http://localhost:8000/api/embeddings/search?q=IT%20firma&top_k=3" \
 
 ### Sprint 2 — Email, sekvencie, export
 
+**Windows** · [Pripojenie Gmailu, Google Sheets a Docs v aplikácii](docs/desktop.md#účty-google) používa klienta Desktop app. Nasledujúce nastavenia sú pre webový backend.
+
 **Stav Gmail/OAuth (sandbox ak nie sú poverenia)**
 ```bash
 curl http://localhost:8000/api/email/status

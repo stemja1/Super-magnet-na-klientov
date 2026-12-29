@@ -1,4 +1,5 @@
-import { baseUrl } from "../services/base";
+import GoogleAccounts from "./GoogleAccounts";
+import { baseUrl, desktop } from "../services/base";
 import { useState } from "react";
 
 type Reply = {suggestion:string; key:string; sender:string; subject:string; body:string; source:string; imported_at:string};
@@ -47,11 +48,12 @@ export default function Inbox({token}:{token:string}) {
       <button className="bg-slate-900 rounded text-white px-3" onClick={()=>run(()=>sync(null))}>Synchronizovať</button>
       {cursor && <button onClick={()=>run(()=>sync(cursor))}>Staršie správy</button>}
       <button className="text-blue-700" onClick={()=>run(()=>list(0))}>Uložené odpovede</button>
-      {source==="gmail" && <button className="text-blue-700" onClick={()=>run(async()=>{
+      {source==="gmail" && !desktop && <button className="text-blue-700" onClick={()=>run(async()=>{
         const {url} = await request("auth-url");
         window.location.assign(url);
       })}>Pripojiť Gmail</button>}
     </fieldset>
+    {source==="gmail" && desktop && <GoogleAccounts token={token} gmailOnly />}
     <p role="status">{busy?"Načítavam…":message}</p>
     {rows.map(r=><details key={r.key} className="break-words border-t">
       <summary className="cursor-pointer">{r.sender} · {r.subject || "Bez predmetu"}</summary>

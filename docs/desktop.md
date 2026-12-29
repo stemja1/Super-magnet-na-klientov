@@ -36,3 +36,12 @@ Test porovná rozbalené súbory so zostavou okrem generovaného odinštalátora
 ## Slovenské hovory
 
 Pred spustením nastavte WHISPER_CLI na cestu k whisper-cli.exe, WHISPER_MODEL na cestu k viacjazyčnému ggml-small.bin a WHISPER_LANGUAGE na sk. Pre rôzne jazyky ponechajte auto. [Výsledky a hranice merania](release-1.0.0.md#slovenský-prepis).
+
+## Účty Google
+
+1. V [Google Cloud](https://console.cloud.google.com/) povoľte Gmail API, Google Sheets API a Google Docs API. Nastavte obrazovku súhlasu a pri testovacom režime pridajte svoj účet medzi testovacích používateľov.
+2. Vytvorte klienta OAuth typu **Desktop app** a uložte jeho stiahnutý JSON ako `%LOCALAPPDATA%\SuperMagnet\google-desktop.json`. Priečinok vznikne po prvom spustení. Súbor musí obsahovať `installed.client_id` a `installed.client_secret`. Chráňte ho pred zdieľaním a nezaraďujte ho do Gitu.
+3. Reštartujte aplikáciu a prihláste sa ako správca. V časti **Počítač → Účty Google** vyberte Gmail alebo spoločné pripojenie Sheets a Docs. Gmail je dostupný aj v časti **Pošta**. Každé pripojenie schváľte samostatne v systémovom prehliadači. Gmail požaduje čítanie, tvorbu konceptov a odosielanie. Export potrebuje prístup k tabuľkám a dokumentom.
+4. Aplikáciu nechajte otvorenú. [Google OAuth pre desktop](https://developers.google.com/identity/protocols/oauth2/native-app) používa lokálny návrat na náhodnom porte a PKCE. Kód nekopírujte ani nezdieľajte návratovú adresu. Po návrate skontrolujte stav v aplikácii. Po desiatich minútach začnite znova. Zrušením rozpracovanej zmeny účtu zostáva pôvodné pripojenie zachované.
+
+Na odobratie prístupu zrušte povolenie aplikácie v účte Google. Môže to ovplyvniť obe služby. Po zatvorení aplikácie odstráňte príslušné šifrované súbory `.desktop-gmail-*.enc` alebo `.desktop-export-*.enc` z profilu. Zachovajte kľúč `.enc_key`. Stav pripojenia sám osebe nepotvrdzuje úspešný prenos údajov.

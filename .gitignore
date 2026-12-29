@@ -55,3 +55,7 @@ vulkan-report.json
 
 frontend/src-tauri/server/
 frontend/src-tauri/icons/app.ico
+
+google-desktop.json
+client_secret*.json
+.desktop-*.enc

@@ -1,3 +1,4 @@
+import GoogleAccounts from "./GoogleAccounts";
 import { useEffect, useState } from "react";
 import { baseUrl } from "../services/base";
 
@@ -102,6 +103,7 @@ export default function Desktop({token}: {token:string}) {
           }}>Obnoviť po reštarte</button>
         </div>)}
       </div>
+      <GoogleAccounts token={token} />
       <div className={box}>
         <h2 className="text-lg font-semibold">Aktualizácie · {status.version}</h2>
         <label className="flex items-center gap-2"><input type="checkbox" checked={auto} onChange={e=>{

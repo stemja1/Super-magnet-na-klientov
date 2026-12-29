@@ -209,16 +209,11 @@ def serve(home):
     app.include_router(routes(home, profile, warning))
     prefix = "/" + secrets.token_hex(32)
 
-    @app.middleware("http")
-    async def private(request, call_next):
-        if not request.scope["path"].startswith(prefix + "/"):
-            from fastapi.responses import Response
-            return Response(status_code=404)
-        request.scope["path"] = request.scope["path"][len(prefix):]
-        return await call_next(request)
+    from app.api import desktop_google
 
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
+        desktop_google.install(app, home, sock.getsockname()[1], prefix)
         server = uvicorn.Server(uvicorn.Config(app, access_log=False, lifespan="off",
                                                 loop="asyncio", http="h11", ws="none"))
 

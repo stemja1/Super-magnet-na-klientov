@@ -113,3 +113,7 @@ Zabalený server v izolovanom profile pre IČO 31333532 úspešne obnovil údaje
 ## OAuth pre export
 
 Samostatný backend podporuje [pripojenie Google Sheets a Docs](windows-acceptance.md#pripojenie-google-sheets-a-docs). Nové integračné testy používajú simulované odpovede Google s reálnym šifrovaním lokálnych tokenov. Testujú oprávnenia, jednorazový návrat, odmietnutie, obnovu prístupu, výber údajov a oba exporty. Živý súhlas a zápis do Google zostávajú neoverené. Účet môže pripojiť a používať iba správca. Klienti API musia pre celý zoznam výslovne poslať all_leads=true.
+
+## Desktopové pripojenie Google
+
+[Postup pre správcu](desktop.md#účty-google) pokrýva Gmail a spoločné pripojenie Sheets a Docs. Lokálne prešli štyri testy so simulovaným poskytovateľom vrátane kontroly návratovej adresy a opakovaného použitia kódu. WebView2 overil chýbajúcu konfiguráciu v skutočnej aplikácii, čakanie, zrušenie a pripojený export so simulovanými odpoveďami. Na hostiteľskom Windows prešla inštalácia, obnova databázy a odinštalovanie. Živý súhlas a prenosy zostávajú neoverené pre chýbajúce poverenia.

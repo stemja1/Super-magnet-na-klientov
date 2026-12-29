@@ -78,3 +78,10 @@ ts	id	event	commit	hash	note	result
 2026-12-29T19:27:05Z	google-export	sync	a4b1891	aa4bcbc7f7e021d5	Reviewed one-use browser cookie, PKCE, admin-only writes, explicit all_leads selection and revoked/expired token handling	holds
 2026-12-29T19:27:07Z	release	run	a4b1891	2d0bc374f034a636	exit 0, 4.7 s	holds
 2026-12-29T19:27:12Z	release	sync	a4b1891	2d0bc374f034a636	CSV authentication and bounded output unchanged. Google write guards are isolated.	holds
+2026-12-29T19:46:30Z	desktop-google	add	2446d6d	895a83749eb60c60	Only administrators can start consent. Return accepts single-use unexpired state on the exact loopback host without exposing the private prefix or credentials	unchecked
+2026-12-29T19:46:32Z	desktop-google	run	2446d6d	895a83749eb60c60	exit 0, 11.2 s	holds
+2026-12-29T19:50:21Z	desktop-google	run	2446d6d	895a83749eb60c60	exit 0, 9.7 s	holds
+2026-12-29T19:50:32Z	recovery	run	2446d6d	31d5509fa2a98e05	exit 0, 6.3 s	holds
+2026-12-29T19:50:39Z	recovery	sync	2446d6d	31d5509fa2a98e05	Reviewed unchanged restore logic. Installer now mounts protected OAuth callback after binding loopback.	holds
+2026-12-29T19:50:41Z	release	run	2446d6d	021b37390e150712	exit 0, 5.5 s	holds
+2026-12-29T19:50:47Z	release	sync	2446d6d	021b37390e150712	Version and CSV unchanged. Private middleware moved to desktop_google and tested on random port.	holds

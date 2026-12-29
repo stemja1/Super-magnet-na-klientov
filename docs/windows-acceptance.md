@@ -11,11 +11,11 @@ Na lokálnom Windows 11 Pro 26300 hlásil Ryzen 5 5600 vypnutú virtualizáciu v
 Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All -NoRestart
 ~~~
 
-3. V koreňovom priečinku projektu spustite test pod bežným kontom. Nasledujúci súčet platí iba pre pôvodný lokálny nepodpísaný balík. Po novom zostavení alebo podpise použite nezávisle overený súčet konkrétneho EXE.
+3. V koreňovom priečinku projektu spustite test pod bežným kontom. Nasledujúci súčet platí iba pre lokálny desktopový OAuth nepodpísaný balík. Po novom zostavení alebo podpise použite nezávisle overený súčet konkrétneho EXE.
 
 ~~~powershell
 $exe = 'frontend/src-tauri/target/release/bundle/nsis/Super magnet na klientov_1.0.0_x64-setup.exe'
-$hash = 'B7A3DD7FA221F227EDE39378D9D2E6FE5048405A6B879F76FD322D015DE7F83D'
+$hash = 'D3589F069B4D01576A601FF3510EF9B3888690EA63DD1A0775FD12B75F3C95D9'
 ./scripts/test_sandbox_config.ps1 -Installer $exe -Sha256 $hash
 ./scripts/test_sandbox.ps1 -Installer $exe -Sha256 $hash
 ~~~
@@ -45,7 +45,9 @@ Bez certifikátu nevydávajte skúšobný balík ako podpísaný. Po podpise EXE
 
 Použite samostatný testovací účet, prázdnu databázu a fiktívne údaje. Všetky tajomstvá nastavte lokálne v prostredí procesu pred štartom. Každý profil potrebuje vlastné DATABASE_URL, JWT_KEY_FILE, ENCRYPTION_KEY_FILE, GMAIL_TOKEN_PATH a GOOGLE_TOKEN_PATH mimo repozitára. Tokeny sú viazané na šifrovací kľúč. Nezdieľajte ich medzi profilmi. Nespúšťajte plánovač ani kampane.
 
-Pre OAuth použite samostatný backend s pevnou adresou. Desktop používa náhodný port a súkromnú cestu. V prostredí backendu spustite z priečinka backend `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log`. Ak je port obsadený, nepoužívajte neznámu službu. Zmeňte port aj registrovanú návratovú adresu. Prihláste sa ako správca cez POST /api/auth/login. Pri chránených požiadavkách používajte krátkodobý Bearer token. Nelogujte návratové URL s autorizačným kódom.
+Pre desktop postupujte podľa [nastavenia účtov Google](desktop.md#účty-google). Po súhlase reštartujte aplikáciu a overte stav oboch pripojení. Živý zápis testujte len so súhlasom na testovacích údajoch.
+
+Pre webový OAuth použite samostatný backend s pevnou adresou. Desktop používa náhodný port a súkromnú cestu. V prostredí backendu spustite z priečinka backend `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log`. Ak je port obsadený, nepoužívajte neznámu službu. Zmeňte port aj registrovanú návratovú adresu. Prihláste sa ako správca cez POST /api/auth/login. Pri chránených požiadavkách používajte krátkodobý Bearer token. Nelogujte návratové URL s autorizačným kódom.
 
 | Integrácia | Príprava a skúška | Úspech |
 |---|---|---|
@@ -58,7 +60,7 @@ Pre OAuth použite samostatný backend s pevnou adresou. Desktop používa náho
 
 1. V [Google Cloud](https://console.cloud.google.com/) povoľte Sheets API a Docs API. Pripravte testovacieho používateľa a OAuth klienta typu webová aplikácia. Zaregistrujte presnú adresu `http://localhost:8000/api/export/callback`. Postup poskytovateľa opisuje [OAuth pre webový server](https://developers.google.com/identity/protocols/oauth2/web-server).
 2. Nastavte GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI a samostatný GOOGLE_TOKEN_PATH mimo Git. Export používa vlastný šifrovaný súbor. Ak neuvediete ID alebo tajomstvo, existujúca konfigurácia môže použiť zodpovedajúce nastavenie klienta Gmail. Token Gmailu na export nestačí. Nepoužívajte spoločnú cestu tokenov. Zálohujte šifrovací kľúč oddelene.
-3. Spustite jeden proces backendu podľa pokynov vyššie. V prehliadači otvorte `http://localhost:8000/docs`. Prihláste sa cez POST /api/auth/login a v Authorize zadajte access_token správcu. Zachovajte rovnakú schému, hostiteľa, port a profil prehliadača. Adresa 127.0.0.1 nie je v tomto postupe zameniteľná za localhost. Zabalený desktop s náhodným portom a súkromnou cestou tento spôsob pripojenia nepodporuje.
+3. Spustite jeden proces backendu podľa pokynov vyššie. V prehliadači otvorte `http://localhost:8000/docs`. Prihláste sa cez POST /api/auth/login a v Authorize zadajte access_token správcu. Zachovajte rovnakú schému, hostiteľa, port a profil prehliadača. Adresa 127.0.0.1 nie je v tomto postupe zameniteľná za localhost. Desktop používa vlastný návrat na náhodnom porte.
 4. Spustite GET /api/export/auth-url a otvorte hodnotu url v tom istom prehliadači. Prijmite iba požadované oprávnenia spreadsheets a documents pre určený účet. Nová žiadosť nahrádza predošlú. Jednorazový stav s PKCE a cookie HttpOnly platí desať minút. Google vráti prehliadač na GET /api/export/callback bez aplikačného JWT. Pri odmietnutí, zmene prehliadača, reštarte backendu alebo vypršaní času začnite odznova.
 5. GET /api/export/status je dostupný správcovi. Hodnota configured znamená dostupnosť nastavení. Režim sandbox simuluje zápis, live označuje lokálne pripojenie a reconnect vyžaduje nový súhlas. Samotný stav nepotvrdzuje úspešný prenos. HTTP 409 vyžaduje nové pripojenie, 422 opravu výberu údajov. Pri 502 najprv skontrolujte cieľ. Vytvorenie dokumentu a vloženie obsahu sú dve požiadavky a prvá už mohla uspieť.
 6. Až po schválení externého zápisu použite POST /api/export/google-sheets s telom `{"spreadsheet_id":"ID_TESTOVACEJ_TABULKY","range":"Sheet1!A1","rows":[["TEST"]]}` a POST /api/export/google-docs s telom `{"title":"Test","content":"TEST"}`. Prispôsobte názov hárka. Skontrolujte jediný nový riadok a dokument podľa documentId. Obe operácie vyžadujú správcu a používajú spoločný účet pre celý backend. V živom režime chýbajúci alebo prázdny výber nespustí export celej databázy. Ten vyžaduje výslovné `"all_leads": true` bez rows alebo content. Na takéto testovanie nepoužívajte produkčné údaje.

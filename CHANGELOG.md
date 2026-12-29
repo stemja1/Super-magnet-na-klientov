@@ -2,6 +2,8 @@
 
 ## 1.0.0 · kandidát na vydanie
 
+- Správca môže priamo v desktopovej aplikácii pripojiť Gmail a samostatne Sheets s Docs cez systémový prehliadač. Návrat chráni PKCE a jednorazový stav.
+
 - OAuth pre Google Sheets a Docs na samostatnom backende, chránený návrat a obnova tokenov. Živý export kontaktov vyžaduje správcu a explicitný výber údajov.
 
 - Samostatný test inštalácie na druhej inštancii Windows a príprava podpisu kópie inštalátora.

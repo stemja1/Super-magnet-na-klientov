@@ -1,0 +1,3 @@
+FAIL exact loopback Host check removed in isolated copy
+E           AssertionError: assert 200 == 404
+FAILED tests/test_desktop_google.py::test_connections_and_restart - Assertion...
