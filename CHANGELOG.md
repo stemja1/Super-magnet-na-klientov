@@ -2,6 +2,8 @@
 
 ## 1.0.0 · kandidát na vydanie
 
+- Inštalátor Windows pri aktualizácii z 0.10.0 odstraňuje zastarané metadáta knižnice cryptography. V Sandboxe prešla aktualizácia, čistá inštalácia aj odinštalovanie.
+
 - Sprievodca Google OAuth importuje JSON klienta Desktop app bez reštartu a pri chybnom súbore zachová pôvodné nastavenie.
 - Správca môže priamo v desktopovej aplikácii pripojiť Gmail a samostatne Sheets s Docs cez systémový prehliadač. Návrat chráni PKCE a jednorazový stav.
 

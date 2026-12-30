@@ -2,6 +2,25 @@
 
 ## 1. Windows 11 Sandbox
 
+### Aktualizácia 0.10.0 → 1.0.0
+
+**30. 12. 2026 · PASS** · [Protokoly, fázy skúšok a SHA-256](windows-upgrade-0.10.0.json)
+
+V dvoch samostatných offline reláciách Windows 11 Enterprise (26100) prešli aktualizácia aj čistá inštalácia opraveného lokálneho balíka. Obe skúšky overili aj odinštalovanie. Použili sme nepodpísané lokálne balíky a fiktívny profil. Po podpise zopakujte skúšku s konečnými súbormi.
+
+- Pri prvom pokuse chýbala starému desktopu knižnica VCRUNTIME140.dll. Len pre spustenie 0.10.0 test pridáva do PATH priečinok server/_internal z tej istej inštalácie. Pôvodný inštalátor zostal nezmenený. Nový balík túto pomoc nedostáva.
+- Pri druhom pokuse po odinštalovaní zostalo osem súborov v cryptography-46.0.7.dist-info. Opravený inštalátor kontroluje predchádzajúcu verziu a cestu, odstráni konkrétne súbory a následne len prázdne priečinky. Test overuje aj zachovanie nesúvisiaceho súboru.
+- Pri treťom pokuse test overil verzie v registri aj v API, pôvodné prihlásenie a kontakt, tri vlákna, pôvodnú a novú migračnú zálohu, zachovanie databázy a dva štarty 1.0.0 s WebView2. Štvrtý pokus overil čistú inštaláciu rovnakého EXE.
+
+Na opakovanie použite presne túto dvojicu lokálnych súborov. Prvý príkaz kontroluje konfiguráciu a odmietnutie nesprávnych súčtov. Druhý spustí virtuálny počítač. Po výsledku Sandbox zatvorte.
+
+~~~powershell
+./scripts/test_sandbox_config.ps1 -Installer 'frontend/src-tauri/target/release/bundle/nsis/Super magnet na klientov_1.0.0_x64-setup.exe' -Sha256 D681381E1A9205DDA1DF8480361AEA56156801F7A9AAA4899E023B93F8C33698 -PreviousInstaller 'frontend/src-tauri/target/release/bundle/nsis/Super magnet na klientov_0.10.0_x64-setup.exe' -PreviousSha256 411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279
+./scripts/test_sandbox.ps1 -Installer 'frontend/src-tauri/target/release/bundle/nsis/Super magnet na klientov_1.0.0_x64-setup.exe' -Sha256 D681381E1A9205DDA1DF8480361AEA56156801F7A9AAA4899E023B93F8C33698 -PreviousInstaller 'frontend/src-tauri/target/release/bundle/nsis/Super magnet na klientov_0.10.0_x64-setup.exe' -PreviousSha256 411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279
+~~~
+
+### Predchádzajúci test čistej inštalácie
+
 **30. 12. 2026 · PASS** · [Protokol hosťovského systému](windows-sandbox-53bae83.json)
 
 Na hostiteľovi Windows 11 Pro po reštarte prešiel nepodpísaný lokálny inštalátor 1.0.0 x64 z commitu `53bae83` skúškou vo Windows Sandbox 0.8.114.0. Hosťovský Windows 11 Enterprise (26100) mal vypnutú sieť, schránku, mikrofón a vGPU. Test overil inštaláciu, WebView2, zachovanie testovacieho účtu a kontaktu po opätovnom spustení a odinštalovanie. Neoveroval živé služby Google ani výkon GPU.

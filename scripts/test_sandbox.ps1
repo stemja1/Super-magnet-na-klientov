@@ -2,11 +2,16 @@
 param(
     [Parameter(Mandatory)][string]$Installer,
     [Parameter(Mandatory)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$Sha256,
+    [string]$PreviousInstaller,
+    [ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$PreviousSha256,
     [switch]$PrepareOnly,
     [switch]$Networking
 )
 $ErrorActionPreference = 'Stop'
 if ((Get-FileHash -LiteralPath $Installer).Hash -ne $Sha256) { throw 'Unexpected installer hash' }
+if ([bool]$PreviousInstaller -ne [bool]$PreviousSha256) { throw 'Supply both previous installer and hash' }
+if ($PreviousInstaller -and ($PreviousSha256 -eq $Sha256 -or
+    (Get-FileHash -LiteralPath $PreviousInstaller).Hash -ne $PreviousSha256)) { throw 'Unexpected previous installer hash' }
 $launcher = Join-Path $env:SystemRoot 'System32\WindowsSandbox.exe'
 if (!$PrepareOnly) {
     $cpu = Get-CimInstance Win32_Processor
@@ -22,6 +27,11 @@ $source = (New-Item -ItemType Directory -Path "$run\input" -Force).FullName
 $output = (New-Item -ItemType Directory -Path "$run\results").FullName
 Copy-Item -LiteralPath $Installer -Destination "$source\setup.exe"
 Copy-Item -LiteralPath "$PSScriptRoot\test_clean_windows.ps1" -Destination $source
+$upgradeArgs = ''
+if ($PreviousInstaller) {
+    Copy-Item -LiteralPath $PreviousInstaller -Destination "$source\previous.exe"
+    $upgradeArgs = " -PreviousInstaller C:\SMK\previous.exe -PreviousSha256 '$PreviousSha256'"
+}
 $guest = @"
 `$ErrorActionPreference = 'Stop'
 `$report = @{sha256='$Sha256'; build=0; os='unknown'; status='FAIL'}
@@ -30,8 +40,10 @@ try {
     `$report.build = `$os.BuildNumber
     `$report.os = `$os.Caption
     if (`$os.ProductType -ne 1 -or [int]`$os.BuildNumber -lt 22000) { throw 'Expected Windows 11 client' }
-    `$test = & C:\SMK\test_clean_windows.ps1 -Installer C:\SMK\setup.exe -Sha256 '$Sha256'
+    if ('$PreviousSha256') { `$report.previousSha256 = '$PreviousSha256' }
+    `$test = & C:\SMK\test_clean_windows.ps1 -Installer C:\SMK\setup.exe -Sha256 '$Sha256'$upgradeArgs
     if (!(@(`$test) -match '^PASS standalone setup,')) { throw 'Missing acceptance result' }
+    if ('$PreviousSha256' -and !(@(`$test) -match '^PASS upgrade 0[.]10[.]0 to 1[.]0[.]0$')) { throw 'Missing upgrade result' }
     `$report.status = 'PASS'
 } catch {
     `$report.line = `$_.InvocationInfo.ScriptLineNumber
@@ -67,7 +79,7 @@ while (!(Test-Path -LiteralPath $result)) {
     Start-Sleep -Seconds 2
 }
 $report = Get-Content -LiteralPath $result -Raw | ConvertFrom-Json
-if ($report.sha256 -ne $Sha256 -or $report.status -ne 'PASS' -or [int]$report.build -lt 22000) {
+if ([string]$report.previousSha256 -ne [string]$PreviousSha256 -or $report.sha256 -ne $Sha256 -or $report.status -ne 'PASS' -or [int]$report.build -lt 22000) {
     throw "Sandbox acceptance failed. See $result"
 }
 Write-Output "PASS Windows Sandbox build $($report.build), SHA256 $Sha256"

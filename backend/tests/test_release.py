@@ -77,3 +77,17 @@ def test_nsis_marker_only(monkeypatch):
     assert not matches(build, b"X" + packaged[1:])
     assert not matches(build, build)
     assert not matches(build * 2, packaged + build)
+
+
+def test_upgrade_cleanup_scope():
+    root = Path(__file__).resolve().parents[2] / "frontend/src-tauri"
+    config = json.loads((root / "tauri.conf.json").read_bytes())
+    hook = config["bundle"]["windows"]["nsis"]["installerHooks"]
+    lines = [line.strip() for line in (root / hook).read_text().splitlines()]
+    assert 'StrCmp $0 "0.10.0" 0 smk_checked' in lines
+    assert 'StrCmp $SmkLegacyUpgrade 1 0 smk_done' in lines
+    assert r'StrCpy $0 "$INSTDIR\server\_internal\cryptography-46.0.7.dist-info"' in lines
+    files = ("INSTALLER", "METADATA", "RECORD", "REQUESTED", "WHEEL",
+             r"licenses\LICENSE", r"licenses\LICENSE.APACHE", r"licenses\LICENSE.BSD")
+    deletes = [line for line in lines if line.lower().startswith(("delete ", "rmdir "))]
+    assert deletes == [rf'Delete "$0\{name}"' for name in files] + [r'RMDir "$0\licenses"', 'RMDir "$0"']

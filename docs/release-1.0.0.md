@@ -26,6 +26,8 @@ V samostatnom prostredí vydania pip check prešiel. pip-audit po aktualizácii 
 
 Výsledok auditu Rust je nižšie. Audit závislostí nenahrádza kompletný bezpečnostný audit.
 
+[Aktualizácia 0.10.0 → 1.0.0 v Sandboxe](windows-acceptance.md) aj čistá inštalácia opraveného balíka prešli s lokálnymi inštalátormi. Staršia aplikácia použila vlastnú knižnicu VCRUNTIME140.dll z priečinka servera.
+
 Pred verejnou distribúciou zostáva podpis, samostatná skúška na Windows Home alebo Pro mimo Sandboxu a overenie aktualizácie medzi publikovanými inštalátormi. Správy neboli reálne odoslané. Živé OAuth, Gmail, SMTP, IMAP, Google Sheets a Docs neboli v tomto behu overené. Nevystavujte lokálne API verejne.
 
 ## Testy desktopu

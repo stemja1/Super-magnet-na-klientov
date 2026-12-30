@@ -1,0 +1,49 @@
+[
+  {
+    "phase": "legacy-startup-missing-vcruntime140",
+    "scriptSha256": "30ae769cfc5b4680429c9055530121036ed0246af619d3a954198762b8a6b101",
+    "report": {
+      "line": 127,
+      "build": "26100",
+      "os": "Microsoft Windows 11 Enterprise",
+      "sha256": "F4B1E1CEF7D7B0EF09A36D957F8D5DEC9513EF2CF4B093A3C13D618616AAF547",
+      "error": "RuntimeException",
+      "status": "FAIL",
+      "previousSha256": "411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279"
+    }
+  },
+  {
+    "phase": "uninstall-left-legacy-metadata",
+    "scriptSha256": "9237b7fada830448dc31ddcd9d7ecf40398adb05529cef9c7fb7f91e39529ece",
+    "report": {
+      "line": 149,
+      "build": "26100",
+      "os": "Microsoft Windows 11 Enterprise",
+      "sha256": "F4B1E1CEF7D7B0EF09A36D957F8D5DEC9513EF2CF4B093A3C13D618616AAF547",
+      "error": "RuntimeException",
+      "status": "FAIL",
+      "previousSha256": "411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279"
+    }
+  },
+  {
+    "phase": "upgrade",
+    "scriptSha256": "1b1ea2ae541aacbe4cd8d58c8cbf59eba14091be4e428d0dd8e53063f14c7024",
+    "report": {
+      "build": "26100",
+      "os": "Microsoft Windows 11 Enterprise",
+      "sha256": "D681381E1A9205DDA1DF8480361AEA56156801F7A9AAA4899E023B93F8C33698",
+      "status": "PASS",
+      "previousSha256": "411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279"
+    }
+  },
+  {
+    "phase": "clean-install",
+    "scriptSha256": "1b1ea2ae541aacbe4cd8d58c8cbf59eba14091be4e428d0dd8e53063f14c7024",
+    "report": {
+      "status": "PASS",
+      "sha256": "D681381E1A9205DDA1DF8480361AEA56156801F7A9AAA4899E023B93F8C33698",
+      "build": "26100",
+      "os": "Microsoft Windows 11 Enterprise"
+    }
+  }
+]

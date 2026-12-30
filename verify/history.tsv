@@ -94,3 +94,7 @@ ts	id	event	commit	hash	note	result
 2026-12-29T20:21:47Z	google-import	sync	db7605f	83018a759927bc4f	Reviewed shared atomic write_private and separate invalid client errors, tested active and pending accounts.	holds
 2026-12-29T20:21:48Z	desktop-google	run	db7605f	becdbd2084401b3b	exit 0, 7.7 s	holds
 2026-12-29T20:21:57Z	desktop-google	sync	db7605f	becdbd2084401b3b	Reviewed shared atomic write_private and separate invalid client errors, tested active and pending accounts.	holds
+2026-12-30T05:53:19Z	upgrade-cleanup	add	2dfea41	860f1b9f6bc8007a	NSIS cleanup targets only eight legacy metadata files and two empty directories	unchecked
+2026-12-30T05:53:20Z	upgrade-cleanup	run	2dfea41	860f1b9f6bc8007a	exit 0, 6.7 s	holds
+2026-12-30T05:54:48Z	upgrade-cleanup	run	2dfea41	860f1b9f6bc8007a	exit 0, 5.2 s	holds
+2026-12-30T05:55:20Z	upgrade-cleanup	run	2dfea41	860f1b9f6bc8007a	exit 0, 4.5 s	holds

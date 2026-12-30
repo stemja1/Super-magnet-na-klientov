@@ -1,6 +1,8 @@
 # Standalone acceptance test for a fresh Windows user. No Python or repository needed.
 param([Parameter(Mandatory)][string]$Installer,
-      [Parameter(Mandatory)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$Sha256)
+      [Parameter(Mandatory)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$Sha256,
+      [string]$PreviousInstaller,
+      [ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$PreviousSha256)
 $ErrorActionPreference = 'Stop'
 $installer = (Get-Item -LiteralPath $Installer).FullName
 $dir = Join-Path $env:TEMP ('smk-install-' + [guid]::NewGuid())
@@ -21,7 +23,15 @@ function Assert-TestInstallation {
         throw 'Installation location mismatch. Aborting.'
     }
 }
-$setup = Start-Process -FilePath $installer -WindowStyle Hidden -ArgumentList "/S /NS /D=$dir" -PassThru -Wait
+$first = $installer
+if ([bool]$PreviousInstaller -ne [bool]$PreviousSha256) { throw 'Incomplete upgrade parameters' }
+if ($PreviousInstaller) {
+    $first = (Get-Item -LiteralPath $PreviousInstaller).FullName
+    if ($PreviousSha256 -eq $Sha256 -or (Get-FileHash -LiteralPath $first).Hash -ne $PreviousSha256) {
+        throw 'Unexpected previous installer hash'
+    }
+}
+$setup = Start-Process -FilePath $first -WindowStyle Hidden -ArgumentList "/S /NS /D=$dir" -PassThru -Wait
 if ($setup.ExitCode -ne 0) { throw 'NSIS failed' }
 Assert-TestInstallation
 $oldPath = $env:Path
@@ -37,7 +47,27 @@ try {
     $db = Join-Path $profileDir 'SuperMagnet\app.db'
     $user = @{username='acceptance'; password=[guid]::NewGuid().ToString('N')} | ConvertTo-Json
     $company = 'Acceptance-' + [guid]::NewGuid()
-    foreach ($attempt in 1,2) {
+    $launches = if ($PreviousInstaller) { 3 } else { 2 }
+    foreach ($attempt in 1..$launches) {
+        if ($PreviousInstaller -and $attempt -eq 2) {
+            Assert-TestInstallation
+            $legacy = Join-Path $dir 'server\_internal\cryptography-46.0.7.dist-info'
+            if (!(Test-Path -LiteralPath "$legacy\METADATA")) { throw 'Expected legacy metadata missing' }
+            $marker = Join-Path (Split-Path $legacy -Parent) ("acceptance-" + [guid]::NewGuid())
+            $null = New-Item -ItemType File -Path $marker
+            $env:LOCALAPPDATA = $oldLocal
+            $update = Start-Process -FilePath $installer -WindowStyle Hidden -ArgumentList "/S /NS /D=$dir" -PassThru -Wait
+            $env:LOCALAPPDATA = $profileDir
+            if ($update.ExitCode -ne 0) { throw 'Upgrade failed' }
+            Assert-TestInstallation
+            if (!(Test-Path -LiteralPath $marker)) { throw 'Unrelated file removed' }
+            Remove-Item -LiteralPath $marker
+            if (Test-Path -LiteralPath $legacy) { throw 'Obsolete metadata still present' }
+        }
+        if ($PreviousInstaller) {
+            $expected = if ($attempt -eq 1) { '0.10.0' } else { '1.0.0' }
+            if ((Get-ItemProperty $key).DisplayVersion -ne $expected) { throw 'Wrong installed version' }
+        }
         # Use the installed server's private stdin/stdout protocol without exposing the URL in logs.
         $info = New-Object System.Diagnostics.ProcessStartInfo
         $info.FileName = Join-Path $dir 'server\server.exe'
@@ -63,6 +93,20 @@ try {
                 $body = @{company_name=$company} | ConvertTo-Json
                 $null = Invoke-RestMethod "$api/leads" @post -Body $body -Headers $headers
             }
+            if ($PreviousInstaller) {
+                if ($attempt -eq 1) {
+                    $null = Invoke-RestMethod "$api/desktop/profile" @post -Body '{"threads":3}' -Headers $headers
+                    $null = Invoke-RestMethod "$api/desktop/backup" @post -Headers $headers
+                }
+                $state = Invoke-RestMethod "$api/desktop" -Headers $headers -TimeoutSec 20 -MaximumRedirection 0
+                if ($state.version -ne $expected) { throw 'Wrong server version' }
+                if ($attempt -eq 1) {
+                    $backup = $state.backups[0]
+                    if (!$backup) { throw 'No original backup' }
+                } elseif ($state.profile.threads -ne 3 -or $backup -notin $state.backups -or $state.backups.Count -ne 2) {
+                    throw 'Profile or backup migration failed'
+                }
+            }
             $rows = Invoke-RestMethod "$api/leads" -Headers $headers -TimeoutSec 20 -MaximumRedirection 0
             if ($rows.Count -ne 1 -or $rows[0].company_name -ne $company) { throw 'Lead persistence failed' }
         } catch {
@@ -71,7 +115,15 @@ try {
             $server.StandardInput.Close()
             if (!$server.WaitForExit(15000)) { $server.Kill(); $server.WaitForExit(); throw 'Server shutdown failed' }
         }
-        $child = Start-Process -FilePath $app -WorkingDirectory $dir -WindowStyle Hidden -PassThru
+        # Tauri 1 in 0.10.0 needs the MSVC runtime shipped with its own sidecar.
+        # Scope the extra search path to the legacy child only, never the upgrade.
+        $systemPath = $env:Path
+        try {
+            if ($PreviousInstaller -and $attempt -eq 1) {
+                $env:Path += ";$dir\server\_internal"
+            }
+            $child = Start-Process -FilePath $app -WorkingDirectory $dir -WindowStyle Hidden -PassThru
+        } finally { $env:Path = $systemPath }
         try {
             $deadline = [DateTime]::UtcNow.AddSeconds(90)
             do {
@@ -112,3 +164,4 @@ try {
     }
 }
 Write-Output 'PASS standalone setup, WebView2, account and lead persistence, restart, uninstall'
+if ($PreviousInstaller) { Write-Output 'PASS upgrade 0.10.0 to 1.0.0' }

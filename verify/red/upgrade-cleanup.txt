@@ -1,0 +1,3 @@
+FAIL Isolated copy with wildcard instead of WHEEL (static check only)
+E         At index 4 diff: 'Delete "$0\\*"' != 'Delete "$0\\WHEEL"'
+FAILED backend\tests\test_release.py::test_upgrade_cleanup_scope - assert ['D...
