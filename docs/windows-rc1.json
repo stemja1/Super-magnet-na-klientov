@@ -5,10 +5,18 @@
     "install": "PASS",
     "recovery": "PASS",
     "testSignature": "PASS",
-    "upgrade": "NOT_RUN"
+    "upgrade": "PASS",
+    "upgradeFrom": "0.10.0",
+    "previousSha256": "411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279"
   },
   "sandbox": {
-    "missingRuntime": "NOT_RUN",
+    "missingRuntime": {
+      "build": "26100",
+      "os": "Microsoft Windows 11 Enterprise",
+      "sha256": "8D1D69C0CC4A18A16D910A470712A240F884FF1BA9D5C288CCB1EED7A76B21E3",
+      "exitCode": 42,
+      "status": "PASS"
+    },
     "withRuntime": "NOT_RUN"
   },
   "mplSourcesSha256": "841272893649914EA98156DB479E0B8AF880807AD4DFA40757C7A5F83389AE85",

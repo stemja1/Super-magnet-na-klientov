@@ -8,7 +8,7 @@
 
 - `Super magnet na klientov_1.0.0-rc.1_x64-setup.exe` je nepodpísaný. SHA-256 je `8D1D69C0CC4A18A16D910A470712A240F884FF1BA9D5C288CCB1EED7A76B21E3`. Tento súčet neplatí pre inú zostavu.
 - Povinná príloha `MPL-sources.zip` má SHA-256 `841272893649914EA98156DB479E0B8AF880807AD4DFA40757C7A5F83389AE85`. Obsahuje šesť zdrojových archívov a ich súčty. Pri inom zostavení použite prílohu z rovnakého behu CI.
-- Zostava s [Vulkan SDK](llama-sdk.md) prešla inštaláciou na hostiteľovi s VC++ 14.52.37029. Aktualizácia z 0.10.0 a test neprítomného VC++ v Sandboxe zatiaľ patria len k staršiemu EXE v časti `historical`. Pozitívny test v Sandboxe so samostatným VC++ vyžaduje súhlas s licenciou.
+- Zostava s [Vulkan SDK](llama-sdk.md) prešla inštaláciou na hostiteľovi s VC++ 14.52.37029. Prešla aj aktualizácia z 0.10.0 so zachovaním účtu a kontaktu. V čistom Sandboxe bez VC++ sa inštalácia zastavila pred zápisom servera s očakávaným kódom 42. Pozitívny test v Sandboxe so samostatným VC++ vyžaduje súhlas s licenciou.
 - Na hostiteľovi prešla kontrola nainštalovaných súborov, obnova databázy a podpis skúšobnej kópie vrátane odmietnutia zmeneného obsahu. Živé účty Google ani verejný podpis sa netestovali.
 - Kontrola aktualizácií rozpozná stabilnú 1.0.0 ako novšiu než RC. Číselná verzia PE je 1.0.0.0, textová verzia obsahuje príponu RC. Po zostavení finálnej verzie treba preveriť aj skutočný prechod z RC na finálny inštalátor.
 
