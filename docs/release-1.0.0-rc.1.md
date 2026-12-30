@@ -6,7 +6,8 @@
 
 ## Overený lokálny balík
 
-- `Super magnet na klientov_1.0.0-rc.1_x64-setup.exe` je nepodpísaný. SHA-256 je `7B76C8B8EF596EB2B6673828524A278C072F0E00F2902BE99886E0960BD04B79`. Tento súčet neplatí pre inú zostavu.
+- `Super magnet na klientov_1.0.0-rc.1_x64-setup.exe` je nepodpísaný. SHA-256 je `D1B31BF3DCF0CB6BEC80EB0DF047A8907D283D0E69FE418F077DA6DFE0C07047`. Tento súčet neplatí pre inú zostavu.
+- Povinná príloha `MPL-sources.zip` má SHA-256 `841272893649914EA98156DB479E0B8AF880807AD4DFA40757C7A5F83389AE85`. Obsahuje šesť zdrojových archívov a ich súčty. Pri inom zostavení použite prílohu z rovnakého behu CI.
 - Na hostiteľovi s VC++ 14.52.37025 prešla aj aktualizácia z 0.10.0 s kontrolou odstránenia starých DLL, používateľských údajov a reštartu. Windows Sandbox 26100 bez VC++ správne odmietol inštaláciu s kódom 42 pred zápisom servera. Pozitívny test nového balíka v Sandboxe s VC++ čaká na súhlas s licenciou.
 - **Historický výsledok pred odstránením DLL** patrí len k časti `historical` protokolu. Windows 11 Enterprise 26100 bez siete zvládol čistú inštaláciu aj prechod z 0.10.0. Test potvrdil licenčný súbor, účet, kontakt, nastavenia, zálohy, dva štarty a odinštalovanie. Starší desktop použil MSVC runtime zo svojho servera len pri starom štarte.
 - Na hostiteľovi prešla kontrola nainštalovaných súborov, obnova databázy a podpis skúšobnej kópie vrátane odmietnutia zmeneného obsahu. Živé účty Google ani verejný podpis sa netestovali.
@@ -28,4 +29,4 @@ Prvý test kontroluje konfiguráciu a druhý očakáva chýbajúci runtime. Pre 
 
 ## Pred publikovaním
 
-Najprv vyriešte otvorené položky auditu. Na jednom schválenom artefakte zopakujte overenie licencií, podpisu a inštalácie. Až po schválení správcom pripravte tag `v1.0.0-rc.1` a GitHub Release označený ako predbežný. Priložte presný súčet distribuovaného EXE, licenčné texty a výsledky z rovnakého zostavenia. Schválenie SignPath ani reputácia SmartScreen nie sú potvrdené.
+Pred verejným vydaním posúďte zostávajúcu neistotu pri staticky vložených súčastiach Vulkan wheelu. Zaznamenajte rozhodnutie vydavateľa o použití binárky bez overenej atestácie alebo ju zostavte z presných zdrojov a zopakujte audit. Na jednom schválenom artefakte zopakujte overenie licencií, podpisu a inštalácie. Až po schválení správcom pripravte tag `v1.0.0-rc.1` a GitHub Release označený ako predbežný. Priložte presný súčet distribuovaného EXE, licenčné texty a výsledky z rovnakého zostavenia. Schválenie SignPath ani reputácia SmartScreen nie sú potvrdené.

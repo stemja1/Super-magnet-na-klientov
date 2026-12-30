@@ -2718,6 +2718,13 @@
       ""
     ],
     [
+      "native",
+      "llama.cpp vendor notices",
+      "f5e6915c",
+      "MIT, BSD-2-Clause, public domain",
+      "https://github.com/ggml-org/llama.cpp/tree/f5e6915c28f10330885fcb9243a93ae98d3115ab"
+    ],
+    [
       "npm",
       "@isaacs/nonrecursive-glob-match",
       "1.1.13",
@@ -5162,6 +5169,13 @@
     ],
     [
       "packager",
+      "nsis-tauri-utils",
+      "0.6.1",
+      "MIT",
+      "https://github.com/tauri-apps/nsis-tauri-utils/releases/tag/nsis_tauri_utils-v0.6.1"
+    ],
+    [
+      "packager",
       "packaging",
       "26.4",
       "Apache-2.0 OR BSD-2-Clause",
@@ -5466,7 +5480,7 @@
       "llama_cpp_python",
       "0.3.38",
       "MIT",
-      "https://pypi.org/project/llama_cpp_python/0.3.38/"
+      "https://github.com/abetlen/llama-cpp-python/releases/tag/v0.3.38-vulkan"
     ],
     [
       "python-env",
@@ -5622,7 +5636,7 @@
     "_internal/_uuid.pyd": "acce4f281d7ffb2dec0997527faf25b1df62ad7bd3032c568ddcf65c90edc867",
     "_internal/_wmi.pyd": "a980f1e7a29842bd946863fc2693fbeb555a9dc0f9e1630dfed9a2fcdef3ece2",
     "_internal/_zoneinfo.pyd": "76f1439cda82ab6976df6ba505c4079444703f6d44d8b0259ce59c0ff4279fb4",
-    "_internal/base_library.zip": "32d079c9db2dc75c88995dba7f7cf9483e88871de63513b7b226aeb89121c7fc",
+    "_internal/base_library.zip": "99240cea976dc9682819be1457f593b22dbc3f9a6a374e2d4f49e55e245181f0",
     "_internal/certifi/cacert.pem": "bb92c6ac31c92f4f553bffd6bf093db02c858c23e111b0b4df9bafa3fdbe00d1",
     "_internal/certifi/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "_internal/click-8.5.1.dist-info/INSTALLER": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508",
@@ -5759,6 +5773,6 @@
     "_internal/websockets-17.4.dist-info/WHEEL": "b2601f60075ce318a1cf4b08f2b52cc397e708f776ca360504cd2ea7a3a21031",
     "_internal/yaml/_yaml.cp312-win_amd64.pyd": "6d77b68020d9af2c4643e9fada99d46fa1ad8da4228805db182b19837e1d8fc7",
     "server.exe": "a99b9626e3a6108ff972c9c5a0164add1a0b46ce68ba8d711bdcfbce14bf31f1",
-    "THIRD-PARTY-NOTICES.txt": "b3e3cb7f09413468b8f0c7141605c3e2ea2e2644c05f5cbf4cba5436b39d8a8d"
+    "THIRD-PARTY-NOTICES.txt": "43acf2e5a23f70d55032ec30255385ab2c230450bc37e8723b1b9035f3746f0c"
   }
 }

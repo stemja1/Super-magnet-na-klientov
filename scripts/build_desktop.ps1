@@ -69,6 +69,9 @@ try {
     Invoke-BuildStep 'npm.cmd' @('run','build')
     Invoke-BuildStep 'cargo' @('test','--lib','--manifest-path','src-tauri/Cargo.toml','--release','--locked','--features','custom-protocol','-j','5')
     Invoke-BuildStep 'npm.cmd' @('run','tauri','--','build','--bundles','nsis')
+    Set-Location $root
+    Invoke-BuildStep $python @('scripts/provenance.py')
+    Set-Location frontend
     $version = (Get-Content 'src-tauri/tauri.conf.json' -Raw | ConvertFrom-Json).version
     $setup = Get-Item "src-tauri/target/release/bundle/nsis/*_${version}_x64-setup.exe"
     $hash = (Get-FileHash -LiteralPath $setup.FullName).Hash

@@ -67,6 +67,12 @@ jobs:
       - name: Build Tauri and test packaged sidecar
         shell: pwsh
         run: ./scripts/build_desktop.ps1
+      - name: Preserve matching MPL source archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: MPL-sources
+          path: .cache/MPL-sources.zip
+          if-no-files-found: error
       - name: Test installation and database recovery
         shell: pwsh
         run: |

@@ -4,7 +4,7 @@
 
 ## Rozsah a dôkazy
 
-[Inventár](license-inventory.json) uvádza 798 záznamov. Počíta aj duplicitné umiestnenia, zostavovacie nástroje a iné platformy. Sekcia `server_files` uvádza SHA-256 všetkých 154 súborov lokálneho adresára servera vrátane 14 DLL, 46 PYD a licenčných textov. Hash EXE je v [protokole](windows-rc1.json). Archívy PyInstalleru a statické knižnice môžu obsahovať ďalší kód. Zoznam súborov nie je dôkazom pôvodu každej statickej súčasti.
+[Inventár](license-inventory.json) uvádza 800 záznamov. Počíta aj duplicitné umiestnenia, zostavovacie nástroje a iné platformy. Sekcia `server_files` uvádza SHA-256 všetkých 154 súborov lokálneho adresára servera vrátane 14 DLL, 46 PYD a licenčných textov. Hash EXE je v [protokole](windows-rc1.json). Archívy PyInstalleru a statické knižnice môžu obsahovať ďalší kód. Zoznam súborov nie je dôkazom pôvodu každej statickej súčasti.
 
 | Oblasť | Počet | Zistenia |
 | --- | ---: | --- |
@@ -12,17 +12,33 @@
 | npm | 46 + 297 vývojových | Zámok obsahuje licencie pri všetkých závislostiach. Pribalené texty pokrývajú aj možné nepoužité produkčné balíky. Vývojové dáta caniuse-lite deklarujú CC-BY-4.0. |
 | Cargo | 224 Windows + 159 ostatných | Vrátane zostavovacích závislostí. Alternatívne licencie ostávajú v pôvodnom vyjadrení. Pri výraze AND treba preveriť obe časti. |
 | Python | 42 + 1 runtime | Celé prostredie vrátane testovacích nástrojov. CPython obsahuje aj oznámenia tretích strán. |
-| Balenie | 8 + 12 vnorených | NSIS, PyInstaller a jeho nástroje vrátane pomocných modulov setuptools. Autocommand deklaruje LGPLv3 v prostredí zostavenia. |
-| Natívne súčasti | 4 | Vulkan Loader a Headers, llama.cpp a OpenSSL. Ďalšie licencie sú vnorené v oznámeniach Pythonu a NumPy. |
+| Balenie | 9 + 12 vnorených | NSIS, PyInstaller a jeho nástroje vrátane pomocných modulov setuptools. Autocommand deklaruje LGPLv3 v prostredí zostavenia. V lokálnych zoznamoch PyInstalleru (*.toc) sme ho nenašli. |
+| Natívne súčasti | 5 | Vulkan Loader a Headers, llama.cpp, jeho vnorené oznámenia a OpenSSL. Ďalšie licencie sú vnorené v oznámeniach Pythonu a NumPy. |
 | Voliteľné | 4 | Priame deklarácie faiss-cpu, sentence-transformers, redis a celery z PyPI. llama-cpp-python je už v prostredí. |
 
 ## Opravy a kontrola
 
 - Zostavenie cez [skript](../scripts/build_desktop.ps1) pred balením vytvára `server/THIRD-PARTY-NOTICES.txt`. Obsahuje aj MIT projektu. Inštalačné skúšky vyžadujú neprázdny súbor. Zámky npm a Cargo kontroluje [test](../backend/tests/test_release.py).
 - Pri chýbajúcich textoch dopĺňame [zdrojové licencie](../licenses/) pre alloc-stdlib a tri balíky webview2-com. Obe revízie webview2-rs mali identický licenčný súbor. Pre selectors používame rovnaký text MPL 2.0 z inej deklarovanej MPL závislosti. Pridali sme tiež licencie llama.cpp, OpenSSL, NSIS a historický text LGPL 2.1 pre predošlú zostavu.
-- [PyInstaller](https://pyinstaller.org/en/stable/license.html) má výnimku pre bootloader. Pre hooks sú priložené samostatné podmienky. NSIS 3.13 používa súbor COPYING z lokálneho nástroja. Pri zmene nástroja aktualizujte jeho text. NSIS pluginy a podmienky WebView2 treba potvrdiť pre konkrétny distribuovaný balík.
-- Pri MPL 2.0 ide o certifi a päť balíkov Rustu (cssparser, cssparser-macros, dtoa-short, option-ext, selectors). Inventár uvádza odkazy na príslušné verzie. Pri distribúcii sprístupnite príslušné zdrojové súbory vrátane prípadných úprav a oznámte príjemcom spôsob ich získania podľa [Mozilla FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/).
-- Pribalený wheel llama-cpp-python 0.3.38 Vulkan mal SHA-256 `8ff57108f7d4f5fe52b5c258a845a351db497f220f8257eee75c6191f408a065`. Licencia llama.cpp vychádza zo submodulu značky v0.3.38. Samotná značka nepreukazuje zhodu binárneho kódu. Pred vydaním overte pôvod wheelu a všetky jeho vnorené knižnice.
+- [PyInstaller](https://pyinstaller.org/en/stable/license.html) má výnimku pre bootloader. Pre hooks sú priložené samostatné podmienky.
+
+## Pôvod a kontrola balíka
+
+[Kontrola pôvodu](../scripts/provenance.py) porovnáva súbory bajt po bajte s obsahom [uzamknutých archívov](../scripts/binary-sources.json). Prvé spustenie vyžaduje internet. Zmena zdroja, odtlačku alebo obsahu vyžaduje preskúmanie pred aktualizáciou zoznamu. Pri nezhode nepoužívajte ani už vytvorené EXE.
+
+| Súčasti servera | Počet | Porovnanie |
+| --- | ---: | --- |
+| CPython 3.12.10 | 24 | [Windows embeddable x64](https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip) vrátane OpenSSL, SQLite a libffi |
+| Natívne rozšírenia PyPI | 15 | Desať wheelov. Odtlačky z metadát jednotlivých vydaní PyPI |
+| llama_cpp_python | 12 | Šesť DLL a šesť importných knižníc z vydania Vulkan |
+| NumPy | 13 | Zhodné s lokálnou zostavou zo zdrojov |
+| Vulkan Loader | 2 | Dve zhodné kópie z lokálneho CMake zostavenia |
+
+**Vulkan wheel.** [Vydanie autora](https://github.com/abetlen/llama-cpp-python/releases/tag/v0.3.38-vulkan) má ID 455210554. Súbor 782331487 a stiahnutý archív majú SHA-256 `8ff57108f7d4f5fe52b5c258a845a351db497f220f8257eee75c6191f408a065`. [Úspešný workflow](https://github.com/abetlen/llama-cpp-python/actions/runs/45145917347) zodpovedá [revízii značky](https://github.com/abetlen/llama-cpp-python/tree/12b4de4141a7419080b451b8254a21abc99fb97f). Jej submodul [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/f5e6915c28f10330885fcb9243a93ae98d3115ab) obsahuje aj [dodatočné licencie](../licenses/llama-vendor.txt). Ide o konzervatívny súpis. GitHub API pre atestáciu odtlačku odpovedalo HTTP 404. Zhoda s vydaným archívom nedokazuje presný spôsob kompilácie ani úplnosť zoznamu staticky vložených súčastí.
+
+**Balenie.** Overujeme vstupný bootloader PyInstalleru pred úpravami podľa wheelu 6.16.0, súbory nástroja [NSIS 3.13](https://github.com/tauri-apps/binary-releases/releases/tag/nsis-3.13) vrátane zásuvných modulov podľa archívu Tauri a [nsis-tauri-utils 0.6.1](https://github.com/tauri-apps/nsis-tauri-utils/releases/tag/nsis_tauri_utils-v0.6.1) pre x86 Unicode. Oznámenia obsahujú COPYING a MIT doplnku. Lokálny vygenerovaný installer.nsi používa downloadBootstrapper s prázdnymi cestami k pribalenému runtime a bootstrapperu. Pri chýbajúcom WebView2 je potrebná sieť na [stiahnutie od Microsoftu](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution). Toto posúdenie neplatí pre vložený offline inštalátor.
+
+**Zdrojové súbory MPL 2.0.** K EXE vždy priložte `.cache/MPL-sources.zip` z toho istého zostavenia. Archív obsahuje SHA256SUMS, pôvodné zdroje certifi z PyPI a cssparser, cssparser-macros, dtoa-short, option-ext a selectors podľa Cargo.lock. V CI stiahnite artefakt MPL-sources a priložte vnútorný ZIP. Príjemca nájde odkazy a odtlačky aj v THIRD-PARTY-NOTICES.txt. Pri úpravách závislostí treba poskytnúť aj ich zmenené zdroje podľa [Mozilla FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/).
 
 ## Zmena redistribúcie
 
@@ -34,4 +50,4 @@
 
 ## Reprodukcia
 
-Po zostavení v tom istom prostredí spustite z koreňa `.venv-vulkan/Scripts/python.exe scripts/audit_licenses.py --full`. Príkaz používa Cargo s uzamknutými verziami, môže stiahnuť balíky iných platforiem a aktualizuje inventár aj licenčný text v pracovnom adresári servera. Ak sa text zmení, inštalátor znovu zostavte a pretestujte. Bez `--full` sa vytvorí iba pracovný inventár pre Windows v `.cache/windows-licenses.json` a licenčný text. Skontrolujte aj súbory mimo automaticky rozpoznaných vzorov a zmeny licenčných podmienok.
+Po zostavení overte balík cez `.venv-vulkan/Scripts/python.exe scripts/provenance.py`. V tom istom prostredí spustite z koreňa `.venv-vulkan/Scripts/python.exe scripts/audit_licenses.py --full`. Príkaz používa Cargo s uzamknutými verziami, môže stiahnuť balíky iných platforiem a aktualizuje inventár aj licenčný text v pracovnom adresári servera. Ak sa text zmení, inštalátor znovu zostavte a pretestujte. Bez `--full` sa vytvorí iba pracovný inventár pre Windows v `.cache/windows-licenses.json` a licenčný text. Skontrolujte aj súbory mimo automaticky rozpoznaných vzorov a zmeny licenčných podmienok.

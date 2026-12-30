@@ -33,7 +33,8 @@ def texts(folder):
 def collect(full):
     records, notices = [], []
     dist.validate(SERVER.rglob("*"))
-    sys.path.insert(0, str(dist.overlay().resolve()))
+    if dist.overlay().resolve() not in {Path(p).resolve() for p in sys.path}:
+        sys.path.insert(0, str(dist.overlay().resolve()))
     dist.verify_numpy()
     def add(scope, name, version, license_id, files=(), source=""):
         if not license_id:
@@ -97,7 +98,10 @@ def collect(full):
         if name == "numpy":
             files.extend([dist.overlay() / "lapack.txt", dist.overlay() / "libdivide.txt"])
             files.extend(sorted((dist.overlay() / "numpy").rglob("LICENSE*")))
-        add("python-env", d.name, d.version, lic, files, f"https://pypi.org/project/{d.name}/{d.version}/")
+        url = f"https://pypi.org/project/{d.name}/{d.version}/"
+        if name.replace("_", "-") == "llama-cpp-python":
+            url = "https://github.com/abetlen/llama-cpp-python/releases/tag/v0.3.38-vulkan"
+        add("python-env", d.name, d.version, lic, files, url)
     tools = Path(".cache/packager")
     for folder in (tools, tools / "setuptools/_vendor"):
         for info in sorted(folder.glob("*.dist-info")):
@@ -113,6 +117,17 @@ def collect(full):
     if not any(row[1].lower() == "pyinstaller" for row in records):
         raise ValueError("PyInstaller license missing")
     add("packager", "NSIS", "3.13", "see COPYING", [EXTRA / "NSIS.txt"])
+    add("packager", "nsis-tauri-utils", "0.6.1", "MIT", [EXTRA / "nsis-tauri-utils.txt"],
+        "https://github.com/tauri-apps/nsis-tauri-utils/releases/tag/nsis_tauri_utils-v0.6.1")
+    notices.append("MPL 2.0 source code / Zdrojové súbory MPL 2.0: MPL-sources.zip "
+                   "(distributed alongside the installer / pri inštalátore). "
+                   "Original archives and SHA-256:")
+    archives = json.loads(Path("scripts/binary-sources.json").read_bytes())
+    for filename, source in archives.items():
+        if filename.endswith((".crate", ".tar.gz")):
+            notices.append(f"{filename} {source['sha256']} {source['url']}")
+    add("native", "llama.cpp vendor notices", "f5e6915c", "MIT, BSD-2-Clause, public domain",
+        [EXTRA / "llama-vendor.txt"], "https://github.com/ggml-org/llama.cpp/tree/f5e6915c28f10330885fcb9243a93ae98d3115ab")
     for name in ["llama.cpp", "OpenSSL"]:
         add("native", name, "see source", "MIT" if name == "llama.cpp" else "Apache-2.0", [EXTRA / (name + ".txt")])
     for name, path in [("Loader", "loader/LICENSE.txt"), ("Headers", "headers/LICENSE.md")]:

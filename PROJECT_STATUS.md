@@ -1,5 +1,7 @@
 # Stav projektu a audit
 
+[Kontrola pôvodu](docs/license-audit-rc1.md) porovnáva 66 natívnych súborov a preveruje 22 archívov. Pri vydaní priložte aj MPL-sources.zip. Pre Vulkan wheel sa nepodarilo overiť podpísanú atestáciu zostavenia.
+
 [1.0.0-rc.1](docs/release-1.0.0-rc.1.md) prešiel lokálnymi skúškami vrátane aktualizácie z 0.10.0. Nový balík vyžaduje samostatný VC++ v14 x64 a používa NumPy bez OpenBLAS a libquadmath. Verejné šírenie EXE je pozastavené pre [otvorené licenčné otázky](docs/license-audit-rc1.md).
 
 Aktuálny stav má prednosť pred historickými záznamami nižšie. [Kandidát 1.0.0](docs/release-1.0.0.md) prešiel lokálnym testom inštalácie a migrácie servera. Prešiel aj [offline test aktualizácie 0.10.0 → 1.0.0 a čistej inštalácie vo Windows 11 Enterprise v Sandboxe](docs/windows-acceptance.md). [Testovací podpis](docs/windows-signing-test.json) prešiel skúškami v Sandboxe. [Podklady pre SignPath Foundation](docs/oss-signing.md) sú pripravené na doplnenie správcom. Žiadosť nebola odoslaná. Zostáva dôveryhodný podpis vydavateľa s časovou pečiatkou, overenie na čistom Windows Home alebo Pro mimo Sandboxu a živé integrácie.

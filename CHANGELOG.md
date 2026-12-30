@@ -2,6 +2,8 @@
 
 ## 1.0.0-rc.1 · interný kandidát
 
+- Zostavenie kontroluje pôvod natívnych knižníc a balí zdroje MPL 2.0. Licenčné oznámenia zahŕňajú doplnok Tauri pre NSIS a ďalšie knižnice llama.cpp.
+
 - Windows vyžaduje samostatný VC++ v14 x64. Vlastné NumPy používa interný LAPACK. Inštalátor už nepribaľuje 48 DLL Microsoftu ani OpenBLAS s libquadmath.
 
 
