@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -32,8 +33,10 @@ def prepare():
     work = Path(tempfile.mkdtemp(dir=CACHE, prefix="numpy-build-"))
     pip = [sys.executable, "-m", "pip"]
     subprocess.run([*pip, "wheel", str(source), "--no-deps", "--no-cache-dir",
+                    "--config-settings=setup-args=--vsenv",
                     *["--config-settings=setup-args=" + a for a in ARGS],
-                    "--config-settings=compile-args=-j3", "--wheel-dir", str(work)], check=True)
+                    "--config-settings=compile-args=-j3", "--wheel-dir", str(work)],
+                   env=dict(os.environ, CC="cl", CXX="cl"), check=True)
     wheel, = work.glob("numpy-*.whl")
     stage(wheel, source)
 
@@ -70,6 +73,8 @@ def verify_numpy():
     import numpy as np
     if np.__version__ != "1.26.4" or Path(np.__file__).resolve().parents[1] != overlay().resolve():
         raise ValueError("Wrong NumPy build")
+    if any(np.__config__.CONFIG["Compilers"][lang]["name"] != "msvc" for lang in ("c", "c++")):
+        raise ValueError("Desktop NumPy requires MSVC")
     deps = np.__config__.CONFIG["Build Dependencies"]
     if (deps["blas"].get("found") or deps["blas"]["name"] != "none"
             or deps["lapack"].get("detection method") != "internal"):
