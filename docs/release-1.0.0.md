@@ -93,6 +93,16 @@ Test vykoná tichú inštaláciu pre aktuálneho používateľa. V dočasnom pro
 
 ## Podpis vydavateľa
 
+**30. 12. 2026 · Verejný podpis zatiaľ chýba.** V oboch osobných úložiskách Windows bolo nula použiteľných certifikátov na podpis kódu. [Výsledky skúšky](windows-signing-test.json) platia len pre testovaciu kópiu. Tá prešla čistou inštaláciou a aktualizáciou z 0.10.0 v samostatných offline reláciách Windows 11 Enterprise 26100. Pôvodný inštalátor zostáva nepodpísaný.
+
+### Skúška bez certifikátu vydavateľa
+
+Po nastavení `$hash` na nezávisle overený SHA-256 nepodpísaného balíka spustite `./scripts/test_signing.ps1 -Sha256 $hash`. Test používa [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) zo súpravy Windows SDK. Dočasný neexportovateľný kľúč a certifikát vytvorí v CurrentUser/My a po podpise kópie ich odstráni. Nemení dôveryhodné korene. Overí odmietnutie testovacieho certifikátu aj zmenu jedného bajtu. Ako kladnú vzorku kontroly podpisu a časovej pečiatky použije podpísaný súbor SignTool zo SDK. Vlastný testovací podpis časovú pečiatku nemá.
+
+Windows CI spúšťa túto skúšku bez produkčného kľúča. Testovacia kópia sa štandardne odstráni. Na lokálnu skúšku v Sandboxe použite `-KeepCopy` a cestu aj súčet z výstupu TEST ONLY. Súbor z priečinka `.cache/test-sign-*` nedistribuujte. Po prerušení procesu skontrolujte, či v osobnom úložisku nezostal certifikát s názvom SuperMagnet TEST ONLY.
+
+### Podpis pre distribúciu
+
 Z koreňa projektu použite PowerShell a SignTool z Windows SDK. Do premennej $hash vložte vopred overený SHA-256 nepodpísaného NSIS balíka. Kontrola nič nepodpisuje a môže úspešne skončiť aj s nulovým počtom certifikátov.
 
 ```powershell
@@ -100,7 +110,17 @@ Z koreňa projektu použite PowerShell a SignTool z Windows SDK. Do premennej $h
 ./scripts/sign_release.ps1 -Sha256 $hash -Thumbprint $thumbprint -TimestampUrl $tsa
 ```
 
+Pri certifikáte v LocalMachine/My pridajte k obom príkazom `-MachineStore`. Kontrola vypíše počet časovo platných kandidátov so súkromným kľúčom. Samotný počet nezaručuje dôveryhodnosť ani prístup ku kľúču.
+
 Druhý príkaz vyžaduje odtlačok dôveryhodného certifikátu na podpis kódu s dostupným súkromným kľúčom v CurrentUser/My a HTTPS adresu časovej autority vydavateľa. Nikdy nevkladajte kľúč ani heslo do Git. Skript podpisuje iba kópiu inštalátora pomocou SHA-256, žiada časovú pečiatku, overuje podpis, odtlačok a pečiatku a až potom sprístupní .cache/signed-1.0.0 s novým súčtom. Existujúci výstup neprepíše. Vnútorné EXE tým nezískajú vlastný podpis. Pri zlyhaní nepoužívajte pracovný priečinok sign-*. Pred distribúciou zopakujte akceptáciu s podpísaným EXE a jeho novým súčtom.
+
+Na nezávislom počítači so SDK overte kópiu bez súkromného kľúča. Premenné predstavujú cestu k podpísanému EXE, očakávaný SHA-256 podpísaného súboru a vopred potvrdený odtlačok certifikátu vydavateľa. Hodnoty nezískavajte iba zo skúmaného súboru.
+
+~~~powershell
+./scripts/sign_release.ps1 -VerifyFile $signedExe -Sha256 $signedHash -Thumbprint $thumbprint
+~~~
+
+Kontrola musí potvrdiť podpis, vydavateľa aj časovú pečiatku. Dôvera závisí od úložiska overujúceho počítača. Živý podpis vydavateľa a služba časových pečiatok zostávajú neoverené.
 
 Lokálne prešla kontrola vstupu a SignTool. Nesprávny súčet aj neexistujúci certifikát boli odmietnuté. V úložisku chýba podpisový certifikát. Podpis, časová pečiatka a pozitívne overenie podpisu preto neprebehli.
 

@@ -2,6 +2,8 @@
 
 ## 1.0.0 · kandidát na vydanie
 
+- Windows podporuje kontrolu a podpis z osobného úložiska používateľa alebo počítača a overenie podpísaného súboru bez súkromného kľúča. CI testuje dočasný podpis aj odmietnutie zmeneného súboru.
+
 - Inštalátor Windows pri aktualizácii z 0.10.0 odstraňuje zastarané metadáta knižnice cryptography. V Sandboxe prešla aktualizácia, čistá inštalácia aj odinštalovanie.
 
 - Sprievodca Google OAuth importuje JSON klienta Desktop app bez reštartu a pri chybnom súbore zachová pôvodné nastavenie.

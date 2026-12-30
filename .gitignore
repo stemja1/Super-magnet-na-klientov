@@ -59,3 +59,7 @@ frontend/src-tauri/icons/app.ico
 google-desktop.json
 client_secret*.json
 .desktop-*.enc
+
+*.pfx
+*.p12
+*.pvk

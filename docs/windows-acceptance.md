@@ -53,6 +53,8 @@ Prvý príkaz skriptu kontroluje XML, súbory a odmietnutie nesprávneho súčtu
 
 ## 2. Podpis
 
+[Testovacia kópia](windows-signing-test.json) prešla inštaláciou a aktualizáciou. Verejná distribúcia vyžaduje novú skúšku s dôveryhodným podpisom a časovou pečiatkou.
+
 1. Overte pôvod EXE, zhodu zdrojového commitu s testovaným commitom a úspešné CI. V PowerShelli spustite z koreňa projektu `./scripts/sign_release.ps1 -Check -Sha256 $hash`. Počet certifikátov musí byť aspoň jeden. Úspech kontroly s nulou nepotvrdzuje možnosť podpísať.
 2. Použite certifikát vydavateľa na podpis kódu s dostupným súkromným kľúčom v CurrentUser/My. Vypíšte iba verejné údaje príkazom `Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Select-Object Subject,Thumbprint,NotAfter,HasPrivateKey`. Do $thumbprint zadajte overený odtlačok vydavateľa a do $tsa jeho schválenú HTTPS adresu časovej autority. Kľúč ani PIN nepatria do Git, logov či chatu.
 3. Použite [podpisový skript a overenie](release-1.0.0.md#podpis-vydavateľa). Skript podpisuje iba kópiu NSIS inštalátora. Skontrolujte vydavateľa, časovú pečiatku a výstupný súčet. Otestujte práve túto kópiu v novom Sandboxe.
