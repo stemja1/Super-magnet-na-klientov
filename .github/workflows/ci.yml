@@ -1,9 +1,9 @@
 name: CI
 on: [push, pull_request, workflow_dispatch]
-# Keep only the newest pending push per branch, without interrupting active builds.
+# Supersede stale main builds even while they wait for a hosted runner.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 permissions:
   contents: read
 jobs:
