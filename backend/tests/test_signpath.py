@@ -92,3 +92,20 @@ def test_uploaded_archive(tmp_path):
     for names in ((), ("setup.exe",), (name, "extra"), ("../" + name,)):
         with pytest.raises(ValueError, match="Expected only"):
             verify(path, pack(*names), sha)
+
+
+def test_rate_limit_is_not_a_runner_verdict(monkeypatch):
+    from urllib.error import HTTPError
+    import urllib.request
+    import pytest
+
+    def reject(url, timeout):
+        raise HTTPError(url, 403, "Forbidden", headers, None)
+
+    headers = {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1800000000"}
+    monkeypatch.setattr(urllib.request, "urlopen", reject)
+    with pytest.raises(OSError, match="API rate limit.*2027-01-15"):
+        monitor["get"](monitor["API"])
+    headers.clear()
+    with pytest.raises(HTTPError):
+        monitor["get"](monitor["API"])

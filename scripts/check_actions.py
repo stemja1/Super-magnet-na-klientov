@@ -1,5 +1,7 @@
 """Read-only public GitHub Actions diagnosis and SignPath input identification."""
+from datetime import datetime, timezone
 import json
+from urllib.error import HTTPError
 import re
 import sys
 import urllib.request
@@ -9,8 +11,20 @@ JOBS = {"frontend", "backend", "windows", "windows-fresh", "signing-input"}
 
 
 def get(url):
-    with urllib.request.urlopen(url, timeout=20) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(url, timeout=20) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        headers = exc.headers or {}
+        if exc.code != 429 and not (exc.code == 403 and headers.get("X-RateLimit-Remaining") == "0"):
+            raise
+        reset = headers.get("X-RateLimit-Reset", "")
+        hint = ""
+        if headers.get("Retry-After"):
+            hint = " Retry-After: " + headers["Retry-After"]
+        elif reset.isdecimal() and len(reset) <= 10:
+            hint = " Reset: " + datetime.fromtimestamp(int(reset), timezone.utc).isoformat()
+        raise OSError("API rate limit." + hint) from exc
 
 
 def assess(sha, run, jobs, artifacts):

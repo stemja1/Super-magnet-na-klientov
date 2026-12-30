@@ -32,6 +32,12 @@ Spustite `python scripts/check_actions.py` z koreňa projektu. Príkaz číta ve
 
 [Návrh pravidla](../scripts/signpath-rc.xml) pre [GitHub Actions](https://docs.signpath.io/trusted-build-systems/github) prešiel [schémou v1](https://app.signpath.io/Web/artifact-configuration/v1.xsd). Pri zmene verzie upravte aj XML. Pravidlo vyberá na podpis jeden presne pomenovaný inštalátor so zhodným produktom a verziou. Skontrolujte aj neprítomnosť ďalších súborov v ZIP. Návrh zatiaľ nebol nasadený v SignPath.
 
+## Keď sa kontrola zastaví
+
+Hlásenie `API rate limit` sa týka čítania stavu. O stave runnera nič nevypovedá. Dodržte uvedený čas UTC alebo interval Retry-After. Medzitým skontrolujte [prehľad behov](https://github.com/stemja1/Super-magnet-na-klientov/actions). Pri nepridelenom runneri a bez ďalších upozornení účtu môže vlastník použiť tento návrh pre [podporu GitHubu](https://support.github.com/). Pred odoslaním aktualizujte časy a čísla behov.
+
+> On 30 December 2026, standard GitHub-hosted jobs for stemja1/Super-magnet-na-klientov remained queued on both ubuntu-latest and windows-2022. Run 52833465737 (20:26 UTC) showed no runner assignment for jobs 163548796652, 163548797061 and 163548797216. Run 52766032398 succeeded on the same labels. Could you check account-level scheduling restrictions and whether incident 7tc25rmr251l affected these standard runners?
+
 ## Kontrola nahratého ZIP
 
 Úloha signing-input stiahne archív podľa ID z kroku upload-artifact. Používa oprávnenie actions: read len v tejto úlohe. [Kontrola](../scripts/verify_archive.py) porovná SHA-256 stiahnutého ZIP s výstupom upload-artifact a SHA-256 jediného EXE s výsledkom testovania na Windows. Archív sa nerozbaľuje na disk. Ďalšie položky, odlišná cesta alebo nesúlad súčtov zastavia úlohu. Artefakt môže pri chybe zostať na GitHube. Na podpis ho nepoužívajte.

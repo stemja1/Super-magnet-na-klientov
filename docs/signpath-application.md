@@ -30,3 +30,14 @@ Do not attach credentials, customer records, a signing key or the TEST-ONLY exec
 ### Proposed artifact configuration
 
 [RC policy](../scripts/signpath-rc.xml) targets one versioned x64 NSIS installer inside the GitHub Actions ZIP. The staging script checks product metadata against Tauri and the policy. The configuration has passed local XSD validation. Service-side testing and approval are pending.
+
+### Evidence to attach after a public Windows release
+
+| Evidence | What the maintainer should supply |
+| --- | --- |
+| Distribution | Permanent public URL for the Windows x64 NSIS release, date, functionality, license and uninstall instructions |
+| Provenance | Exact source commit, successful push run, attempt, artifact ID, ZIP and EXE SHA-256 from the same run |
+| Reputation | Independent public reviews, issue links or verifiable download statistics, without customer data |
+| Accountability | Public role assignments, confirmation of MFA and manual approval, links to privacy and code signing policies |
+
+The first public installer must be described as unsigned if it has no trusted signature. Do not instruct users to disable Windows protections. No evidence of public distribution or adoption has been supplied yet.
