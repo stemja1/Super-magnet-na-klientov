@@ -55,3 +55,10 @@ def test_source_correspondence():
         if name.endswith(".crate"):
             assert row["sha256"] == expected[name]
     assert sum(k.endswith((".crate", ".tar.gz")) for k in sources) == 6
+
+
+def test_nsis_rejects_changed_cache(tmp_path):
+    name = "nsis-3.13.zip"
+    (tmp_path / name).write_bytes(b"unexpected NSIS archive")
+    with pytest.raises(ValueError, match="Archive mismatch"):
+        audit["archive"](tmp_path, name, sources[name])

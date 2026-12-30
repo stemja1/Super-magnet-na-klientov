@@ -8,6 +8,7 @@ function Invoke-BuildStep {
     & $Tool @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Tool failed ($LASTEXITCODE)" }
 }
+$previousNsis = $env:NSIS_PATH
 $previousPath = $env:Path
 $previousPython = $env:PYTHONPATH
 Push-Location $root
@@ -64,6 +65,9 @@ try {
     $env:Path = "$HOME\.cargo\bin;$previousPath"
     Invoke-BuildStep $python @('scripts/audit_licenses.py')
     Invoke-BuildStep $python @('scripts/test_sidecar.py','frontend/src-tauri/server/server.exe')
+    Invoke-BuildStep $python @('scripts/provenance.py','--prepare-nsis')
+    $env:NSIS_PATH = Join-Path "$root/.cache" ((Get-Content .cache/nsis-root.txt -Raw) + '/nsis-3.13')
+    $env:Path = "$env:NSIS_PATH;$env:Path"
     Set-Location frontend
     Invoke-BuildStep 'npm.cmd' @('run','lint')
     Invoke-BuildStep 'npm.cmd' @('run','build')
@@ -78,6 +82,7 @@ try {
     "$hash  $($setup.Name)" | Set-Content -LiteralPath ($setup.FullName + '.sha256') -Encoding ascii
     Write-Output "$hash  $($setup.Name)"
 } finally {
+    $env:NSIS_PATH = $previousNsis
     $env:Path = $previousPath
     $env:PYTHONPATH = $previousPython
     Pop-Location

@@ -3,7 +3,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import tarfile
+import tempfile
 import tomllib
 import urllib.request
 import zipfile
@@ -46,7 +48,32 @@ def coverage(actual, expected):
         raise ValueError(f"Unexpected or missing binaries: {sorted(actual ^ expected)}")
 
 
+def archive(folder, name, row):
+    path = folder / name
+    if not path.exists():
+        data = urllib.request.urlopen(row["url"], timeout=90).read()
+        if hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise ValueError(f"Download mismatch: {name}")
+        path.write_bytes(data)
+    checked(path, row["sha256"])
+    return path
+
+
+def prepare_nsis():
+    name = "nsis-3.13.zip"
+    folder = CACHE / "proof-wheels"
+    folder.mkdir(exist_ok=True)
+    path = archive(folder, name, json.loads(LOCK.read_bytes())[name])
+    root = Path(tempfile.mkdtemp(prefix="tools-", dir=CACHE))
+    with zipfile.ZipFile(path) as z:
+        z.extractall(root)
+    (CACHE / "nsis-root.txt").write_text(root.name, encoding="ascii")
+
+
 def verify():
+    nsis = CACHE / (CACHE / "nsis-root.txt").read_text(encoding="ascii")
+    if nsis.resolve().parent != CACHE.resolve() or not nsis.name.startswith("tools-"):
+        raise ValueError("Invalid NSIS toolchain path")
     sources = json.loads(LOCK.read_bytes())
     folder = CACHE / "proof-wheels"
     folder.mkdir(exist_ok=True)
@@ -57,13 +84,7 @@ def verify():
     expected = set()
     mpl = []
     for name, row in sources.items():
-        path = folder / name
-        if not path.exists():
-            data = urllib.request.urlopen(row["url"], timeout=90).read()
-            if hashlib.sha256(data).hexdigest() != row["sha256"]:
-                raise ValueError(f"Download mismatch: {name}")
-            path.write_bytes(data)
-        checked(path, row["sha256"])
+        path = archive(folder, name, row)
         if name.endswith(".crate"):
             checked(path, hashes[name])
             mpl.append(path)
@@ -85,7 +106,7 @@ def verify():
             if name.startswith("nsis-"):
                 for entry in z.namelist():
                     if entry.endswith((".dll", ".exe", ".bin", ".nsh")):
-                        compare(tools / entry, z.read(entry))
+                        compare(nsis / entry, z.read(entry))
                 if z.read("nsis-3.13/COPYING").split() != Path("licenses/NSIS.txt").read_bytes().split():
                     raise ValueError("NSIS notice mismatch")
             if name == "nsis_tauri_utils.zip":
@@ -120,4 +141,7 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    if sys.argv[1:] == ["--prepare-nsis"]:
+        prepare_nsis()
+    else:
+        verify()
