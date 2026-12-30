@@ -13,7 +13,7 @@ from desktop_server import VERSION
 
 def test_release_versions(client):
     root = Path(__file__).resolve().parents[2] / "frontend"
-    assert VERSION == "1.0.0" == client.get("/health").json()["version"]
+    assert VERSION == "1.0.0-rc.1" == client.get("/health").json()["version"]
     assert client.get("/openapi.json").json()["info"]["version"] == VERSION
     for name in ("package.json", "package-lock.json"):
         assert json.loads((root/name).read_bytes())["version"] == VERSION
@@ -91,3 +91,28 @@ def test_upgrade_cleanup_scope():
              r"licenses\LICENSE", r"licenses\LICENSE.APACHE", r"licenses\LICENSE.BSD")
     deletes = [line for line in lines if line.lower().startswith(("delete ", "rmdir "))]
     assert deletes == [rf'Delete "$0\{name}"' for name in files] + [r'RMDir "$0\licenses"', 'RMDir "$0"']
+
+
+def test_rc_license_inventory():
+    from collections import Counter
+
+    root = Path(__file__).resolve().parents[2]
+    inv = json.loads((root / "docs/license-inventory.json").read_bytes())
+    assert inv["version"] == VERSION
+    rows = inv["packages"]
+    assert all(name and version and license_id for _, name, version, license_id, _ in rows)
+    npm = json.loads((root / "frontend/package-lock.json").read_bytes())["packages"]
+    assert Counter((k.split("node_modules/")[-1], v["version"], v["license"])
+                   for k, v in npm.items() if k) == Counter(
+        (name, version, license_id) for scope, name, version, license_id, _ in rows
+        if scope.startswith("npm"))
+    rust = tomllib.loads((root / "frontend/src-tauri/Cargo.lock").read_text())["package"]
+    assert Counter((p["name"], p["version"]) for p in rust if "source" in p) == Counter(
+        (name, version) for scope, name, version, _, _ in rows if scope.startswith("cargo-"))
+    ms = {Path(k).name for k in inv["server_files"] if Path(k).name.lower().startswith(
+        ("api-ms-win-", "ucrtbase", "vcruntime", "msvcp", "vcomp"))}
+    assert ms and ms == {r[1] for r in rows if r[0] == "windows-runtime"}
+    assert "THIRD-PARTY-NOTICES.txt" in inv["server_files"]
+    assert all(len(value) == 64 for value in inv["server_files"].values())
+    assert not any(path.lower().endswith((".gguf", ".db", ".key", ".pfx", ".env"))
+                   for path in inv["server_files"])

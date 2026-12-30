@@ -22,11 +22,11 @@ def upgrade(previous, current):
             old, = api.get("api/desktop").raise_for_status().json()["backups"]
             old_token = api.headers["Authorization"]
         with running(current, folder) as api:
-            assert api.get("health").json()["version"] == "1.0.0"
+            assert api.get("health").json()["version"] == "1.0.0-rc.1"
             assert api.get("api/leads", headers={"Authorization":old_token}).status_code == 401
             login(api, account)
             state = api.get("api/desktop").raise_for_status().json()
-            assert state["version"] == "1.0.0" and state["profile"]["threads"] == 3
+            assert state["version"] == "1.0.0-rc.1" and state["profile"]["threads"] == 3
             assert len(state["backups"]) == 2 and old in state["backups"]
             assert api.get("api/leads/pipeline").json()[0]["stage"] == "offer"
             api.post("api/leads", json={"company_name":"Po aktualizácii"}).raise_for_status()
@@ -38,7 +38,7 @@ def upgrade(previous, current):
                 assert len(rows) == 1 and rows[0]["company_name"] == "Žilina, test"
                 assert rows[0]["stage"] == "offer" and rows[0]["revision"] == 1
                 assert len(api.get("api/desktop").json()["backups"]) == 3
-    print("PASS 0.10.0 to 1.0.0, session rotation, account, profile, Kanban, backup and restart")
+    print("PASS 0.10.0 to 1.0.0-rc.1, session rotation, account, profile, Kanban, backup and restart")
 
 
 if __name__ == "__main__":

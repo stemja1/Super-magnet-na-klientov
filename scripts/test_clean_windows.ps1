@@ -65,8 +65,12 @@ try {
             if (Test-Path -LiteralPath $legacy) { throw 'Obsolete metadata still present' }
         }
         if ($PreviousInstaller) {
-            $expected = if ($attempt -eq 1) { '0.10.0' } else { '1.0.0' }
+            $expected = if ($attempt -eq 1) { '0.10.0' } else { '1.0.0-rc.1' }
             if ((Get-ItemProperty $key).DisplayVersion -ne $expected) { throw 'Wrong installed version' }
+        }
+        if ($attempt -gt 1 -or !$PreviousInstaller) {
+            $notices = Join-Path $dir 'server/THIRD-PARTY-NOTICES.txt'
+            if (!(Test-Path -LiteralPath $notices) -or (Get-Item $notices).Length -eq 0) { throw 'License notices missing' }
         }
         # Use the installed server's private stdin/stdout protocol without exposing the URL in logs.
         $info = New-Object System.Diagnostics.ProcessStartInfo
@@ -164,4 +168,4 @@ try {
     }
 }
 Write-Output 'PASS standalone setup, WebView2, account and lead persistence, restart, uninstall'
-if ($PreviousInstaller) { Write-Output 'PASS upgrade 0.10.0 to 1.0.0' }
+if ($PreviousInstaller) { Write-Output 'PASS upgrade 0.10.0 to 1.0.0-rc.1' }

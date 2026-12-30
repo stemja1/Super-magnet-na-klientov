@@ -28,7 +28,7 @@ app = FastAPI(
         "Lokálny, open-source Apollo.io klon optimalizovaný pre slovenský B2B trh "
         "(ORSR, FinStat, Živnostenský register). Všetka LLM inference prebieha lokálne."
     ),
-    version="1.0.0",
+    version="1.0.0-rc.1",
     lifespan=lifespan,
 )
 
@@ -59,7 +59,7 @@ def health():
     return {
         "status": "ok",
         "llm_backend": llm.orchestrator.backend,
-        "version": "1.0.0",
+        "version": "1.0.0-rc.1",
     }
 
 

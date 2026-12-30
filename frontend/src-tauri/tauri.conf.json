@@ -1,7 +1,7 @@
 {
   "mainBinaryName": "Super magnet na klientov",
   "productName": "Super magnet na klientov",
-  "version": "1.0.0",
+  "version": "1.0.0-rc.1",
   "identifier": "sk.supermagnet.desktop",
   "build": {
     "beforeBuildCommand": "npm run build",

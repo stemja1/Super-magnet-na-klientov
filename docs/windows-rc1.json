@@ -1,0 +1,15 @@
+{
+  "upgrade": {
+    "build": "26100",
+    "os": "Microsoft Windows 11 Enterprise",
+    "sha256": "972325F3D2CE534498F97C4D7774A890995BF6B26BE50187DA072BB8126B8D02",
+    "status": "PASS",
+    "previousSha256": "411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279"
+  },
+  "clean": {
+    "status": "PASS",
+    "sha256": "972325F3D2CE534498F97C4D7774A890995BF6B26BE50187DA072BB8126B8D02",
+    "build": "26100",
+    "os": "Microsoft Windows 11 Enterprise"
+  }
+}

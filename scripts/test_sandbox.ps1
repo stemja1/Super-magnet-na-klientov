@@ -43,7 +43,7 @@ try {
     if ('$PreviousSha256') { `$report.previousSha256 = '$PreviousSha256' }
     `$test = & C:\SMK\test_clean_windows.ps1 -Installer C:\SMK\setup.exe -Sha256 '$Sha256'$upgradeArgs
     if (!(@(`$test) -match '^PASS standalone setup,')) { throw 'Missing acceptance result' }
-    if ('$PreviousSha256' -and !(@(`$test) -match '^PASS upgrade 0[.]10[.]0 to 1[.]0[.]0$')) { throw 'Missing upgrade result' }
+    if ('$PreviousSha256' -and !(@(`$test) -match '^PASS upgrade 0[.]10[.]0 to 1[.]0[.]0-rc[.]1$')) { throw 'Missing upgrade result' }
     `$report.status = 'PASS'
 } catch {
     `$report.line = `$_.InvocationInfo.ScriptLineNumber

@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from app.private import write_private
 from desktop_check import inspect_machine
 
-VERSION = "1.0.0"
+VERSION = "1.0.0-rc.1"
 RELEASES = "https://api.github.com/repos/stemja1/Super-magnet-na-klientov/releases/latest"
 
 
@@ -111,7 +111,11 @@ def release(fetch):
     parts = version.split(".")
     if len(parts) != 3 or not all(p.isascii() and p.isdigit() for p in parts):
         raise ValueError("Neznámy formát verzie")
-    newer = tuple(map(int, parts)) > tuple(map(int, VERSION.split(".")))
+    # GitHub /latest returns stable releases. A final version supersedes its RC.
+    current, _, prerelease = VERSION.partition("-")
+    stable = tuple(map(int, parts))
+    base = tuple(map(int, current.split(".")))
+    newer = stable > base or (stable == base and bool(prerelease))
     return {"message": "Dostupná verzia " + version if newer else "Novšia verzia sa nenašla."}
 
 

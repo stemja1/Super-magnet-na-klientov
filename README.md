@@ -1,6 +1,6 @@
 # Super magnet na klientov
 
-[Príručka k verzii 1.0.0 a výsledky overenia](docs/release-1.0.0.md) · [Inštalácia pre Windows](docs/desktop.md)
+[Kandidát 1.0.0-rc.1](docs/release-1.0.0-rc.1.md) · [Audit licencií](docs/license-audit-rc1.md) · [Príručka k verzii 1.0.0 a výsledky overenia](docs/release-1.0.0.md) · [Inštalácia pre Windows](docs/desktop.md)
 
 Lokálne CRM pre slovenské B2B tímy. FastAPI a SQLite ukladajú údaje na počítači používateľa. React poskytuje webové rozhranie. AI beží lokálne. ORSR odosiela IČO na verejný register, DNS kontrola používa doménu a pripojené služby Google môžu preniesť obsah mimo počítača.
 
@@ -257,6 +257,6 @@ Voľba --json pripraví výstup pre budúceho sprievodcu. Kontrola používa lok
 
 Z adresára models/gguf zobrazí názvy, veľkosti a výsledok kontroly prvých štyroch bajtov. Neoveruje celý obsah ani voľnú VRAM. Pred spustením väčšieho modelu skontrolujte dostupnú pamäť a použite [benchmark](docs/radeon.md). Výstup môže obsahovať vlastné názvy súborov. Zostáva lokálny.
 
-## Desktop 0.10.0 pre Windows
+## Desktop 1.0.0-rc.1 pre Windows
 
 [Návod pre Windows a zostavenie inštalátora](docs/desktop.md). Desktop používa oddelené úložisko a vlastný lokálny server. Modely nie sú súčasťou balíka.

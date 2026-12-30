@@ -1,4 +1,6 @@
-# Desktop pre Windows x64 · 1.0.0
+# Desktop pre Windows x64 · 1.0.0-rc.1
+
+[Stav RC a obmedzenia distribúcie](release-1.0.0-rc.1.md). Licenčné texty sú v priečinku server v súbore THIRD-PARTY-NOTICES.txt.
 
 ## Prvé spustenie
 

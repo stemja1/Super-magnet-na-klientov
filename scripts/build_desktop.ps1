@@ -54,6 +54,7 @@ try {
         throw 'Vulkan loader missing or changed in packaged backend'
     }
     $env:Path = "$HOME\.cargo\bin;$previousPath"
+    Invoke-BuildStep $python @('scripts/audit_licenses.py')
     Invoke-BuildStep $python @('scripts/test_sidecar.py','frontend/src-tauri/server/server.exe')
     Set-Location frontend
     Invoke-BuildStep 'npm.cmd' @('run','lint')

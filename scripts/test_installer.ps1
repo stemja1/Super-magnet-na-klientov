@@ -3,7 +3,7 @@ param([Parameter(Mandatory)][ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$Sha25
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $build = Join-Path $root 'frontend\src-tauri\target\release'
-$installer = Join-Path $build 'bundle\nsis\Super magnet na klientov_1.0.0_x64-setup.exe'
+$installer = Join-Path $build 'bundle\nsis\Super magnet na klientov_1.0.0-rc.1_x64-setup.exe'
 $dir = Join-Path $root ('.cache\smoke-' + [guid]::NewGuid().ToString())
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Super magnet na klientov'
 $history = 'HKCU:\Software\supermagnet\Super magnet na klientov'
@@ -25,6 +25,8 @@ $setup = Start-Process -FilePath $installer -WindowStyle Hidden -ArgumentList "/
 if ($setup.ExitCode -ne 0) { throw 'NSIS failed' }
 Assert-TestInstallation
 try {
+    $notices = Join-Path $dir 'server/THIRD-PARTY-NOTICES.txt'
+    if (!(Test-Path -LiteralPath $notices) -or (Get-Item $notices).Length -eq 0) { throw 'Missing license notices' }
     $loader = Join-Path $dir 'server\_internal\llama_cpp\lib\vulkan-1.dll'
     if (!(Test-Path -LiteralPath $loader)) { throw 'Missing Vulkan loader' }
     foreach ($item in (Get-ChildItem -LiteralPath $dir -Recurse -File -Force)) {

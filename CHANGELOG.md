@@ -1,6 +1,11 @@
 # Zmeny
 
-## 1.0.0 · kandidát na vydanie
+## 1.0.0-rc.1 · interný kandidát
+
+- Inštalátor obsahuje licenčné texty. Zostavenie kontroluje metadáta a testy porovnávajú inventár so zámkami npm a Cargo.
+- Kontrola aktualizácií rozlišuje kandidáta a stabilnú verziu 1.0.0.
+
+## 1.0.0 · predchádzajúce skúšobné zostavenia
 
 - Windows podporuje kontrolu a podpis z osobného úložiska používateľa alebo počítača a overenie podpísaného súboru bez súkromného kľúča. CI testuje dočasný podpis aj odmietnutie zmeneného súboru.
 

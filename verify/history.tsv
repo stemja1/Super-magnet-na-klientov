@@ -98,3 +98,13 @@ ts	id	event	commit	hash	note	result
 2026-12-30T05:53:20Z	upgrade-cleanup	run	2dfea41	860f1b9f6bc8007a	exit 0, 6.7 s	holds
 2026-12-30T05:54:48Z	upgrade-cleanup	run	2dfea41	860f1b9f6bc8007a	exit 0, 5.2 s	holds
 2026-12-30T05:55:20Z	upgrade-cleanup	run	2dfea41	860f1b9f6bc8007a	exit 0, 4.5 s	holds
+2026-12-30T06:51:09Z	catalog	run	90b7b1a	8098a1cf7f4ad42a	exit 0, 8.8 s	holds
+2026-12-30T06:51:19Z	catalog	sync	90b7b1a	8098a1cf7f4ad42a	Reviewed RC version, stable update detection and notice checks. Existing behavior and RC tests verified.	holds
+2026-12-30T06:51:20Z	release	run	90b7b1a	8b78cf340fe29314	exit 0, 4.1 s	holds
+2026-12-30T06:51:25Z	release	sync	90b7b1a	8b78cf340fe29314	Reviewed RC version, stable update detection and notice checks. Existing behavior and RC tests verified.	holds
+2026-12-30T06:51:26Z	desktop-google	run	90b7b1a	36ac93b8c96e64fa	exit 0, 9.5 s	holds
+2026-12-30T06:51:37Z	desktop-google	sync	90b7b1a	36ac93b8c96e64fa	Reviewed RC version, stable update detection and notice checks. Existing behavior and RC tests verified.	holds
+2026-12-30T06:51:38Z	recovery	run	90b7b1a	a2cb7e0b5a475451	exit 0, 4.6 s	holds
+2026-12-30T06:51:44Z	recovery	sync	90b7b1a	a2cb7e0b5a475451	Reviewed RC version, stable update detection and notice checks. Existing behavior and RC tests verified.	holds
+2026-12-30T06:51:45Z	upgrade-cleanup	run	90b7b1a	2d30d7be20d7acb2	exit 0, 4 s	holds
+2026-12-30T06:51:50Z	upgrade-cleanup	sync	90b7b1a	2d30d7be20d7acb2	Reviewed RC version, stable update detection and notice checks. Existing behavior and RC tests verified.	holds
