@@ -1,5 +1,7 @@
 # Desktop pre Windows x64 · 1.0.0-rc.1
 
+Pred inštaláciou použite aktuálny [Microsoft Visual C++ Redistributable v14 x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/). Pri chybe 42 ho nainštalujte a spustite inštalátor aplikácie znova. Pri prvom zostavení treba MSVC a prístup na PyPI pre NumPy.
+
 [Stav RC a obmedzenia distribúcie](release-1.0.0-rc.1.md). Licenčné texty sú v priečinku server v súbore THIRD-PARTY-NOTICES.txt.
 
 ## Prvé spustenie

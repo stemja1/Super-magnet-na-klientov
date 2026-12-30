@@ -9,6 +9,12 @@ try {
 } catch {
     if ($_.Exception.Message -ne 'Unexpected installer hash') { throw }
 }
+try {
+    & $launch -Installer $Installer -Sha256 $Sha256 -RuntimeInstaller $Installer -PrepareOnly
+    throw 'Runtime accepted without license consent'
+} catch {
+    if ($_.Exception.Message -notlike 'Supply the VC++ installer*') { throw }
+}
 $extra = @{}
 $count = 3
 if ($PreviousInstaller -or $PreviousSha256) {

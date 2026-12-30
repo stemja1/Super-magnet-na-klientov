@@ -6,8 +6,9 @@
 
 ## Overený lokálny balík
 
-- `Super magnet na klientov_1.0.0-rc.1_x64-setup.exe` je nepodpísaný. SHA-256 je `972325F3D2CE534498F97C4D7774A890995BF6B26BE50187DA072BB8126B8D02`. Tento súčet neplatí pre inú zostavu.
-- Windows 11 Enterprise 26100 bez siete zvládol čistú inštaláciu aj prechod z 0.10.0. Test potvrdil licenčný súbor, účet, kontakt, nastavenia, zálohy, dva štarty a odinštalovanie. Starší desktop použil MSVC runtime zo svojho servera len pri starom štarte.
+- `Super magnet na klientov_1.0.0-rc.1_x64-setup.exe` je nepodpísaný. SHA-256 je `7B76C8B8EF596EB2B6673828524A278C072F0E00F2902BE99886E0960BD04B79`. Tento súčet neplatí pre inú zostavu.
+- Na hostiteľovi s VC++ 14.52.37025 prešla aj aktualizácia z 0.10.0 s kontrolou odstránenia starých DLL, používateľských údajov a reštartu. Windows Sandbox 26100 bez VC++ správne odmietol inštaláciu s kódom 42 pred zápisom servera. Pozitívny test nového balíka v Sandboxe s VC++ čaká na súhlas s licenciou.
+- **Historický výsledok pred odstránením DLL** patrí len k časti `historical` protokolu. Windows 11 Enterprise 26100 bez siete zvládol čistú inštaláciu aj prechod z 0.10.0. Test potvrdil licenčný súbor, účet, kontakt, nastavenia, zálohy, dva štarty a odinštalovanie. Starší desktop použil MSVC runtime zo svojho servera len pri starom štarte.
 - Na hostiteľovi prešla kontrola nainštalovaných súborov, obnova databázy a podpis skúšobnej kópie vrátane odmietnutia zmeneného obsahu. Živé účty Google ani verejný podpis sa netestovali.
 - Kontrola aktualizácií rozpozná stabilnú 1.0.0 ako novšiu než RC. Číselná verzia PE je 1.0.0.0, textová verzia obsahuje príponu RC. Po zostavení finálnej verzie treba preveriť aj skutočný prechod z RC na finálny inštalátor.
 
@@ -20,10 +21,10 @@ V koreni repozitára použite PowerShell, po príprave prostredia podľa [návod
 $exe = 'frontend/src-tauri/target/release/bundle/nsis/Super magnet na klientov_1.0.0-rc.1_x64-setup.exe'
 $sha = Read-Host 'Overený SHA-256 kandidáta'
 ./scripts/test_sandbox_config.ps1 -Installer $exe -Sha256 $sha
-./scripts/test_sandbox.ps1 -Installer $exe -Sha256 $sha
+./scripts/test_sandbox.ps1 -Installer $exe -Sha256 $sha -ExpectMissingRuntime
 ```
 
-Po zatvorení Sandboxu zopakujte oba testy aj s parametrami `-PreviousInstaller` a `-PreviousSha256` pre balík 0.10.0. Historické príkazy pre 1.0.0 sa vzťahujú na starší stav zdrojov.
+Prvý test kontroluje konfiguráciu a druhý očakáva chýbajúci runtime. Pre úspešnú inštaláciu stiahnite [VC++ x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/) od Microsoftu. Po oboznámení s licenciou a len ak s ňou súhlasíte, nahraďte v druhom príkaze `-ExpectMissingRuntime` parametrami `-RuntimeInstaller .cache/vc_redist.x64.exe -AcceptRuntimeLicense`. Skript overí podpis na hostiteľovi a hash v hosťovi. VC++ nainštaluje iba v Sandboxe. Po zatvorení Sandboxu zopakujte pozitívny test aj s parametrami `-PreviousInstaller` a `-PreviousSha256` pre balík 0.10.0. Historické príkazy pre 1.0.0 sa vzťahujú na starší stav zdrojov.
 
 ## Pred publikovaním
 

@@ -84,13 +84,15 @@ def test_upgrade_cleanup_scope():
     config = json.loads((root / "tauri.conf.json").read_bytes())
     hook = config["bundle"]["windows"]["nsis"]["installerHooks"]
     lines = [line.strip() for line in (root / hook).read_text().splitlines()]
-    assert 'StrCmp $0 "0.10.0" 0 smk_checked' in lines
+    assert 'StrCmp $0 "0.10.0" smk_known' in lines
     assert 'StrCmp $SmkLegacyUpgrade 1 0 smk_done' in lines
     assert r'StrCpy $0 "$INSTDIR\server\_internal\cryptography-46.0.7.dist-info"' in lines
     files = ("INSTALLER", "METADATA", "RECORD", "REQUESTED", "WHEEL",
              r"licenses\LICENSE", r"licenses\LICENSE.APACHE", r"licenses\LICENSE.BSD")
     deletes = [line for line in lines if line.lower().startswith(("delete ", "rmdir "))]
-    assert deletes == [rf'Delete "$0\{name}"' for name in files] + [r'RMDir "$0\licenses"', 'RMDir "$0"']
+    import hashlib
+    assert hashlib.sha256("\n".join(deletes[:-10]).encode()).hexdigest() == "acfe48ca1b930dbc5d7b9c193a9317ca9285a9298adc2d77e090c4360479c57b"
+    assert deletes[-10:] == [rf'Delete "$0\{name}"' for name in files] + [r'RMDir "$0\licenses"', 'RMDir "$0"']
 
 
 def test_rc_license_inventory():
@@ -111,8 +113,21 @@ def test_rc_license_inventory():
         (name, version) for scope, name, version, _, _ in rows if scope.startswith("cargo-"))
     ms = {Path(k).name for k in inv["server_files"] if Path(k).name.lower().startswith(
         ("api-ms-win-", "ucrtbase", "vcruntime", "msvcp", "vcomp"))}
-    assert ms and ms == {r[1] for r in rows if r[0] == "windows-runtime"}
+    assert not ms
+    assert len([r for r in rows if r[1].lower() == "numpy"]) == 1
+    assert not any(word in str(inv).lower() for word in ("libquadmath", "openblas", "windows-runtime"))
     assert "THIRD-PARTY-NOTICES.txt" in inv["server_files"]
     assert all(len(value) == 64 for value in inv["server_files"].values())
     assert not any(path.lower().endswith((".gguf", ".db", ".key", ".pfx", ".env"))
                    for path in inv["server_files"])
+
+
+def test_runtime_filter():
+    import runpy
+    import pytest
+
+    validate = runpy.run_path(str(Path(__file__).resolve().parents[2] / "scripts/redistribution.py"))["validate"]
+    validate([Path("server/_internal/python312.dll")])
+    for name in ("MSvcp140.DLL", "ucrtbase.dll", "libquadmath-0.dll", "libOpenBLAS.dll", "VCOMP140.dll"):
+        with pytest.raises(ValueError):
+            validate([Path("server/nested") / name])

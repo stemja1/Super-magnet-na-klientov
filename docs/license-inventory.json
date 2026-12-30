@@ -2712,13 +2712,6 @@
     ],
     [
       "native",
-      "libquadmath",
-      "NumPy wheel",
-      "LGPL-2.1-or-later",
-      "https://gcc.gnu.org/git/?p=gcc.git;a=tree;f=libquadmath"
-    ],
-    [
-      "native",
       "llama.cpp",
       "see source",
       "MIT",
@@ -5600,344 +5593,18 @@
       "3.12.10",
       "PSF-2.0 + bundled notices",
       ""
-    ],
-    [
-      "windows-runtime",
-      "MSVCP140.dll",
-      "14.51.36247.0",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "VCOMP140.DLL",
-      "14.51.36231.0",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "VCRUNTIME140.dll",
-      "14.42.34438.0",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "VCRUNTIME140_1.dll",
-      "14.42.34438.0",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-console-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-datetime-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-debug-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-errorhandling-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-fibers-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-fibers-l1-1-1.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-file-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-file-l1-2-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-file-l2-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-handle-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-heap-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-interlocked-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-kernel32-legacy-l1-1-1.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-libraryloader-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-localization-l1-2-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-memory-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-namedpipe-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-processenvironment-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-processthreads-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-processthreads-l1-1-1.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-profile-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-rtlsupport-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-string-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-synch-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-synch-l1-2-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-sysinfo-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-sysinfo-l1-2-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-timezone-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-core-util-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-conio-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-convert-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-environment-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-filesystem-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-heap-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-locale-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-math-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-private-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-process-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-runtime-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-stdio-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-string-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-time-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "api-ms-win-crt-utility-l1-1-0.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
-    ],
-    [
-      "windows-runtime",
-      "ucrtbase.dll",
-      "10.0.26100.4654 (WinBuild.160101.0800)",
-      "Microsoft terms - review required",
-      "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
     ]
   ],
+  "numpy_build": {
+    "source": "https://files.pythonhosted.org/packages/65/6e/09db70a523a96d25e115e71cc56a6f9031e7b8cd166c1ac8438307c14058/numpy-1.26.4.tar.gz",
+    "source_sha256": "2a02aba9ed12e4ac4eb3ea9421c420301a0c6460d9830d74a9df87efa4912010",
+    "options": [
+      "-Dblas=none",
+      "-Dlapack=none",
+      "-Dallow-noblas=true"
+    ],
+    "wheel_sha256": "b0381b32692f7ffdc2640cd1e0656b46ee577ca4a1d10574f3c5fa092a6bc280"
+  },
   "server_files": {
     "_internal/_asyncio.pyd": "c77de90cad749087a0c5dc5e19d78d24f6ef44e7e5ac19b8420cfc0cea62395d",
     "_internal/_bz2.pyd": "65f610646d10d5babea080e060d244b546ec52c54012e5e937dc72dcc2e2e7bc",
@@ -5955,50 +5622,7 @@
     "_internal/_uuid.pyd": "acce4f281d7ffb2dec0997527faf25b1df62ad7bd3032c568ddcf65c90edc867",
     "_internal/_wmi.pyd": "a980f1e7a29842bd946863fc2693fbeb555a9dc0f9e1630dfed9a2fcdef3ece2",
     "_internal/_zoneinfo.pyd": "76f1439cda82ab6976df6ba505c4079444703f6d44d8b0259ce59c0ff4279fb4",
-    "_internal/api-ms-win-core-console-l1-1-0.dll": "015bd08815c7b934a8952c3a7578e9ce59f21136e8a880d42bbd414bec2c6058",
-    "_internal/api-ms-win-core-datetime-l1-1-0.dll": "5534812cdbdae94ba45cb216e5eb9af686b853948df54365103555abbbaf9d9a",
-    "_internal/api-ms-win-core-debug-l1-1-0.dll": "837d2b1b2cd03e03fc6ccb050698b6b5763af17c201304872342a5eae9e0a2d2",
-    "_internal/api-ms-win-core-errorhandling-l1-1-0.dll": "de43b165f568c276c00e95acd454e3092f352a18e95874595f4f4658c06d2ec7",
-    "_internal/api-ms-win-core-fibers-l1-1-0.dll": "3cebc45bf479ad74cfabf2c6bfd4994d7ad639ed1221025981d19cedf9ce0416",
-    "_internal/api-ms-win-core-fibers-l1-1-1.dll": "5ef70308bcca628ce6b0e2856b15b1c7ae340c3f9bbbc4c1071d8c191a34a5c3",
-    "_internal/api-ms-win-core-file-l1-1-0.dll": "250ac829f2617bcac1c6e5b8c4f630462e20765863ba573526a3e11bbfb94a9a",
-    "_internal/api-ms-win-core-file-l1-2-0.dll": "ae14079a114733f60ce87b92cba42acd8083c2cd67594e53bc37dc0b97a4b465",
-    "_internal/api-ms-win-core-file-l2-1-0.dll": "914bf26a298713119477ea0a8e7bd43171b91344ebe24fb47ad77c49686e3d87",
-    "_internal/api-ms-win-core-handle-l1-1-0.dll": "ab5489955e371b15f77906c08ec3c7affe2c7a46a08c514ca628768b4478974b",
-    "_internal/api-ms-win-core-heap-l1-1-0.dll": "c70f9644d8377fa39c5b71f2e9734c1400d7598904fdeb772e8502099982dcb7",
-    "_internal/api-ms-win-core-interlocked-l1-1-0.dll": "f8129710188e407bb0e6f46d30aeba277d67b947ece5fe09e883fde2323f3ae6",
-    "_internal/api-ms-win-core-kernel32-legacy-l1-1-1.dll": "5200b16cb2ddc61cfc07373a9a84aa85a3ab50806ca96c879c883275832944c1",
-    "_internal/api-ms-win-core-libraryloader-l1-1-0.dll": "48786fb88b001dcd1f63acea903d3ca9cc0b3060d5a325e3f2f3cbc3bfd53166",
-    "_internal/api-ms-win-core-localization-l1-2-0.dll": "9ec3898f7eba91faa28b51616c211a2689e3a13aeef8de6e13cb674e49d689eb",
-    "_internal/api-ms-win-core-memory-l1-1-0.dll": "3a6cbc524c99e1cd80d5368f5601402a37ad602528b1ab628093573ef638eb3b",
-    "_internal/api-ms-win-core-namedpipe-l1-1-0.dll": "97145ef89c44949fcf0f04ac834a8bc7d687ef49ee73ae9fc32f3c11136b7201",
-    "_internal/api-ms-win-core-processenvironment-l1-1-0.dll": "8bc7c10b1851aea644e9c9f381cdb935e091fee6b0be3d3aedc6fffaac96adb7",
-    "_internal/api-ms-win-core-processthreads-l1-1-0.dll": "d8030b777617c71f0f94564607699dbf7561487d779db9756aed378c5675213f",
-    "_internal/api-ms-win-core-processthreads-l1-1-1.dll": "f5e676713340f73a03a3d41a6ec9883b431da7d16c7f07bd0a920fb80e6c0753",
-    "_internal/api-ms-win-core-profile-l1-1-0.dll": "f023d47e44d3eea6b0743580f57e8c6ba81e79d5ebfa7da26250076c647b980e",
-    "_internal/api-ms-win-core-rtlsupport-l1-1-0.dll": "9746d8930704153578a628c010638a5f818ffe5a927e25591b108e256dc6afca",
-    "_internal/api-ms-win-core-string-l1-1-0.dll": "7c53ae24c982d16ffd1bf7f918d115b11b7f30e57bc7feaa18cb9781e4abb926",
-    "_internal/api-ms-win-core-synch-l1-1-0.dll": "56d9d62ca5dba79a6581b8d574a7d8b2a64a5ecb71e47dcf06ed0285708b1859",
-    "_internal/api-ms-win-core-synch-l1-2-0.dll": "f6482bbec5612c39ecb4822787a333f2b7570f7a5f922a4059be41ba957bb372",
-    "_internal/api-ms-win-core-sysinfo-l1-1-0.dll": "272d02765fdd3582618236c2d309abba069642f9bc1062ede069d0c144e17007",
-    "_internal/api-ms-win-core-sysinfo-l1-2-0.dll": "8a0900788859d0eb51c2f48f50cc6ed376a120b518100fa20e11d7702ccde260",
-    "_internal/api-ms-win-core-timezone-l1-1-0.dll": "ff35de6c03812b332e140f17dade25c5dd4775156da9eeb1eaae3fddd27236ec",
-    "_internal/api-ms-win-core-util-l1-1-0.dll": "191ef3e98641a57296f19d572d8eb62489470ff1ef6030d136af170c2f835173",
-    "_internal/api-ms-win-crt-conio-l1-1-0.dll": "54ee5ec719a051496ff60aa00dbeaa94b9a7d2cdac27fe9b7317f1a666b6a2aa",
-    "_internal/api-ms-win-crt-convert-l1-1-0.dll": "8b94662429171019fcd63c70bbf2095a075170599704a5e7dcdbe3da13f3a429",
-    "_internal/api-ms-win-crt-environment-l1-1-0.dll": "39e5929593709e8af3bc9e0a75ec1155778d6f4a247f4cdfc58928ad6db88434",
-    "_internal/api-ms-win-crt-filesystem-l1-1-0.dll": "5a8ecebac32edf4e1f3c5c6c1c8ea1a1add6cda4f9c9cb26f752fb295bea6865",
-    "_internal/api-ms-win-crt-heap-l1-1-0.dll": "c71080cbcb43bf1f8f3e391deb12a582eb0abefc80946f340675a2c616e4feb4",
-    "_internal/api-ms-win-crt-locale-l1-1-0.dll": "6c68648e524187e03c4ad9aaa4a99113c6ee9f29fb39cc0ed93f951975138e63",
-    "_internal/api-ms-win-crt-math-l1-1-0.dll": "d4fbcccbe29371cbce431e43b2eb4f7ba9a6f04a3d740a071f02457a505e9dc8",
-    "_internal/api-ms-win-crt-private-l1-1-0.dll": "29bf3d90617d3781d19b332d6ceb9f20ba5ce082ec74bf6c34d5d4aee56e48a1",
-    "_internal/api-ms-win-crt-process-l1-1-0.dll": "47c1935942e3ac0812e4dcf18c0e265e565f0194a3349111c299712f5565f7ac",
-    "_internal/api-ms-win-crt-runtime-l1-1-0.dll": "72adc1b3677e0814d9c4ebf0964000e84bb2acf67336c8963061665e44f78029",
-    "_internal/api-ms-win-crt-stdio-l1-1-0.dll": "900afc3989673c9bb1a687ed38c192f46db9e6ba6d11a668898a539e7fc23798",
-    "_internal/api-ms-win-crt-string-l1-1-0.dll": "fcf12466cc12fd3b73611fc0763a5a1f9d44e90349513c34a0c83b0f36421793",
-    "_internal/api-ms-win-crt-time-l1-1-0.dll": "886e57c4a6adb299b38f02945369f590a67da4e79a798359fc60aaa067212d7c",
-    "_internal/api-ms-win-crt-utility-l1-1-0.dll": "5f8f26b216ade615b67a41f6fbbb910972fc6153315a65bb8f09912be50215b1",
-    "_internal/base_library.zip": "e9e015241d869ce3c30edeeab7161d398231fb45c9051419d1a5df5211d22a3b",
+    "_internal/base_library.zip": "32d079c9db2dc75c88995dba7f7cf9483e88871de63513b7b226aeb89121c7fc",
     "_internal/certifi/cacert.pem": "bb92c6ac31c92f4f553bffd6bf093db02c858c23e111b0b4df9bafa3fdbe00d1",
     "_internal/certifi/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "_internal/click-8.5.1.dist-info/INSTALLER": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508",
@@ -6078,21 +5702,19 @@
     "_internal/markupsafe-3.0.4.dist-info/RECORD": "4fb848896dddbef0cb0421320e55ab2855fabfe2dc7d9667d3ecea106620e031",
     "_internal/markupsafe-3.0.4.dist-info/top_level.txt": "ab2d0f9637b9209bafb020637a32728430a310075c0cb2bfd9a81571ec7c67a5",
     "_internal/markupsafe-3.0.4.dist-info/WHEEL": "547199cfb31450578b25778938b82f94e190e69e750e6c850e3b6d657fa1a30f",
-    "_internal/MSVCP140.dll": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
-    "_internal/numpy/core/_multiarray_tests.cp312-win_amd64.pyd": "d9017d99e0b6cad2f02462420793551fe9e6b836f3a800228caaeed144a32b75",
-    "_internal/numpy/core/_multiarray_umath.cp312-win_amd64.pyd": "5d4f44389d1b4e9aa62af63b716a0d4266dbb56fefa9bf27831f85b695994da5",
-    "_internal/numpy/fft/_pocketfft_internal.cp312-win_amd64.pyd": "f0a4df58721cb85ca35f5f3b8c47538c53d57bbcca4fc5c07a6c06ac4c5ef421",
-    "_internal/numpy/linalg/_umath_linalg.cp312-win_amd64.pyd": "7652e82c6c53249b911dde9822b71a7ecbecbc699c79475862e779a51d7f1d0f",
-    "_internal/numpy/random/_bounded_integers.cp312-win_amd64.pyd": "0c19ec0b3129f12df51982aace8478f8274a5b0d6a2206be1d0e1ee0227c36a4",
-    "_internal/numpy/random/_common.cp312-win_amd64.pyd": "774bf3e20e2b1ca9797deb1daccb88a776a70c8555a501454d8d900a14585134",
-    "_internal/numpy/random/_generator.cp312-win_amd64.pyd": "8979528423faffa32d4d6edddc0b3591b8fd465c7549263267c4b249e2f1d03b",
-    "_internal/numpy/random/_mt19937.cp312-win_amd64.pyd": "592238b7a62fb033724cfd745be6036700f584d6c4ee8baf83cb77788320aa49",
-    "_internal/numpy/random/_pcg64.cp312-win_amd64.pyd": "d9a1618ba4515eb6c41dcac7b99400d07e22cd56ad4f3ba94cb84dd231cf73a8",
-    "_internal/numpy/random/_philox.cp312-win_amd64.pyd": "34363add569504b32533fa65b6933feb2ba2bcf0fe10be47c55fbdad2e223df8",
-    "_internal/numpy/random/_sfc64.cp312-win_amd64.pyd": "a241dfd9d3abaeff3028ba98bd8c573d4f8c7d2990119634b4a280fc3fd33de9",
-    "_internal/numpy/random/bit_generator.cp312-win_amd64.pyd": "d335d1443e324a7a89582cc3e85bd850198eb3133c3dd38c7f55c6f609b0cfd8",
-    "_internal/numpy/random/mtrand.cp312-win_amd64.pyd": "2df309f3cc66116966484fcc466cef200aff8d2a4c8ea482d3530b5cccb89394",
-    "_internal/numpy.libs/libopenblas64__v0.3.23-293-gc2f4bdbb-gcc_10_3_0-2bde3a66a51006b2b53eb373ff767a3f.dll": "57b87772bf676b5c2d718c79dddc9f039d79ec3319fee1398cc305adff7b69e5",
+    "_internal/numpy/core/_multiarray_tests.cp312-win_amd64.pyd": "de1b801701b40554e9441dbfafb6caf5ffc1d1bd315ec152024b208ed6ecd235",
+    "_internal/numpy/core/_multiarray_umath.cp312-win_amd64.pyd": "dd4b9ff5b797117e431b2e871f7ad13be1caa3e8573378631eaca78387c47656",
+    "_internal/numpy/fft/_pocketfft_internal.cp312-win_amd64.pyd": "39f10937705ef8fadadffb5f1ce0a094c43382c9c3e0e8e0fad9a702da1979f9",
+    "_internal/numpy/linalg/_umath_linalg.cp312-win_amd64.pyd": "023a71f9273c52a0ad4ced061a2387f8b62ae9059ae5ab7367c57448fc86ef6b",
+    "_internal/numpy/random/_bounded_integers.cp312-win_amd64.pyd": "edc85999116b895d78909678c8091ba7395cea390a253508a98f2fe55c124310",
+    "_internal/numpy/random/_common.cp312-win_amd64.pyd": "a00b80e63feecd56e1305df351bd0d00297dac8488b514af44a6f505e3814591",
+    "_internal/numpy/random/_generator.cp312-win_amd64.pyd": "686f9cf37c51835a654e941e72055b4492269075327a9df64bf14915a384c48c",
+    "_internal/numpy/random/_mt19937.cp312-win_amd64.pyd": "f6f181e3cd4e47af85ace06f71efc57cc99fccb1b2da77aaad0f7e1513ef53df",
+    "_internal/numpy/random/_pcg64.cp312-win_amd64.pyd": "7a54d2ca7ed95408df99b9260348dd971aa939cbb7f9cdcbc7bfd3833fea2449",
+    "_internal/numpy/random/_philox.cp312-win_amd64.pyd": "820d2536a0c117ce1f4aafcf7cb288fc76bf07e55cddb6c99d3d62d8f55edf24",
+    "_internal/numpy/random/_sfc64.cp312-win_amd64.pyd": "19f0b2914ca162757dc6d3a0ef3e640cbae1ebb70ddec889149ea1adbf89a9be",
+    "_internal/numpy/random/bit_generator.cp312-win_amd64.pyd": "ad981307933f279c0e6752ed3e3f3e0ad2dba3c939cde03ee7e33191a96cb9d4",
+    "_internal/numpy/random/mtrand.cp312-win_amd64.pyd": "85ef6d9c08f45c8b91f5ac0a72fa4773bb9d1724aab8154bce939b3c3020fd90",
     "_internal/opentelemetry_api-1.46.2.dist-info/entry_points.txt": "c1713489fe968e84206024b7c71be1e585009cea099f785eacfb0cddea3ed5b9",
     "_internal/opentelemetry_api-1.46.2.dist-info/INSTALLER": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508",
     "_internal/opentelemetry_api-1.46.2.dist-info/licenses/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -6124,11 +5746,7 @@
     "_internal/sqlalchemy/cyextension/resultproxy.cp312-win_amd64.pyd": "909eb383c33085b9384ba572ee2ff42dbaf721d3309d720542c5b88976711d98",
     "_internal/sqlalchemy/cyextension/util.cp312-win_amd64.pyd": "c6da7520d91136340ef33b2a8a776cb4061f5a3963d42f33fb318a46b06a7bb2",
     "_internal/sqlite3.dll": "8daa45684bf6688fca28d956b2e8942f2fa98f656675ce68e6d61dd869848a7a",
-    "_internal/ucrtbase.dll": "3239227d27667ba20d10a880751924e5719de0078f9fce232d149d383f7681f6",
     "_internal/unicodedata.pyd": "208ee1cd3cbad0828433ca7246b05be2b1ff5569983d27d296c0b38888585488",
-    "_internal/VCOMP140.DLL": "f96f3a14d88d8846f31f3ab38a490304ce7d6e4f70fae4304c63e59c7aea2d30",
-    "_internal/VCRUNTIME140.dll": "052ad6a20d375957e82aa6a3c441ea548d89be0981516ca7eb306e063d5027f4",
-    "_internal/VCRUNTIME140_1.dll": "6a99bc0128e0c7d6cbbf615fcc26909565e17d4ca3451b97f8987f9c6acbc6c8",
     "_internal/vulkan-1.dll": "090651bf2c84376b36ae4bfee7069166cc7ad38b4f6d1e1e25c79fed1635f61e",
     "_internal/watchfiles/_rust_notify.pyd": "ab938b663eb2ee6274a9aba9d3916f264ef4c01d1bad9c8fc829b19c634d5962",
     "_internal/websockets/speedups.cp312-win_amd64.pyd": "3529146aa3008abc8259a07b945ede5c4712e96130416b2330e33924156f793f",
@@ -6140,7 +5758,7 @@
     "_internal/websockets-17.4.dist-info/top_level.txt": "08ca5d2a49712acbd980283296dc5458e1e26d95d9d6e60856971af71b10f079",
     "_internal/websockets-17.4.dist-info/WHEEL": "b2601f60075ce318a1cf4b08f2b52cc397e708f776ca360504cd2ea7a3a21031",
     "_internal/yaml/_yaml.cp312-win_amd64.pyd": "6d77b68020d9af2c4643e9fada99d46fa1ad8da4228805db182b19837e1d8fc7",
-    "server.exe": "117e1c7701e9d9d84b16be3e3eb269cf5546a545173a56f576eb69e050331741",
-    "THIRD-PARTY-NOTICES.txt": "c86d89af84e71a0e303db2c4bac1597d6b57495fd245e2e1d42ec49203d888e4"
+    "server.exe": "a99b9626e3a6108ff972c9c5a0164add1a0b46ce68ba8d711bdcfbce14bf31f1",
+    "THIRD-PARTY-NOTICES.txt": "b3e3cb7f09413468b8f0c7141605c3e2ea2e2644c05f5cbf4cba5436b39d8a8d"
   }
 }

@@ -8,6 +8,8 @@ import re
 import subprocess
 import sys
 
+import redistribution as dist
+
 FRONT = Path("frontend")
 TAURI = FRONT / "src-tauri"
 SERVER = TAURI / "server"
@@ -30,6 +32,9 @@ def texts(folder):
 
 def collect(full):
     records, notices = [], []
+    dist.validate(SERVER.rglob("*"))
+    sys.path.insert(0, str(dist.overlay().resolve()))
+    dist.verify_numpy()
     def add(scope, name, version, license_id, files=(), source=""):
         if not license_id:
             raise ValueError(f"No license declaration for {name} {version}")
@@ -84,9 +89,14 @@ def collect(full):
                  "numpy": "BSD-3-Clause + bundled libraries (see LICENSE.txt)"}
     for d in sorted(metadata.distributions(), key=lambda d: d.name.lower()):
         name = d.name.lower()
+        if name == "numpy" and Path(d.locate_file("")).resolve() != dist.overlay().resolve():
+            continue
         lic = overrides.get(name) or d.metadata.get("License-Expression") or d.metadata.get("License")
         files = [Path(d.locate_file(f)) for f in d.files or []
                  if ".dist-info/" in str(f) and re.match("(?i)licen[sc]e|copying|notice", f.name)]
+        if name == "numpy":
+            files.extend([dist.overlay() / "lapack.txt", dist.overlay() / "libdivide.txt"])
+            files.extend(sorted((dist.overlay() / "numpy").rglob("LICENSE*")))
         add("python-env", d.name, d.version, lic, files, f"https://pypi.org/project/{d.name}/{d.version}/")
     tools = Path(".cache/packager")
     for folder in (tools, tools / "setuptools/_vendor"):
@@ -103,8 +113,6 @@ def collect(full):
     if not any(row[1].lower() == "pyinstaller" for row in records):
         raise ValueError("PyInstaller license missing")
     add("packager", "NSIS", "3.13", "see COPYING", [EXTRA / "NSIS.txt"])
-    add("native", "libquadmath", "NumPy wheel", "LGPL-2.1-or-later", [EXTRA / "LGPL-2.1.txt"],
-        "https://gcc.gnu.org/git/?p=gcc.git;a=tree;f=libquadmath")
     for name in ["llama.cpp", "OpenSSL"]:
         add("native", name, "see source", "MIT" if name == "llama.cpp" else "Apache-2.0", [EXTRA / (name + ".txt")])
     for name, path in [("Loader", "loader/LICENSE.txt"), ("Headers", "headers/LICENSE.md")]:
@@ -118,15 +126,6 @@ def collect(full):
             name, version = line.split("==")
             if name != "llama-cpp-python":
                 add("optional", name, version, optional[name], None, f"https://pypi.org/project/{name}/{version}/")
-    # Report separately. These files are subject to Microsoft distribution terms.
-    query = ("Get-ChildItem frontend/src-tauri/server/_internal/*.dll | "
-             "Where-Object Name -Match '^(api-ms-win-|ucrtbase|vcruntime|msvcp|vcomp)' | "
-             "ForEach-Object { $_.Name + '|' + $_.VersionInfo.FileVersion }")
-    for line in subprocess.check_output(["powershell.exe", "-NoProfile", "-Command", query],
-                                        text=True).splitlines():
-        dll, version = line.split("|")
-        add("windows-runtime", dll, version, "Microsoft terms - review required", None,
-            "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution")
     return sorted(records), "\n\n".join(notices) + "\n"
 
 
@@ -138,7 +137,7 @@ if __name__ == "__main__":
     output = SERVER / "THIRD-PARTY-NOTICES.txt"
     output.write_text(body, encoding="utf-8", newline="\n")
     manifest = {"version": VERSION, "columns": ["scope", "package", "version", "license", "source"],
-                "packages": rows}
+                "packages": rows, "numpy_build": json.loads((dist.overlay() / "build.json").read_text())}
     if args.full:
         manifest["server_files"] = {p.relative_to(SERVER).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                                     for p in sorted(SERVER.rglob("*")) if p.is_file()}

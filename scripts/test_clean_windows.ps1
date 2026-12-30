@@ -69,6 +69,10 @@ try {
             if ((Get-ItemProperty $key).DisplayVersion -ne $expected) { throw 'Wrong installed version' }
         }
         if ($attempt -gt 1 -or !$PreviousInstaller) {
+            $excluded = Get-ChildItem -LiteralPath $dir -File -Recurse | Where-Object {
+                $_.Name -match '^(api-ms-win-|ucrtbase|msvcp|vcruntime|vcomp|concrt|vccorlib).*\.dll$|openblas|quadmath|libgfortran|libgcc_s'
+            }
+            if ($excluded) { throw 'Unexpected runtime after install or upgrade' }
             $notices = Join-Path $dir 'server/THIRD-PARTY-NOTICES.txt'
             if (!(Test-Path -LiteralPath $notices) -or (Get-Item $notices).Length -eq 0) { throw 'License notices missing' }
         }

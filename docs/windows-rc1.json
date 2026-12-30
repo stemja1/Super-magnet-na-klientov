@@ -1,15 +1,35 @@
 {
-  "upgrade": {
-    "build": "26100",
-    "os": "Microsoft Windows 11 Enterprise",
-    "sha256": "972325F3D2CE534498F97C4D7774A890995BF6B26BE50187DA072BB8126B8D02",
-    "status": "PASS",
+  "sha256": "7B76C8B8EF596EB2B6673828524A278C072F0E00F2902BE99886E0960BD04B79",
+  "host": {
+    "runtime": "14.52.37025",
+    "install": "PASS",
+    "upgradeFrom": "0.10.0",
+    "upgrade": "PASS",
     "previousSha256": "411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279"
   },
-  "clean": {
-    "status": "PASS",
-    "sha256": "972325F3D2CE534498F97C4D7774A890995BF6B26BE50187DA072BB8126B8D02",
-    "build": "26100",
-    "os": "Microsoft Windows 11 Enterprise"
+  "sandbox": {
+    "missingRuntime": {
+      "build": "26100",
+      "os": "Microsoft Windows 11 Enterprise",
+      "sha256": "7B76C8B8EF596EB2B6673828524A278C072F0E00F2902BE99886E0960BD04B79",
+      "exitCode": 42,
+      "status": "PASS"
+    },
+    "withRuntime": "NOT_RUN"
+  },
+  "historical": {
+    "upgrade": {
+      "build": "26100",
+      "os": "Microsoft Windows 11 Enterprise",
+      "sha256": "972325F3D2CE534498F97C4D7774A890995BF6B26BE50187DA072BB8126B8D02",
+      "status": "PASS",
+      "previousSha256": "411BB0223CA6416CBE61754924E6DF0529D1CB209ACEBCFC07E9316C518A5279"
+    },
+    "clean": {
+      "status": "PASS",
+      "sha256": "972325F3D2CE534498F97C4D7774A890995BF6B26BE50187DA072BB8126B8D02",
+      "build": "26100",
+      "os": "Microsoft Windows 11 Enterprise"
+    }
   }
 }

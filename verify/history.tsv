@@ -108,3 +108,5 @@ ts	id	event	commit	hash	note	result
 2026-12-30T06:51:44Z	recovery	sync	90b7b1a	a2cb7e0b5a475451	Reviewed RC version, stable update detection and notice checks. Existing behavior and RC tests verified.	holds
 2026-12-30T06:51:45Z	upgrade-cleanup	run	90b7b1a	2d30d7be20d7acb2	exit 0, 4 s	holds
 2026-12-30T06:51:50Z	upgrade-cleanup	sync	90b7b1a	2d30d7be20d7acb2	Reviewed RC version, stable update detection and notice checks. Existing behavior and RC tests verified.	holds
+2026-12-30T13:20:32Z	upgrade-cleanup	run	65780ba	6f0445c19ff3a83b	exit 0, 4.3 s	holds
+2026-12-30T13:20:37Z	upgrade-cleanup	sync	65780ba	6f0445c19ff3a83b	Reviewed exact file cleanup and passed local 0.10.0 upgrade	holds

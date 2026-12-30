@@ -39,6 +39,13 @@ try {
     Invoke-BuildStep cmake @('--build','.cache/build-loader','--config','Release','--target','vulkan','--parallel','4')
     $dll = (Get-Item '.cache/build-loader/loader/Release/vulkan-1.dll').FullName
     $env:Path = (Split-Path $dll -Parent) + ';' + $env:Path
+    if (!(Test-Path .cache/numpy-overlay.txt)) {
+        $env:PYTHONPATH = $previousPython
+        Invoke-BuildStep $python @('scripts/redistribution.py','prepare')
+    }
+    $numpy = Join-Path "$root/.cache" (Get-Content .cache/numpy-overlay.txt -Raw)
+    $env:PYTHONPATH = "$numpy;$root/.cache/packager"
+    Invoke-BuildStep $python @('scripts/redistribution.py','check')
     Invoke-BuildStep $python @('-c','import llama_cpp')
     Invoke-BuildStep $python @('scripts/desktop_icon.py')
     Invoke-BuildStep $python @('-m','PyInstaller','--noconfirm','--onedir','--name','server',
@@ -48,7 +55,8 @@ try {
         '--collect-all','llama_cpp','--collect-submodules','app','--collect-submodules','dns',
         '--hidden-import','uvicorn.protocols.http.h11_impl','--hidden-import','uvicorn.loops.asyncio',
         '--exclude-module','pytest','--exclude-module','tkinter','backend/desktop_server.py')
-    $env:PYTHONPATH = $previousPython
+    $env:PYTHONPATH = $numpy
+    Invoke-BuildStep $python @('scripts/redistribution.py','clean')
     $packagedLoader = 'frontend/src-tauri/server/_internal/llama_cpp/lib/vulkan-1.dll'
     if ((Get-FileHash $packagedLoader).Hash -ne (Get-FileHash $dll).Hash) {
         throw 'Vulkan loader missing or changed in packaged backend'

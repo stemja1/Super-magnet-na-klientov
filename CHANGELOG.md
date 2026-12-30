@@ -2,6 +2,9 @@
 
 ## 1.0.0-rc.1 · interný kandidát
 
+- Windows vyžaduje samostatný VC++ v14 x64. Vlastné NumPy používa interný LAPACK. Inštalátor už nepribaľuje 48 DLL Microsoftu ani OpenBLAS s libquadmath.
+
+
 - Inštalátor obsahuje licenčné texty. Zostavenie kontroluje metadáta a testy porovnávajú inventár so zámkami npm a Cargo.
 - Kontrola aktualizácií rozlišuje kandidáta a stabilnú verziu 1.0.0.
 
