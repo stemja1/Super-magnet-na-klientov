@@ -2,6 +2,7 @@
 
 ## 1.0.0-rc.1 · interný kandidát
 
+- Pred výberom vstupu pre SignPath kontrolujeme SHA-256 archívu aj otestovaného EXE a odmietame ďalšie položky ZIP.
 - Pribudla [diagnostika frontu CI a kontrola vstupu pre SignPath](docs/oss-signing.md). Príprava inštalátora kontroluje aj zhodu s návrhom pravidla pre podpis.
 
 - CI pripraví po úspešných testoch na main samostatný nepodpísaný NSIS inštalátor. Overuje produkt, verziu, stav podpisu a SHA-256.

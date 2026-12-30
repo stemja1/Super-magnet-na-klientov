@@ -143,6 +143,9 @@ jobs:
         run: ./test_clean_windows.ps1 -Installer ./setup.exe -Sha256 $env:EXPECTED_HASH
 
   signing-input:
+    permissions:
+      contents: read
+      actions: read
     needs: [backend, frontend, windows, windows-fresh]
     if: github.repository == 'stemja1/Super-magnet-na-klientov' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: windows-2025
@@ -176,10 +179,24 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+      - name: Verify the uploaded SignPath archive
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.unsigned.outputs.artifact-id }}
+          ZIP_HASH: ${{ steps.unsigned.outputs.artifact-digest }}
+          EXPECTED_HASH: ${{ needs.windows.outputs.sha256 }}
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "signpath-input.zip"
+          gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/$env:ARTIFACT_ID/zip" > $archive
+          if ($LASTEXITCODE) { throw 'Artifact download failed' }
+          python scripts/verify_archive.py $archive $env:ZIP_HASH $env:EXPECTED_HASH
       - name: Record unsigned installer identity
         shell: pwsh
         env:
+          ZIP_HASH: ${{ steps.unsigned.outputs.artifact-digest }}
           ARTIFACT_ID: ${{ steps.unsigned.outputs.artifact-id }}
           EXPECTED_HASH: ${{ needs.windows.outputs.sha256 }}
         run: |
+          "ZIP SHA256 $env:ZIP_HASH" >> $env:GITHUB_STEP_SUMMARY
           "Unsigned NSIS | commit $env:GITHUB_SHA | artifact $env:ARTIFACT_ID | EXE SHA256 $env:EXPECTED_HASH" >> $env:GITHUB_STEP_SUMMARY

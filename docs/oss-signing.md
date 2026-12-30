@@ -26,11 +26,17 @@ Lokálny test `scripts/test_signing.ps1` pripravil jednu kópiu EXE, odmietol ne
 
 ## Kontrola frontu a vstupu do SignPath
 
-Spustite `python scripts/check_actions.py` z koreňa projektu. Príkaz číta verejné API pre posledný commit na main. PENDING znamená čakanie pred vytvorením úloh, QUEUED označuje úlohy bez prideleného runnera. BLOCKED bráni výberu artefaktu. Len REVIEW vracia kód 0 po piatich úspešných úlohách rovnakého pokusu a nájdení jediného platného záznamu očakávaného artefaktu. Obsah ZIP, SHA-256 a pôvod overte samostatne.
+Spustite `python scripts/check_actions.py` z koreňa projektu. Príkaz číta verejné API pre posledný commit na main. PENDING znamená čakanie pred vytvorením úloh, QUEUED označuje úlohy bez prideleného runnera. BLOCKED bráni výberu artefaktu. Len REVIEW vracia kód 0 po piatich úspešných úlohách rovnakého pokusu a nájdení jediného platného záznamu očakávaného artefaktu. Diagnostika kontroluje aj formát údaja digest z API. Samotný údaj nepotvrdzuje obsah archívu.
 
 30. 12. 2026 čakali behy 52813971076, 52816854448 a [52829515686](https://github.com/stemja1/Super-magnet-na-klientov/actions/runs/52829515686) pred prvým krokom na ubuntu-latest aj windows-2022. Rovnaké značky fungovali v behu 52766032398. Prvý beh čakal od 18:32 UTC. [Incident GitHubu](https://www.githubstatus.com/incidents/7tc25rmr251l) z 20:05 UTC uvádza vlastné a väčšie runnery. Súvis so štandardnými runnermi sa nepotvrdil. Pri pretrvávaní problému skontrolujte obmedzenia účtu a podpore GitHubu poskytnite ID behov, časy UTC a značky runnerov. Nové behy zoskupujeme podľa udalosti a referencie. Zachováme rozbehnutý beh a najnovší čakajúci beh v skupine. Starší front ani kapacitu GitHubu tým nezmeníme.
 
 [Návrh pravidla](../scripts/signpath-rc.xml) pre [GitHub Actions](https://docs.signpath.io/trusted-build-systems/github) prešiel [schémou v1](https://app.signpath.io/Web/artifact-configuration/v1.xsd). Pri zmene verzie upravte aj XML. Pravidlo vyberá na podpis jeden presne pomenovaný inštalátor so zhodným produktom a verziou. Skontrolujte aj neprítomnosť ďalších súborov v ZIP. Návrh zatiaľ nebol nasadený v SignPath.
+
+## Kontrola nahratého ZIP
+
+Úloha signing-input stiahne archív podľa ID z kroku upload-artifact. Používa oprávnenie actions: read len v tejto úlohe. [Kontrola](../scripts/verify_archive.py) porovná SHA-256 stiahnutého ZIP s výstupom upload-artifact a SHA-256 jediného EXE s výsledkom testovania na Windows. Archív sa nerozbaľuje na disk. Ďalšie položky, odlišná cesta alebo nesúlad súčtov zastavia úlohu. Artefakt môže pri chybe zostať na GitHube. Na podpis ho nepoužívajte.
+
+Lokálne zopakovanie s hodnotami SHA-256 bez predpony, získanými z príslušných krokov rovnakého pokusu, používa `python scripts/verify_archive.py cesta.zip SHA256_ZIP SHA256_EXE`. Lokálny test prešiel s inštalátorom RC.1 v skúšobnom archíve. Stiahnutie z GitHub Actions a overenie v SignPath ešte neprebehli.
 
 ## Po schválení
 

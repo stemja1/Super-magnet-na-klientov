@@ -25,7 +25,7 @@ def test_only_tested_current_attempt_is_identified():
     run = dict(head_sha="abc", head_branch="main", event="push", path=".github/workflows/ci.yml",
                id=10, run_attempt=2, conclusion="success")
     jobs = [dict(name=n, run_attempt=2, status="completed", conclusion="success") for n in monitor["JOBS"]]
-    artifact = dict(name="unsigned-nsis-10-2", id=42, expired=False, size_in_bytes=100)
+    artifact = dict(name="unsigned-nsis-10-2", id=42, expired=False, size_in_bytes=100, digest="sha256:" + "a" * 64)
 
     def check(r=run, j=jobs, a=None):
         return monitor["assess"]("abc", r, j, [artifact] if a is None else a)
@@ -34,7 +34,7 @@ def test_only_tested_current_attempt_is_identified():
     for change in (dict(head_sha="old"), dict(event="pull_request"), dict(head_branch="dev"),
                    dict(conclusion="failure"), dict(run_attempt=3)):
         assert check(r={**run, **change}).startswith("BLOCKED")
-    for artifacts in ([], [artifact, artifact], [dict(artifact, expired=True)],
+    for artifacts in ([dict(artifact, digest=None)], [dict(artifact, digest="sha256:bad")], [], [artifact, artifact], [dict(artifact, expired=True)],
                       [dict(artifact, size_in_bytes=0)], [dict(artifact, name="windows-acceptance-10-2")]):
         assert check(a=artifacts).startswith("BLOCKED")
     assert check(j=jobs[:-1]).startswith("BLOCKED")
@@ -63,3 +63,32 @@ def test_incident_timeout(monkeypatch, capsys):
     monkeypatch.setitem(monitor["main"].__globals__, "get", fetch)
     assert monitor["main"]() == 1
     assert "QUEUED" in capsys.readouterr().out
+
+
+def test_uploaded_archive(tmp_path):
+    import hashlib
+    import zipfile
+    import pytest
+
+    verify = runpy.run_path(str(ROOT / "scripts/verify_archive.py"))["verify"]
+    policy = ET.parse(ROOT / "scripts/signpath-rc.xml").getroot()
+    name = policy[0][0].attrib["path"]
+    path = tmp_path / "input.zip"
+    payload = b"fixture"
+    sha = hashlib.sha256(payload).hexdigest()
+
+    def pack(*names):
+        with zipfile.ZipFile(path, "w") as archive:
+            for filename in names:
+                archive.writestr(filename, payload)
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    checksum = pack(name)
+    verify(path, checksum, sha.upper())
+    with pytest.raises(ValueError, match="ZIP digest"):
+        verify(path, sha, sha)
+    with pytest.raises(ValueError, match="Installer digest"):
+        verify(path, checksum, checksum)
+    for names in ((), ("setup.exe",), (name, "extra"), ("../" + name,)):
+        with pytest.raises(ValueError, match="Expected only"):
+            verify(path, pack(*names), sha)

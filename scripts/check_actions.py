@@ -34,6 +34,8 @@ def assess(sha, run, jobs, artifacts):
     candidates = [a for a in artifacts if a["name"] == expected]
     if len(candidates) != 1 or candidates[0]["expired"] or not candidates[0]["size_in_bytes"]:
         return "BLOCKED missing, ambiguous or expired artifact"
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", candidates[0].get("digest") or ""):
+        return "BLOCKED missing or invalid archive digest"
     return f"REVIEW {expected} artifact-id={candidates[0]['id']}"
 
 
