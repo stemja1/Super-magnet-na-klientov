@@ -2,6 +2,8 @@
 
 ## 1.0.0-rc.1 · interný kandidát
 
+- Pribudla [diagnostika frontu CI a kontrola vstupu pre SignPath](docs/oss-signing.md). Príprava inštalátora kontroluje aj zhodu s návrhom pravidla pre podpis.
+
 - CI pripraví po úspešných testoch na main samostatný nepodpísaný NSIS inštalátor. Overuje produkt, verziu, stav podpisu a SHA-256.
 
 - Desktop zostavuje llama.cpp zo zdrojov s Vulkan SDK 1.4.370.0. Kontroluje revízie, hlavičky, kompilátor shaderov a DLL pre CPU aj Vulkan.

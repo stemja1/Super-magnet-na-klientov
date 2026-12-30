@@ -21,3 +21,16 @@ Testovaná revízia `3ded193`. Lokálne API bežalo cez Uvicorn s prázdnou data
 | ORSR | Príznak enriched nepotvrdzuje pôvod údajov. Konektor pri výpadku vracia náhradný profil. |
 | Zvuk | Test nahral simulované dáta. Prepis skutočnej nahrávky cez whisper.cpp nebol overený. |
 | Nasadenie | Predchádzajúci test backendu cez Compose s dočasným certifikátom proxy vrátil HTTP 200 na /health. Celý stack, inštalátor a GPU neboli overené. Desktop Tauri čaká na src-tauri podľa deployment.md. |
+
+### Spoločný test MiniLM a Whisperu na Windows
+
+Pri lokálnom teste 30. 12. 2026 po načítaní MiniLM proces whisper-cli skončil kódom 3221226505 a API vrátilo 503. Samostatný prepis prešiel. V prostredí s voliteľnými závislosťami a nastavenými cestami SMK_TEST_MINILM, SMK_TEST_WHISPER, SMK_TEST_AUDIO a SMK_TEST_MODEL prešli oba testy pri tomto nastavení v samostatnej relácii PowerShellu.
+
+```powershell
+$env:OMP_NUM_THREADS = '2'
+$env:MKL_NUM_THREADS = '2'
+$env:OPENBLAS_NUM_THREADS = '1'
+python -m pytest backend/tests/test_local_models.py -q
+```
+
+Skúška používa jfk.wav a ggml-tiny.bin. Príčina pádu zostáva nepotvrdená. Produkčné nastavenie sa nemenilo.

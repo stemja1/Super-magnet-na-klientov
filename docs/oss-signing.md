@@ -24,6 +24,14 @@ Sedemdňový artefakt `unsigned-nsis-<run_id>-<run_attempt>` obsahuje len EXE. J
 
 Lokálny test `scripts/test_signing.ps1` pripravil jednu kópiu EXE, odmietol nesprávny súčet aj predtým podpísaný testovací súbor. Overil odmietnutie neznámeho vydavateľa, zmenu obsahu a odstránenie testovacieho kľúča. Pri kontrole pred testovaním nebol v CurrentUser/My ani LocalMachine/My platný podpisový certifikát so súkromným kľúčom. Výsledok overenia produkčného podpisu zostáva otvorený.
 
+## Kontrola frontu a vstupu do SignPath
+
+Spustite `python scripts/check_actions.py` z koreňa projektu. Príkaz číta verejné API pre posledný commit na main. PENDING znamená čakanie pred vytvorením úloh, QUEUED označuje úlohy bez prideleného runnera. BLOCKED bráni výberu artefaktu. Len REVIEW vracia kód 0 po piatich úspešných úlohách rovnakého pokusu a nájdení jediného platného záznamu očakávaného artefaktu. Obsah ZIP, SHA-256 a pôvod overte samostatne.
+
+30. 12. 2026 čakali behy 52813971076, 52816854448 a [52829515686](https://github.com/stemja1/Super-magnet-na-klientov/actions/runs/52829515686) pred prvým krokom na ubuntu-latest aj windows-2022. Rovnaké značky fungovali v behu 52766032398. Prvý beh čakal od 18:32 UTC. [Incident GitHubu](https://www.githubstatus.com/incidents/7tc25rmr251l) z 20:05 UTC uvádza vlastné a väčšie runnery. Súvis so štandardnými runnermi sa nepotvrdil. Pri pretrvávaní problému skontrolujte obmedzenia účtu a podpore GitHubu poskytnite ID behov, časy UTC a značky runnerov. Nové behy zoskupujeme podľa udalosti a referencie. Zachováme rozbehnutý beh a najnovší čakajúci beh v skupine. Starší front ani kapacitu GitHubu tým nezmeníme.
+
+[Návrh pravidla](../scripts/signpath-rc.xml) pre [GitHub Actions](https://docs.signpath.io/trusted-build-systems/github) prešiel [schémou v1](https://app.signpath.io/Web/artifact-configuration/v1.xsd). Pri zmene verzie upravte aj XML. Pravidlo vyberá na podpis jeden presne pomenovaný inštalátor so zhodným produktom a verziou. Skontrolujte aj neprítomnosť ďalších súborov v ZIP. Návrh zatiaľ nebol nasadený v SignPath.
+
 ## Po schválení
 
 - Pri [integrácii SignPath s GitHubom](https://docs.signpath.io/trusted-build-systems/github) použite ID artefaktu unsigned-nsis a pravidlo pre jediný konkrétny PE súbor v ZIP. Pred každou žiadosťou vyžadujte manuálne schválenie.

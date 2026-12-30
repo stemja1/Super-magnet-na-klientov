@@ -26,3 +26,7 @@ The installer requires a separately installed Microsoft Visual C++ runtime. Is s
 - Confirmed team assignments and MFA, approval procedure, dependency notices and reviewed privacy disclosures.
 
 Do not attach credentials, customer records, a signing key or the TEST-ONLY executable.
+
+### Proposed artifact configuration
+
+[RC policy](../scripts/signpath-rc.xml) targets one versioned x64 NSIS installer inside the GitHub Actions ZIP. The staging script checks product metadata against Tauri and the policy. The configuration has passed local XSD validation. Service-side testing and approval are pending.
