@@ -59,24 +59,6 @@
     "sha256": "7e32b83bd8c2f8b6fa726ef34e63e21c4d7eddc277d40d4ef7245ea3ed28e5b6",
     "url": "https://files.pythonhosted.org/packages/8b/69/813f1bf90be507d4166c437be1a413574d0e0abf36e2fec10c266661b0ee/httptools-0.9.0-cp312-cp312-win_amd64.whl"
   },
-  "llama_cpp_python-0.3.38-py3-none-win_amd64.whl": {
-    "members": [
-      "llama_cpp/lib/ggml-base.dll",
-      "llama_cpp/lib/ggml-base.lib",
-      "llama_cpp/lib/ggml-cpu.dll",
-      "llama_cpp/lib/ggml-cpu.lib",
-      "llama_cpp/lib/ggml-vulkan.dll",
-      "llama_cpp/lib/ggml-vulkan.lib",
-      "llama_cpp/lib/ggml.dll",
-      "llama_cpp/lib/ggml.lib",
-      "llama_cpp/lib/llama.dll",
-      "llama_cpp/lib/llama.lib",
-      "llama_cpp/lib/mtmd.dll",
-      "llama_cpp/lib/mtmd.lib"
-    ],
-    "sha256": "8ff57108f7d4f5fe52b5c258a845a351db497f220f8257eee75c6191f408a065",
-    "url": "https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.38-vulkan/llama_cpp_python-0.3.38-py3-none-win_amd64.whl"
-  },
   "markupsafe-3.0.4-cp312-cp312-win_amd64.whl": {
     "members": [
       "markupsafe/_speedups.cp312-win_amd64.pyd"

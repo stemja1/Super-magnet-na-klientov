@@ -74,6 +74,7 @@ def verify():
     nsis = CACHE / (CACHE / "nsis-root.txt").read_text(encoding="ascii")
     if nsis.resolve().parent != CACHE.resolve() or not nsis.name.startswith("tools-"):
         raise ValueError("Invalid NSIS toolchain path")
+    import build_llama as llama
     sources = json.loads(LOCK.read_bytes())
     folder = CACHE / "proof-wheels"
     folder.mkdir(exist_ok=True)
@@ -81,7 +82,8 @@ def verify():
     tools = Path(os.environ["LOCALAPPDATA"]) / "tauri"
     crates = tomllib.loads((ROOT / "Cargo.lock").read_text())["package"]
     hashes = {f"{c['name']}-{c['version']}.crate": c.get("checksum") for c in crates}
-    expected = set()
+    llama.verify(base)
+    expected = set(llama.MEMBERS)
     mpl = []
     for name, row in sources.items():
         path = archive(folder, name, row)

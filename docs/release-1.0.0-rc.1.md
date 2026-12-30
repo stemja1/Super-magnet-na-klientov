@@ -6,10 +6,9 @@
 
 ## Overený lokálny balík
 
-- `Super magnet na klientov_1.0.0-rc.1_x64-setup.exe` je nepodpísaný. SHA-256 je `0B35F90F9B18A0666CBAAE69AC91BC007C18442861A3CE776442EEB9D4099840`. Tento súčet neplatí pre inú zostavu.
+- `Super magnet na klientov_1.0.0-rc.1_x64-setup.exe` je nepodpísaný. SHA-256 je `8D1D69C0CC4A18A16D910A470712A240F884FF1BA9D5C288CCB1EED7A76B21E3`. Tento súčet neplatí pre inú zostavu.
 - Povinná príloha `MPL-sources.zip` má SHA-256 `841272893649914EA98156DB479E0B8AF880807AD4DFA40757C7A5F83389AE85`. Obsahuje šesť zdrojových archívov a ich súčty. Pri inom zostavení použite prílohu z rovnakého behu CI.
-- Na hostiteľovi s VC++ 14.52.37025 prešla aj aktualizácia z 0.10.0 s kontrolou odstránenia starých DLL, používateľských údajov a reštartu. Windows Sandbox 26100 bez VC++ správne odmietol inštaláciu s kódom 42 pred zápisom servera. Pozitívny test nového balíka v Sandboxe s VC++ čaká na súhlas s licenciou.
-- **Historický výsledok pred odstránením DLL** patrí len k časti `historical` protokolu. Windows 11 Enterprise 26100 bez siete zvládol čistú inštaláciu aj prechod z 0.10.0. Test potvrdil licenčný súbor, účet, kontakt, nastavenia, zálohy, dva štarty a odinštalovanie. Starší desktop použil MSVC runtime zo svojho servera len pri starom štarte.
+- Zostava s [Vulkan SDK](llama-sdk.md) prešla inštaláciou na hostiteľovi s VC++ 14.52.37029. Aktualizácia z 0.10.0 a test neprítomného VC++ v Sandboxe zatiaľ patria len k staršiemu EXE v časti `historical`. Pozitívny test v Sandboxe so samostatným VC++ vyžaduje súhlas s licenciou.
 - Na hostiteľovi prešla kontrola nainštalovaných súborov, obnova databázy a podpis skúšobnej kópie vrátane odmietnutia zmeneného obsahu. Živé účty Google ani verejný podpis sa netestovali.
 - Kontrola aktualizácií rozpozná stabilnú 1.0.0 ako novšiu než RC. Číselná verzia PE je 1.0.0.0, textová verzia obsahuje príponu RC. Po zostavení finálnej verzie treba preveriť aj skutočný prechod z RC na finálny inštalátor.
 
@@ -29,4 +28,4 @@ Prvý test kontroluje konfiguráciu a druhý očakáva chýbajúci runtime. Pre 
 
 ## Pred publikovaním
 
-Pred verejným vydaním posúďte zostávajúcu neistotu pri staticky vložených súčastiach Vulkan wheelu. Zaznamenajte rozhodnutie vydavateľa o použití binárky bez overenej atestácie alebo ju zostavte z presných zdrojov a zopakujte audit. Na jednom schválenom artefakte zopakujte overenie licencií, podpisu a inštalácie. Až po schválení správcom pripravte tag `v1.0.0-rc.1` a GitHub Release označený ako predbežný. Priložte presný súčet distribuovaného EXE, licenčné texty a výsledky z rovnakého zostavenia. Schválenie SignPath ani reputácia SmartScreen nie sú potvrdené.
+Pri vydaní uchovajte artefakt `llama-build` z toho istého behu CI ako EXE a zdroje MPL. Na jednom schválenom artefakte zopakujte overenie licencií, podpisu a inštalácie. Až po schválení správcom pripravte tag `v1.0.0-rc.1` a GitHub Release označený ako predbežný. Priložte presný súčet distribuovaného EXE, licenčné texty a výsledky z rovnakého zostavenia. Schválenie SignPath ani reputácia SmartScreen nie sú potvrdené.

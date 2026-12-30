@@ -1,5 +1,5 @@
-param([string]$Venv = ".venv-vulkan")
-# Run from a checkout with the prebuilt Windows Vulkan environment and npm ci.
+param([string]$Venv = ".venv-vulkan", [switch]$ReuseLlamaBuild)
+# Run from a checkout with the Python runtime dependencies and npm ci.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $python = Join-Path $root ($Venv + '\Scripts\python.exe')
@@ -45,9 +45,14 @@ try {
         Invoke-BuildStep $python @('scripts/redistribution.py','prepare')
     }
     $numpy = Join-Path "$root/.cache" (Get-Content .cache/numpy-overlay.txt -Raw)
-    $env:PYTHONPATH = "$numpy;$root/.cache/packager"
+    $env:PYTHONPATH = $previousPython
+    if (!$ReuseLlamaBuild) {
+        Invoke-BuildStep $python @('scripts/build_llama.py')
+    }
+    $llama = Join-Path "$root/.cache" ((Get-Content .cache/llama-root.txt -Raw) + '/runtime')
+    $env:PYTHONPATH = "$llama;$numpy;$root/.cache/packager"
     Invoke-BuildStep $python @('scripts/redistribution.py','check')
-    Invoke-BuildStep $python @('-c','import llama_cpp')
+    Invoke-BuildStep $python @('scripts/build_llama.py','--check')
     Invoke-BuildStep $python @('scripts/desktop_icon.py')
     Invoke-BuildStep $python @('-m','PyInstaller','--noconfirm','--onedir','--name','server',
         '--specpath','.cache','--workpath','.cache/pybuild','--distpath','frontend/src-tauri',
@@ -56,8 +61,9 @@ try {
         '--collect-all','llama_cpp','--collect-submodules','app','--collect-submodules','dns',
         '--hidden-import','uvicorn.protocols.http.h11_impl','--hidden-import','uvicorn.loops.asyncio',
         '--exclude-module','pytest','--exclude-module','tkinter','backend/desktop_server.py')
-    $env:PYTHONPATH = $numpy
+    $env:PYTHONPATH = "$llama;$numpy"
     Invoke-BuildStep $python @('scripts/redistribution.py','clean')
+    Invoke-BuildStep $python @('scripts/build_llama.py','--clean')
     $packagedLoader = 'frontend/src-tauri/server/_internal/llama_cpp/lib/vulkan-1.dll'
     if ((Get-FileHash $packagedLoader).Hash -ne (Get-FileHash $dll).Hash) {
         throw 'Vulkan loader missing or changed in packaged backend'

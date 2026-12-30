@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 import redistribution as dist
+import build_llama as llama
 
 FRONT = Path("frontend")
 TAURI = FRONT / "src-tauri"
@@ -36,6 +37,9 @@ def collect(full):
     if dist.overlay().resolve() not in {Path(p).resolve() for p in sys.path}:
         sys.path.insert(0, str(dist.overlay().resolve()))
     dist.verify_numpy()
+    runtime = (llama.root() / "runtime").resolve()
+    if runtime not in {Path(p).resolve() for p in sys.path}:
+        sys.path.insert(0, str(runtime))
     def add(scope, name, version, license_id, files=(), source=""):
         if not license_id:
             raise ValueError(f"No license declaration for {name} {version}")
@@ -92,6 +96,8 @@ def collect(full):
         name = d.name.lower()
         if name == "numpy" and Path(d.locate_file("")).resolve() != dist.overlay().resolve():
             continue
+        if name.replace("_", "-") == "llama-cpp-python" and Path(d.locate_file("")).resolve() != runtime:
+            continue
         lic = overrides.get(name) or d.metadata.get("License-Expression") or d.metadata.get("License")
         files = [Path(d.locate_file(f)) for f in d.files or []
                  if ".dist-info/" in str(f) and re.match("(?i)licen[sc]e|copying|notice", f.name)]
@@ -100,7 +106,7 @@ def collect(full):
             files.extend(sorted((dist.overlay() / "numpy").rglob("LICENSE*")))
         url = f"https://pypi.org/project/{d.name}/{d.version}/"
         if name.replace("_", "-") == "llama-cpp-python":
-            url = "https://github.com/abetlen/llama-cpp-python/releases/tag/v0.3.38-vulkan"
+            url = llama.SOURCE
         add("python-env", d.name, d.version, lic, files, url)
     tools = Path(".cache/packager")
     for folder in (tools, tools / "setuptools/_vendor"):
@@ -128,6 +134,8 @@ def collect(full):
             notices.append(f"{filename} {source['sha256']} {source['url']}")
     add("native", "llama.cpp vendor notices", "f5e6915c", "MIT, BSD-2-Clause, public domain",
         [EXTRA / "llama-vendor.txt"], "https://github.com/ggml-org/llama.cpp/tree/f5e6915c28f10330885fcb9243a93ae98d3115ab")
+    add("native", "Vulkan SDK headers (Vulkan and SPIR-V)", llama.SDK_VERSION, "see upstream notices",
+        [EXTRA / "sdk-headers.txt"], "https://vulkan.lunarg.com/license/")
     for name in ["llama.cpp", "OpenSSL"]:
         add("native", name, "see source", "MIT" if name == "llama.cpp" else "Apache-2.0", [EXTRA / (name + ".txt")])
     for name, path in [("Loader", "loader/LICENSE.txt"), ("Headers", "headers/LICENSE.md")]:
@@ -152,7 +160,8 @@ if __name__ == "__main__":
     output = SERVER / "THIRD-PARTY-NOTICES.txt"
     output.write_text(body, encoding="utf-8", newline="\n")
     manifest = {"version": VERSION, "columns": ["scope", "package", "version", "license", "source"],
-                "packages": rows, "numpy_build": json.loads((dist.overlay() / "build.json").read_text())}
+                "packages": rows, "llama_build": json.loads((llama.root() / "build.json").read_text()),
+                "numpy_build": json.loads((dist.overlay() / "build.json").read_text())}
     if args.full:
         manifest["server_files"] = {p.relative_to(SERVER).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                                     for p in sorted(SERVER.rglob("*")) if p.is_file()}

@@ -4,7 +4,7 @@
 
 ## Rozsah a dôkazy
 
-[Inventár](license-inventory.json) uvádza 800 záznamov. Počíta aj duplicitné umiestnenia, zostavovacie nástroje a iné platformy. Sekcia `server_files` uvádza SHA-256 všetkých 154 súborov lokálneho adresára servera vrátane 14 DLL, 46 PYD a licenčných textov. Hash EXE je v [protokole](windows-rc1.json). Archívy PyInstalleru a statické knižnice môžu obsahovať ďalší kód. Zoznam súborov nie je dôkazom pôvodu každej statickej súčasti.
+[Inventár](license-inventory.json) uvádza 801 záznamov. Počíta aj duplicitné umiestnenia, zostavovacie nástroje a iné platformy. Sekcia `server_files` uvádza SHA-256 všetkých 154 súborov lokálneho adresára servera vrátane 14 DLL, 46 PYD a licenčných textov. Hash EXE je v [protokole](windows-rc1.json). Archívy PyInstalleru a statické knižnice môžu obsahovať ďalší kód. Zoznam súborov nie je dôkazom pôvodu každej statickej súčasti.
 
 | Oblasť | Počet | Zistenia |
 | --- | ---: | --- |
@@ -13,7 +13,7 @@
 | Cargo | 224 Windows + 159 ostatných | Vrátane zostavovacích závislostí. Alternatívne licencie ostávajú v pôvodnom vyjadrení. Pri výraze AND treba preveriť obe časti. |
 | Python | 42 + 1 runtime | Celé prostredie vrátane testovacích nástrojov. CPython obsahuje aj oznámenia tretích strán. |
 | Balenie | 9 + 12 vnorených | NSIS, PyInstaller a jeho nástroje vrátane pomocných modulov setuptools. Autocommand deklaruje LGPLv3 v prostredí zostavenia. V lokálnych zoznamoch PyInstalleru (*.toc) sme ho nenašli. |
-| Natívne súčasti | 5 | Vulkan Loader a Headers, llama.cpp, jeho vnorené oznámenia a OpenSSL. Ďalšie licencie sú vnorené v oznámeniach Pythonu a NumPy. |
+| Natívne súčasti | 6 | Vulkan Loader, Vulkan Headers, SPIRV-Headers, llama.cpp, jeho vnorené oznámenia a OpenSSL. Ďalšie licencie sú vnorené v oznámeniach Pythonu a NumPy. |
 | Voliteľné | 4 | Priame deklarácie faiss-cpu, sentence-transformers, redis a celery z PyPI. llama-cpp-python je už v prostredí. |
 
 ## Opravy a kontrola
@@ -30,11 +30,11 @@
 | --- | ---: | --- |
 | CPython 3.12.10 | 24 | [Windows embeddable x64](https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip) vrátane OpenSSL, SQLite a libffi |
 | Natívne rozšírenia PyPI | 15 | Desať wheelov. Odtlačky z metadát jednotlivých vydaní PyPI |
-| llama_cpp_python | 12 | Šesť DLL a šesť importných knižníc z vydania Vulkan |
+| llama_cpp_python | 12 | Šesť DLL a šesť importných knižníc z lokálnej kompilácie |
 | NumPy | 13 | Zhodné s lokálnou zostavou zo zdrojov |
 | Vulkan Loader | 2 | Dve zhodné kópie z lokálneho CMake zostavenia |
 
-**Vulkan wheel.** [Vydanie autora](https://github.com/abetlen/llama-cpp-python/releases/tag/v0.3.38-vulkan) má ID 455210554. Súbor 782331487 a stiahnutý archív majú SHA-256 `8ff57108f7d4f5fe52b5c258a845a351db497f220f8257eee75c6191f408a065`. [Úspešný workflow](https://github.com/abetlen/llama-cpp-python/actions/runs/45145917347) zodpovedá [revízii značky](https://github.com/abetlen/llama-cpp-python/tree/12b4de4141a7419080b451b8254a21abc99fb97f). Jej submodul [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/f5e6915c28f10330885fcb9243a93ae98d3115ab) obsahuje aj [dodatočné licencie](../licenses/llama-vendor.txt). Ide o konzervatívny súpis. GitHub API pre atestáciu odtlačku odpovedalo HTTP 404. Zhoda s vydaným archívom nedokazuje presný spôsob kompilácie ani úplnosť zoznamu staticky vložených súčastí.
+**Vlastná zostava Vulkan.** [Zostavovací skript](../scripts/build_llama.py) overí [zdrojový archív 0.3.38](https://pypi.org/project/llama-cpp-python/0.3.38/#files) so SHA-256 `0570c9736b5e2a239b651da18687238eeba7fc2369dcdfd8cbb009dc1321e23f`. Kontroluje revízie uvedené v archíve pre [Python väzbu](https://github.com/abetlen/llama-cpp-python/tree/12b4de4141a7419080b451b8254a21abc99fb97f) a [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/f5e6915c28f10330885fcb9243a93ae98d3115ab) aj šesť licenčných textov. Porovnali sme 4 621 bežných súborov pod vendor/llama.cpp s [archívom revízie](https://codeload.github.com/ggml-org/llama.cpp/tar.gz/f5e6915c28f10330885fcb9243a93ae98d3115ab). Všetky sa zhodujú, navyše je iba súbor .git. CMake hlásil f5e6915-dirty. Skript preto kontroluje aj odtlačok usporiadaného zoznamu ciest a SHA-256 súborov. Závislosť vydania od cudzieho Vulkan wheelu tým odpadla. Na kompiláciu slúži [LunarG Vulkan SDK 1.4.370.0](https://vulkan.lunarg.com/license/). Nástroje SDK do aplikácie nepribaľujeme. Prenosná knižnica vulkan-1.dll sa naďalej zostavuje zo zdrojov Khronos. Hlavičky SPIR-V od Khronos majú vlastné oznámenia. V inventári je záznam `llama_build` a CI ukladá príslušný artefakt `llama-build`. Kontrola zahŕňa 21 externých archívov zo zoznamu binary-sources.json a samostatne zdrojový archív llama-cpp-python. Inštalátor SDK kontroluje CI podľa SHA-256. Odtlačok miestneho wheelu platí pre konkrétny beh. Záznam nie je podpísaná atestácia a nezaručuje bitovo totožnú opakovanú kompiláciu.
 
 **Balenie.** Skript pripraví z overeného archívu nový adresár NSIS 3.13 a nastaví NSIS_PATH aj vyhľadávaciu cestu iba počas zostavenia. Predchádzajúci beh CI našiel systémový NSIS mimo kontrolovaného adresára a kontrola ho odmietla. Lokálne sme pri opakovaní sledovali oba procesy makensis.exe z overeného adresára. Overujeme vstupný bootloader PyInstalleru pred úpravami podľa wheelu 6.16.0, súbory nástroja [NSIS 3.13](https://github.com/tauri-apps/binary-releases/releases/tag/nsis-3.13) vrátane zásuvných modulov podľa archívu Tauri a [nsis-tauri-utils 0.6.1](https://github.com/tauri-apps/nsis-tauri-utils/releases/tag/nsis_tauri_utils-v0.6.1) pre x86 Unicode. Oznámenia obsahujú COPYING a MIT doplnku. Lokálny vygenerovaný installer.nsi používa downloadBootstrapper s prázdnymi cestami k pribalenému runtime a bootstrapperu. Pri chýbajúcom WebView2 je potrebná sieť na [stiahnutie od Microsoftu](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution). Toto posúdenie neplatí pre vložený offline inštalátor.
 

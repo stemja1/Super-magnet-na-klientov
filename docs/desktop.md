@@ -20,12 +20,16 @@ Pred aktualizáciou zálohujte databázu a zatvorte aplikáciu. Voliteľná kont
 
 ## Zostavenie z koreňa projektu
 
-Vyžaduje sa Python 3.12 x64 s prostredím .venv-vulkan podľa [návodu](radeon.md), Node.js, npm, Rust MSVC so stabilným toolchainom, Visual Studio Build Tools 2022, CMake 3.22.1 alebo novší, Git a WebView2. Na zostavenie je potrebné sieťové pripojenie. Používa sa hotová väzba llama.cpp, bez inštalácie Vulkan SDK. Skript zostaví prenosnú knižnicu vulkan-1.dll z pripnutých revízií Vulkan-Loader a Vulkan-Headers v1.4.321 od Khronos a pribalí ju s licenciami. Ovládač grafiky zostáva súčasťou systému.
+Vyžaduje sa Python 3.12 x64 s prostredím pre zostavenie, Node.js, npm, Rust MSVC so stabilným toolchainom, Visual Studio Build Tools 2022, CMake 3.22.1 alebo novší, Git a WebView2. Na zostavenie je potrebné sieťové pripojenie. Python väzba aj llama.cpp sa kompilujú zo zdrojového archívu PyPI. Na vývojovom počítači sa vyžaduje [Vulkan SDK 1.4.370.0](https://vulkan.lunarg.com/sdk/home) s nástrojom glslc a hlavičkami SPIR-V. Po inštalácii otvorte nový terminál a skontrolujte premennú VULKAN_SDK. Podporovaný je aj [režim copy_only](https://vulkan.lunarg.com/doc/view/latest/windows/getting_started.html) v `.cache/sdk/1.4.370.0`. Pri nenastavenej premennej skript najprv hľadá túto lokálnu kópiu. Koncový používateľ SDK nepotrebuje. Skript zostaví prenosnú knižnicu vulkan-1.dll z pripnutých revízií Vulkan-Loader a Vulkan-Headers v1.4.321 od Khronos a pribalí ju s licenciami. Ovládač grafiky zostáva súčasťou systému.
 
 ~~~powershell
+py -3.12 -m venv .cache/release
+.cache/release/Scripts/python -m pip install -r backend/requirements.txt diskcache==5.6.4 jinja2==3.1.6
 npm.cmd ci --prefix frontend
-.\\scripts\\build_desktop.ps1
+./scripts/build_desktop.ps1 -Venv .cache/release
 ~~~
+
+Stavba predvolene kompiluje nový wheel. Pri opakovanom lokálnom balení možno použiť parameter `-ReuseLlamaBuild` po úspešnej kompilácii v rovnakom prostredí. Kontrola porovná záznam, odtlačok a 12 natívnych súborov. CI vždy kompiluje od začiatku.
 
 Skript vytvorí ikonu, lokálne zabalí Python cez PyInstaller, otestuje zabalený server s dočasnou databázou, zostaví React a Rust a vytvorí NSIS EXE. Adresáre frontend/src-tauri/server a .cache/pybuild sú generované výstupy a pri zostavení sa prepisujú. Nevkladajte do nich dáta. Testy backendu spustíte z backend cez python -m pytest. Linuxové CI nenahrádza test inštalátora vo Windows.
 

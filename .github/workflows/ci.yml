@@ -38,7 +38,7 @@ jobs:
 
   windows:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,15 +58,33 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           & $python -m pip install -r backend/requirements.txt diskcache==5.6.4 jinja2==3.1.6
           if ($LASTEXITCODE) { exit 1 }
-          $wheel = & $python -c "import sys; sys.path.insert(0,'backend'); from setup_vulkan import WHEEL; print(WHEEL)"
-          & $python -m pip install --no-deps $wheel
-          if ($LASTEXITCODE) { exit 1 }
           & $python -m pip check
           if ($LASTEXITCODE) { exit 1 }
           npm.cmd ci --prefix frontend
+      - name: Install pinned Vulkan SDK for the source build
+        shell: pwsh
+        run: |
+          $version = '1.4.370.0'
+          $installer = Join-Path $env:RUNNER_TEMP 'VulkanSDK.exe'
+          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$version/windows/vulkansdk-windows-X64-$version.exe" -OutFile $installer
+          if ((Get-FileHash $installer).Hash -ne '05b984f7279c82b5e4cee9db326ade1f759230fa07a37f5f1f486f158f3a4102') {
+            throw 'Unexpected Vulkan SDK archive'
+          }
+          $sdk = Join-Path $env:RUNNER_TEMP "sdk/$version"
+          $arguments = '--root "' + $sdk + '" --accept-licenses --default-answer --confirm-command install copy_only=1'
+          $process = Start-Process -FilePath $installer -WindowStyle Hidden -Wait -PassThru -ArgumentList $arguments
+          if ($process.ExitCode) { throw "SDK setup failed ($($process.ExitCode))" }
+          "VULKAN_SDK=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Build Tauri and test packaged sidecar
         shell: pwsh
         run: ./scripts/build_desktop.ps1
+      - name: Preserve llama build record
+        uses: actions/upload-artifact@v4
+        with:
+          name: llama-build
+          path: .cache/llama-*/build.json
+          include-hidden-files: true
+          if-no-files-found: error
       - name: Preserve matching MPL source archives
         uses: actions/upload-artifact@v4
         with:
