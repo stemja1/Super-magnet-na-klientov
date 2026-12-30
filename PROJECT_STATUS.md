@@ -1,6 +1,6 @@
 # Stav projektu a audit
 
-Aktuálny stav má prednosť pred historickými záznamami nižšie. [Kandidát 1.0.0](docs/release-1.0.0.md) prešiel lokálnym testom inštalácie a migrácie servera. Prešiel aj [offline test aktualizácie 0.10.0 → 1.0.0 a čistej inštalácie vo Windows 11 Enterprise v Sandboxe](docs/windows-acceptance.md). [Testovací podpis](docs/windows-signing-test.json) prešiel skúškami v Sandboxe. Zostáva dôveryhodný podpis vydavateľa s časovou pečiatkou, overenie na čistom Windows Home alebo Pro mimo Sandboxu a živé integrácie.
+Aktuálny stav má prednosť pred historickými záznamami nižšie. [Kandidát 1.0.0](docs/release-1.0.0.md) prešiel lokálnym testom inštalácie a migrácie servera. Prešiel aj [offline test aktualizácie 0.10.0 → 1.0.0 a čistej inštalácie vo Windows 11 Enterprise v Sandboxe](docs/windows-acceptance.md). [Testovací podpis](docs/windows-signing-test.json) prešiel skúškami v Sandboxe. [Podklady pre SignPath Foundation](docs/oss-signing.md) sú pripravené na doplnenie správcom. Žiadosť nebola odoslaná. Zostáva dôveryhodný podpis vydavateľa s časovou pečiatkou, overenie na čistom Windows Home alebo Pro mimo Sandboxu a živé integrácie.
 
 Hodnotenie vychádza z kontroly zdrojov backendu, webu, inštalácie, modelových skriptov a dokumentácie, testov API a lokálneho prehliadača. Stav platí pre lokálnu tímovú inštaláciu. Nejde o certifikáciu bezpečnosti ani pripravenosti na verejnú prevádzku.
 

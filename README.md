@@ -4,7 +4,7 @@
 
 Lokálne CRM pre slovenské B2B tímy. FastAPI a SQLite ukladajú údaje na počítači používateľa. React poskytuje webové rozhranie. AI beží lokálne. ORSR odosiela IČO na verejný register, DNS kontrola používa doménu a pripojené služby Google môžu preniesť obsah mimo počítača.
 
-[Stav funkcií](PROJECT_STATUS.md) · [Plán](ROADMAP.md) · [Zmeny](CHANGELOG.md) · [Licencia MIT](LICENSE)
+[Stav funkcií](PROJECT_STATUS.md) · [Plán](ROADMAP.md) · [Zmeny](CHANGELOG.md) · [Licencia MIT](LICENSE) · [Code signing policy](docs/code-signing-policy.md)
 
 ## Spustenie
 

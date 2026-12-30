@@ -93,6 +93,10 @@ Test vykoná tichú inštaláciu pre aktuálneho používateľa. V dočasnom pro
 
 ## Podpis vydavateľa
 
+[Code signing policy](code-signing-policy.md) · [Bezplatné možnosti a podklady k žiadosti](oss-signing.md)
+
+SignPath Foundation zatiaľ projekt neschválila. Pred podaním treba doložiť vydanie Windows EXE, reputáciu, roly a licencie pribalených súčastí.
+
 **30. 12. 2026 · Verejný podpis zatiaľ chýba.** V oboch osobných úložiskách Windows bolo nula použiteľných certifikátov na podpis kódu. [Výsledky skúšky](windows-signing-test.json) platia len pre testovaciu kópiu. Tá prešla čistou inštaláciou a aktualizáciou z 0.10.0 v samostatných offline reláciách Windows 11 Enterprise 26100. Pôvodný inštalátor zostáva nepodpísaný.
 
 ### Skúška bez certifikátu vydavateľa
