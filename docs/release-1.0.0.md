@@ -26,7 +26,7 @@ V samostatnom prostredí vydania pip check prešiel. pip-audit po aktualizácii 
 
 Výsledok auditu Rust je nižšie. Audit závislostí nenahrádza kompletný bezpečnostný audit.
 
-Pred verejnou distribúciou zostáva podpis, čistý spotrebiteľský Windows bez vývojárskych nástrojov a overenie aktualizácie medzi publikovanými inštalátormi. Správy neboli reálne odoslané. Živé OAuth, Gmail, SMTP, IMAP, Google Sheets a Docs neboli v tomto behu overené. Nevystavujte lokálne API verejne.
+Pred verejnou distribúciou zostáva podpis, samostatná skúška na Windows Home alebo Pro mimo Sandboxu a overenie aktualizácie medzi publikovanými inštalátormi. Správy neboli reálne odoslané. Živé OAuth, Gmail, SMTP, IMAP, Google Sheets a Docs neboli v tomto behu overené. Nevystavujte lokálne API verejne.
 
 ## Testy desktopu
 
@@ -108,7 +108,7 @@ Zabalený server v izolovanom profile pre IČO 31333532 úspešne obnovil údaje
 
 ## Kontrolný postup
 
-[Windows 11 Sandbox, podpis a živé integrácie](windows-acceptance.md). Virtualizácia aj hypervízor sú aktívne. Zapnutie Windows Sandboxu vyžaduje dokončenie reštartom (DISM 3010).
+[Windows 11 Sandbox, podpis a živé integrácie](windows-acceptance.md). Lokálny balík z commitu `53bae83` prešiel 30. 12. 2026 offline skúškou v čistom Windows 11 Enterprise (26100). [Výsledok a SHA-256](windows-sandbox-53bae83.json).
 
 ## OAuth pre export
 

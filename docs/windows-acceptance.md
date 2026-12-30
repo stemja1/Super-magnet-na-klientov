@@ -2,7 +2,15 @@
 
 ## 1. Windows 11 Sandbox
 
-Na lokálnom Windows 11 Pro je teraz virtualizácia vo firmvéri aj hypervízor aktívny. DISM zapol Windows Sandbox bez reštartu a vrátil kód 3010. Pred reštartom prešla kontrola konfigurácie, ale WindowsSandbox.exe ešte nebol dostupný. Test v hosťovskom Windows 11 zostáva otvorený. Na tomto počítači po uložení práce reštartujte Windows a pokračujte krokom 3. Na inom počítači začnite krokom 1.
+**30. 12. 2026 · PASS** · [Protokol hosťovského systému](windows-sandbox-53bae83.json)
+
+Na hostiteľovi Windows 11 Pro po reštarte prešiel nepodpísaný lokálny inštalátor 1.0.0 x64 z commitu `53bae83` skúškou vo Windows Sandbox 0.8.114.0. Hosťovský Windows 11 Enterprise (26100) mal vypnutú sieť, schránku, mikrofón a vGPU. Test overil inštaláciu, WebView2, zachovanie testovacieho účtu a kontaktu po opätovnom spustení a odinštalovanie. Neoveroval živé služby Google ani výkon GPU.
+
+SHA-256 testovaného EXE je `F4B1E1CEF7D7B0EF09A36D957F8D5DEC9513EF2CF4B093A3C13D618616AAF547`. Výsledok platí iba pre tento súbor. Po podpise zopakujte skúšku s novým súčtom.
+
+### Opakovanie testu
+
+Ak je Sandbox už aktívny, pokračujte krokom 3.
 
 1. Uložte prácu. Na tomto AMD počítači zapnite v UEFI položku SVM Mode a po návrate do Windows skontrolujte virtualizáciu v Správcovi úloh v časti Výkon → Procesor.
 2. V správe voliteľných súčastí Windows povoľte Windows Sandbox alebo ako správca spustite nasledujúci príkaz. Po dokončení reštartujte počítač, ak to Windows vyžiada. Pozrite [inštaláciu podľa Microsoftu](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-install).
