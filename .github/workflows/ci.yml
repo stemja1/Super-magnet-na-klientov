@@ -137,3 +137,45 @@ jobs:
         env:
           EXPECTED_HASH: ${{ needs.windows.outputs.sha256 }}
         run: ./test_clean_windows.ps1 -Installer ./setup.exe -Sha256 $env:EXPECTED_HASH
+
+  signing-input:
+    needs: [backend, frontend, windows, windows-fresh]
+    if: github.repository == 'stemja1/Super-magnet-na-klientov' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            frontend/src-tauri/tauri.conf.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.windows.outputs.artifact }}
+          merge-multiple: true
+          path: tested
+      - name: Verify the tested unsigned installer
+        id: prepare
+        shell: pwsh
+        env:
+          EXPECTED_HASH: ${{ needs.windows.outputs.sha256 }}
+        run: |
+          $file = ./scripts/prepare_signing.ps1 -Installer ./tested/setup.exe -Sha256 $env:EXPECTED_HASH -Destination ./unsigned
+          "file=$file" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        id: unsigned
+        with:
+          name: unsigned-nsis-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.prepare.outputs.file }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Record unsigned installer identity
+        shell: pwsh
+        env:
+          ARTIFACT_ID: ${{ steps.unsigned.outputs.artifact-id }}
+          EXPECTED_HASH: ${{ needs.windows.outputs.sha256 }}
+        run: |
+          "Unsigned NSIS | commit $env:GITHUB_SHA | artifact $env:ARTIFACT_ID | EXE SHA256 $env:EXPECTED_HASH" >> $env:GITHUB_STEP_SUMMARY

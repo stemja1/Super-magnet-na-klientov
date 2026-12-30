@@ -9,15 +9,15 @@ Super magnet na klientov is a local-first CRM for Slovak B2B teams. It manages c
 | Field | Proposed answer |
 | --- | --- |
 | Project and source | [Super magnet na klientov](https://github.com/stemja1/Super-magnet-na-klientov), maintained under the GitHub account stemja1 |
-| Project license | [MIT](../LICENSE). Third-party licensing review pending. |
-| Requested scope | Authenticode signing of the Windows x64 NSIS installer only. Candidate filename `Super magnet na klientov_1.0.0_x64-setup.exe`. No separate signing of upstream libraries. |
-| Build | [GitHub Actions](../.github/workflows/ci.yml) and [Windows build script](../scripts/build_desktop.ps1). [Successful reference run](https://github.com/stemja1/Super-magnet-na-klientov/actions/runs/52692739201) for [11510d0](https://github.com/stemja1/Super-magnet-na-klientov/commit/11510d037e8233a7c1b27cdbeb78d7aa24adca1a). |
-| Test evidence | [Offline installation and upgrade](windows-upgrade-0.10.0.json), [self-signed test only](windows-signing-test.json). These are local results, not public releases or proof of adoption. |
+| Project license | [MIT](../LICENSE). [Dependency inventory and source checks](license-audit-rc1.md) available for review. |
+| Requested scope | Authenticode signing of the Windows x64 NSIS installer only. Candidate filename `Super magnet na klientov_1.0.0-rc.1_x64-setup.exe`. No separate signing of upstream libraries. |
+| Build | [GitHub Actions](../.github/workflows/ci.yml) and [Windows build script](../scripts/build_desktop.ps1). Supply the verified run URL, commit and unsigned-nsis artifact ID after all release checks pass. |
+| Test evidence | [Local installation and upgrade](windows-rc1.json), [self-signed test only](windows-signing-test.json). These are local results, not public releases or proof of adoption. |
 | Governance | [Code signing policy](code-signing-policy.md). Named roles and MFA confirmation pending. |
 
 ## Questions for the Foundation
 
-Would the Microsoft Visual C++ runtime DLLs bundled with the Python server qualify as system libraries under your policy? Is signing the outer NSIS installer alone acceptable while the bundled project server lacks product metadata? What additional independent evidence of adoption would you accept for a Slovak-language project?
+The installer requires a separately installed Microsoft Visual C++ runtime. Is signing the outer NSIS installer alone acceptable while the bundled project server lacks product metadata? What additional independent evidence of adoption would you accept for a Slovak-language project?
 
 ## Complete privately before submission
 

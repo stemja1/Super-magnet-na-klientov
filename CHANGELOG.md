@@ -2,6 +2,8 @@
 
 ## 1.0.0-rc.1 · interný kandidát
 
+- CI pripraví po úspešných testoch na main samostatný nepodpísaný NSIS inštalátor. Overuje produkt, verziu, stav podpisu a SHA-256.
+
 - Desktop zostavuje llama.cpp zo zdrojov s Vulkan SDK 1.4.370.0. Kontroluje revízie, hlavičky, kompilátor shaderov a DLL pre CPU aj Vulkan.
 
 - Zostavenie kontroluje pôvod natívnych knižníc a balí zdroje MPL 2.0. Licenčné oznámenia zahŕňajú doplnok Tauri pre NSIS a ďalšie knižnice llama.cpp.

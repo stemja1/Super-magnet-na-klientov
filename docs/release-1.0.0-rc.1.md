@@ -28,4 +28,6 @@ Prvý test kontroluje konfiguráciu a druhý očakáva chýbajúci runtime. Pre 
 
 ## Pred publikovaním
 
+[Podpisový postup](oss-signing.md) používa samostatný artefakt unsigned-nsis. Skontrolujte ID, commit a SHA-256 v súhrne GitHub Actions. Lokálne súčty nie sú náhradou za odtlačky z rovnakého behu CI.
+
 Pri vydaní uchovajte artefakt `llama-build` z toho istého behu CI ako EXE a zdroje MPL. Na jednom schválenom artefakte zopakujte overenie licencií, podpisu a inštalácie. Až po schválení správcom pripravte tag `v1.0.0-rc.1` a GitHub Release označený ako predbežný. Priložte presný súčet distribuovaného EXE, licenčné texty a výsledky z rovnakého zostavenia. Schválenie SignPath ani reputácia SmartScreen nie sú potvrdené.
